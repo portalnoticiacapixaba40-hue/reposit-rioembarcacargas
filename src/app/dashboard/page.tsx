@@ -1,3 +1,5 @@
+'use client';
+
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -7,14 +9,21 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Search } from 'lucide-react';
-import { mockLoads } from '@/lib/data';
+import { Search, Truck } from 'lucide-react';
 import LoadCard from '@/components/LoadCard';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DashboardPage() {
-  const availableLoads = mockLoads.filter(
-    (load) => load.status === 'disponível'
-  );
+  const firestore = useFirestore();
+
+  const loadsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'loads'), where('status', '==', 'disponível'));
+  }, [firestore]);
+
+  const { data: availableLoads, isLoading } = useCollection(loadsQuery);
 
   return (
     <>
@@ -43,15 +52,26 @@ export default function DashboardPage() {
           <Button>Filtrar</Button>
         </div>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {availableLoads.map((load) => (
-          <LoadCard key={load.id} load={load} />
-        ))}
-      </div>
-      {availableLoads.length === 0 && (
-         <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm">
+      
+      {isLoading && (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-80 w-full" />)}
+        </div>
+      )}
+
+      {!isLoading && availableLoads && availableLoads.length > 0 && (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {availableLoads.map((load) => (
+            <LoadCard key={load.id} load={load} />
+          ))}
+        </div>
+      )}
+      
+      {!isLoading && (!availableLoads || availableLoads.length === 0) && (
+         <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm p-12">
             <div className="flex flex-col items-center gap-1 text-center">
-                <h3 className="text-2xl font-bold tracking-tight">Nenhuma carga encontrada</h3>
+                <Truck className="h-12 w-12 text-muted-foreground" />
+                <h3 className="text-2xl font-bold tracking-tight mt-4">Nenhuma carga encontrada</h3>
                 <p className="text-sm text-muted-foreground">Tente ajustar seus filtros ou volte mais tarde.</p>
             </div>
          </div>

@@ -3,16 +3,17 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
-import { useForm, Controller } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-
+import { useFirestore, useUser } from "@/firebase";
+import { collection, serverTimestamp } from "firebase/firestore";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const materials = [
     { id: 'corda', label: 'Corda' },
@@ -36,6 +37,8 @@ type PostLoadFormValues = z.infer<typeof postLoadSchema>;
 export default function PostLoadPage() {
   const { toast } = useToast();
   const router = useRouter();
+  const firestore = useFirestore();
+  const { user } = useUser();
 
   const form = useForm<PostLoadFormValues>({
     resolver: zodResolver(postLoadSchema),
@@ -51,8 +54,25 @@ export default function PostLoadPage() {
   });
 
   const onSubmit = (data: PostLoadFormValues) => {
-    console.log("Dados da Carga:", data);
-    // Aqui iria a lógica para salvar os dados no backend
+    if (!user || !firestore) {
+      toast({
+        variant: "destructive",
+        title: "Erro de autenticação",
+        description: "Você precisa estar logado para publicar uma carga.",
+      });
+      return;
+    }
+
+    const loadsCollection = collection(firestore, 'loads');
+    const newLoad = {
+      ...data,
+      companyId: user.uid,
+      status: 'disponível',
+      createdAt: serverTimestamp(),
+    };
+    
+    addDocumentNonBlocking(loadsCollection, newLoad);
+    
     toast({
         title: "Carga publicada com sucesso!",
         description: "Sua carga já está visível para milhares de motoristas."

@@ -1,4 +1,3 @@
-import type { Load } from '@/lib/data';
 import {
   Card,
   CardContent,
@@ -10,12 +9,27 @@ import { Button } from '@/components/ui/button';
 import { Truck, Package, DollarSign, ListChecks } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import { Timestamp } from 'firebase/firestore';
 
-interface LoadCardProps {
-  load: Load;
+// Expanding the Load type to include potential Firestore data structure
+export interface LoadData {
+  id: string;
+  origin: string;
+  destination: string;
+  value: number;
+  type: string;
+  weight: number;
+  status: 'disponível' | 'em_transito' | 'entregue' | 'cancelada';
+  materials?: string[];
+  createdAt: Timestamp | Date; // Can be a Firestore Timestamp or a Date object
+  companyId: string;
 }
 
-const statusVariantMap: Record<Load['status'], 'default' | 'secondary' | 'destructive' | 'outline'> = {
+interface LoadCardProps {
+  load: LoadData;
+}
+
+const statusVariantMap: Record<LoadData['status'], 'default' | 'secondary' | 'destructive' | 'outline'> = {
   disponível: 'default',
   em_transito: 'secondary',
   entregue: 'outline',

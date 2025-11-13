@@ -1,12 +1,16 @@
+'use client';
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { mockLoads, mockTransactions, mockUsers } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal, Trash2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', {
@@ -15,20 +19,30 @@ const formatCurrency = (value: number) => {
     }).format(value);
 }
 
-const statusLoadVariantMap: Record<typeof mockLoads[0]['status'], 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  disponível: 'default',
-  em_transito: 'secondary',
-  entregue: 'outline',
-  cancelada: 'destructive',
-};
-
-const statusTransactionVariantMap: Record<typeof mockTransactions[0]['status'], 'default' | 'secondary' | 'outline'> = {
-  pendente: 'secondary',
-  processado: 'default',
-  pago: 'outline',
-};
-
 export default function AdminDashboardPage() {
+  const firestore = useFirestore();
+
+  const usersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+  const loadsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'loads') : null, [firestore]);
+  const transactionsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'transactions') : null, [firestore]);
+
+  const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
+  const { data: loads, isLoading: loadsLoading } = useCollection(loadsQuery);
+  const { data: transactions, isLoading: transactionsLoading } = useCollection(transactionsQuery);
+
+  const statusLoadVariantMap: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    disponível: 'default',
+    em_transito: 'secondary',
+    entregue: 'outline',
+    cancelada: 'destructive',
+  };
+
+  const statusTransactionVariantMap: Record<string, 'default' | 'secondary' | 'outline'> = {
+    pendente: 'secondary',
+    processado: 'default',
+    pago: 'outline',
+  };
+
   return (
     <Tabs defaultValue="users" className="w-full">
       <TabsList className="grid w-full grid-cols-3">
@@ -53,12 +67,20 @@ export default function AdminDashboardPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {mockUsers.map(user => (
+                {usersLoading && [...Array(3)].map((_, i) => (
+                    <TableRow key={i}>
+                        <TableCell><Skeleton className="h-8 w-48" /></TableCell>
+                        <TableCell><Skeleton className="h-8 w-48" /></TableCell>
+                        <TableCell><Skeleton className="h-8 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-8 w-8 rounded-full" /></TableCell>
+                    </TableRow>
+                ))}
+                {users?.map(user => (
                   <TableRow key={user.id}>
                     <TableCell className="font-medium flex items-center gap-2">
                         <Avatar className="h-8 w-8">
-                            <AvatarImage src={user.avatarUrl} alt={user.name} />
-                            <AvatarFallback>{user.name.slice(0,2)}</AvatarFallback>
+                            <AvatarImage src={user.photoURL} alt={user.name} />
+                            <AvatarFallback>{user.name?.slice(0,2)}</AvatarFallback>
                         </Avatar>
                         {user.name}
                     </TableCell>
@@ -95,9 +117,19 @@ export default function AdminDashboardPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {mockLoads.map(load => {
-                    const company = mockUsers.find(u => u.id === load.companyId);
-                    const displayId = `#${load.id.replace('load-', '53200')}`;
+                {loadsLoading && [...Array(3)].map((_, i) => (
+                    <TableRow key={i}>
+                        <TableCell><Skeleton className="h-8 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-8 w-48" /></TableCell>
+                        <TableCell><Skeleton className="h-8 w-32" /></TableCell>
+                        <TableCell><Skeleton className="h-8 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-8 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-8 w-8 rounded-full" /></TableCell>
+                    </TableRow>
+                ))}
+                {loads?.map(load => {
+                    const company = users?.find(u => u.id === load.companyId);
+                    const displayId = `#${load.id.substring(0, 8).toUpperCase()}`;
                     return (
                         <TableRow key={load.id}>
                             <TableCell className="font-mono text-xs">{displayId}</TableCell>
@@ -137,9 +169,19 @@ export default function AdminDashboardPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {mockTransactions.map(txn => {
-                    const driver = mockUsers.find(u => u.id === txn.driverId);
-                    const displayId = `#${txn.loadId.replace('load-', '53200')}`;
+                {transactionsLoading && [...Array(2)].map((_, i) => (
+                     <TableRow key={i}>
+                        <TableCell><Skeleton className="h-8 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-8 w-48" /></TableCell>
+                        <TableCell><Skeleton className="h-8 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-8 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-8 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-8 w-24" /></TableCell>
+                    </TableRow>
+                ))}
+                {transactions?.map(txn => {
+                    const driver = users?.find(u => u.id === txn.driverId);
+                    const displayId = `#${txn.loadId.substring(0, 8).toUpperCase()}`;
                     return (
                         <TableRow key={txn.id}>
                             <TableCell className="font-mono text-xs">{displayId}</TableCell>

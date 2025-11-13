@@ -1,14 +1,15 @@
 'use client';
 
-import { mockLoads, mockUsers } from "@/lib/data";
 import { notFound, useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { AlertCircle, ArrowRight, MessageSquare, List, Weight, CheckCircle } from "lucide-react";
+import { AlertCircle, ArrowRight, MessageSquare, List, Weight, CheckCircle, CalendarDays } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
+import { doc, Timestamp } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', {
@@ -17,9 +18,28 @@ const formatCurrency = (value: number) => {
     }).format(value);
 }
 
+const formatDate = (timestamp: any) => {
+    if (timestamp instanceof Timestamp) {
+        return timestamp.toDate().toLocaleDateString('pt-BR');
+    }
+    // Fallback for serverTimestamp that might not be resolved yet
+    return '...';
+}
+
 export default function PaymentPage({ params }: { params: { id: string } }) {
   const router = useRouter();
-  const load = mockLoads.find((l) => l.id === params.id);
+  const firestore = useFirestore();
+
+  const loadRef = useMemoFirebase(() => {
+    if (!firestore || !params.id) return null;
+    return doc(firestore, 'loads', params.id);
+  }, [firestore, params.id]);
+
+  const { data: load, isLoading } = useDoc(loadRef);
+
+  if (isLoading) {
+    return <PaymentPageSkeleton />;
+  }
 
   if (!load) {
     notFound();
@@ -27,7 +47,7 @@ export default function PaymentPage({ params }: { params: { id: string } }) {
 
   const fee = load.value * 0.018;
   const finalValue = load.value - fee;
-  const displayId = `#${load.id.replace('load-', '53200')}`;
+  const displayId = `#5320${load.id.substring(0, 4)}`;
   
   const handleAcceptLoad = () => {
     const message = `Olá! Tenho interesse na carga ID ${displayId} (${load.origin} para ${load.destination}). Valor do frete: ${formatCurrency(load.value)}. Estou ciente que a taxa da plataforma é de 1.8% (${formatCurrency(fee)}).`;
@@ -72,14 +92,14 @@ export default function PaymentPage({ params }: { params: { id: string } }) {
                     <p className="font-medium capitalize">{load.status.replace('_', ' ')}</p>
                 </div>
                  <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">Data da Postagem</p>
-                    <p className="font-medium">{load.createdAt.toLocaleDateString('pt-BR')}</p>
+                    <p className="text-sm text-muted-foreground flex items-center gap-2"><CalendarDays className="size-4" />Data da Postagem</p>
+                    <p className="font-medium">{formatDate(load.createdAt)}</p>
                 </div>
                 {load.materials && load.materials.length > 0 && (
                   <div className="space-y-2 sm:col-span-2">
                       <p className="text-sm text-muted-foreground">Materiais Necessários</p>
                       <div className="flex flex-wrap gap-2">
-                          {load.materials.map(material => (
+                          {load.materials.map((material: string) => (
                               <Badge key={material} variant="secondary">{material}</Badge>
                           ))}
                       </div>
@@ -122,6 +142,69 @@ export default function PaymentPage({ params }: { params: { id: string } }) {
                 </Button>
                 <p className="text-xs text-muted-foreground text-center">Você será redirecionado para o WhatsApp para negociar com a agência.</p>
             </CardFooter>
+        </Card>
+      </div>
+    </>
+  );
+}
+
+function PaymentPageSkeleton() {
+  return (
+    <>
+      <div className="flex items-center">
+        <Skeleton className="h-8 w-48" />
+      </div>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <div className="flex justify-between items-start">
+              <div>
+                <Skeleton className="h-7 w-40" />
+                <Skeleton className="h-4 w-32 mt-2" />
+              </div>
+              <Skeleton className="h-5 w-20" />
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-7 w-36" />
+              <Skeleton className="h-7 w-36" />
+            </div>
+            <Separator />
+            <div className="grid sm:grid-cols-2 gap-6">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="space-y-2">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-5 w-32" />
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="flex flex-col">
+          <CardHeader>
+            <Skeleton className="h-7 w-28" />
+            <Skeleton className="h-4 w-40 mt-2" />
+          </CardHeader>
+          <CardContent className="space-y-4 flex-grow">
+            <div className="flex justify-between">
+              <Skeleton className="h-5 w-24" />
+              <Skeleton className="h-5 w-20" />
+            </div>
+            <div className="flex justify-between">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-5 w-16" />
+            </div>
+            <Separator />
+            <div className="flex justify-between">
+              <Skeleton className="h-7 w-28" />
+              <Skeleton className="h-7 w-24" />
+            </div>
+          </CardContent>
+          <CardFooter className="flex-col gap-2">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-3 w-3/4" />
+          </CardFooter>
         </Card>
       </div>
     </>

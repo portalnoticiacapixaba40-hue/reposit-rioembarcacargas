@@ -9,6 +9,7 @@ import {
   PlusCircle,
   Truck,
   Menu,
+  ShieldAlert,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { Button } from '@/components/ui/button';
@@ -23,10 +24,11 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { useState } from 'react';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Label } from '@/components/ui/label';
 import { useRouter } from 'next/navigation';
+import { useAuth, useDoc, useFirestore, useUser, useMemoFirebase, } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { doc } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DashboardLayout({
   children,
@@ -35,10 +37,24 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const { user, isUserLoading } = useUser();
   const avatar = PlaceHolderImages.find((img) => img.id === 'avatar-2');
-  
-  // Default to driver to show the "available loads" page first
-  const [userType, setUserType] = useState<'company' | 'driver'>('driver');
+
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+
+  const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
+  const userType = userData?.role;
+  const isAdmin = userData?.role === 'admin';
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/');
+  };
 
   const navItemsCompany = [
     { href: '/dashboard/my-loads', icon: Package, label: 'Minhas Cargas' },
@@ -49,47 +65,43 @@ export default function DashboardLayout({
     { href: '/dashboard', icon: Home, label: 'Cargas Disponíveis' },
     { href: '/dashboard/my-loads', icon: Truck, label: 'Meus Fretes' },
   ];
-
-  const navItems = userType === 'company' ? navItemsCompany : navItemsDriver;
   
-  const handleUserTypeChange = (value: 'company' | 'driver') => {
-    setUserType(value);
-    // When switching profiles, navigate to the correct default page
-    if (value === 'company') {
-      router.push('/dashboard/my-loads');
-    } else {
-      router.push('/dashboard');
-    }
-  };
+  let navItems = [];
+  if (isUserLoading || isUserDataLoading) {
+    navItems = []; // No items while loading
+  } else if (userType === 'company') {
+    navItems = navItemsCompany;
+  } else {
+    navItems = navItemsDriver;
+  }
+  
+  if (isAdmin) {
+    navItems.push({ href: '/admin/dashboard', icon: ShieldAlert, label: 'Painel Admin' });
+  }
 
   const isActive = (href: string) => {
-    // If it's the root dashboard page, check which user type it is
-    if (pathname === '/dashboard') {
-      return userType === 'driver' && href === '/dashboard';
+     if (pathname === '/dashboard' && href === '/dashboard') {
+      return true;
     }
-    // Special case for 'my-loads': it's used by both, but has different meanings.
-    // We need to make sure it's highlighted for the correct user type's default view.
-    if (pathname.startsWith('/dashboard/my-loads')) {
-        return href === '/dashboard/my-loads';
-    }
-    // For company profile on my-loads, also highlight if path is root dashboard
-    if (userType === 'company' && pathname === '/dashboard/my-loads') {
-      return href === '/dashboard/my-loads';
-    }
-    return pathname.startsWith(href) && href !== '/dashboard';
-  }
-
-  // Redirect company user from driver's main page to their main page
-  if (typeof window !== 'undefined' && userType === 'company' && pathname === '/dashboard') {
-    router.replace('/dashboard/my-loads');
-    return null; // or a loading spinner
+    return href !== '/dashboard' && pathname.startsWith(href);
   }
   
-  // Redirect driver user from company's main page to their main page
-  if (typeof window !== 'undefined' && userType === 'driver' && pathname === '/dashboard/post-load') {
-    router.replace('/dashboard');
-    return null; // or a loading spinner
+  if (typeof window !== 'undefined') {
+    if (isUserLoading || isUserDataLoading) {
+      // Still loading, maybe show a global spinner? For now, children will render their own skeletons.
+    } else if (!user) {
+      // If no user, redirect to login
+      router.replace('/login');
+      return null;
+    } else if (userType === 'company' && pathname === '/dashboard') {
+      router.replace('/dashboard/my-loads');
+      return null; 
+    } else if (userType === 'driver' && pathname === '/dashboard/post-load') {
+      router.replace('/dashboard');
+      return null;
+    }
   }
+
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
@@ -100,7 +112,12 @@ export default function DashboardLayout({
           </div>
           <div className="flex-1">
              <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-              {navItems.map((item) => (
+              {(isUserLoading || isUserDataLoading) ? (
+                <>
+                  <Skeleton className="h-10 w-full mb-2" />
+                  <Skeleton className="h-10 w-full" />
+                </>
+              ) : navItems.map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
@@ -117,28 +134,9 @@ export default function DashboardLayout({
             </nav>
           </div>
           <div className="mt-auto p-4 space-y-4">
-             <div className="p-4 rounded-lg border bg-background">
-                <Label className="text-sm font-medium">Simular Perfil</Label>
-                 <RadioGroup value={userType} onValueChange={handleUserTypeChange} className="mt-2 space-y-1">
-                    <div>
-                        <RadioGroupItem value="driver" id="driver" className="peer sr-only" />
-                        <Label htmlFor="driver" className="flex items-center justify-center rounded-md border-2 border-muted bg-popover p-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer text-sm">
-                            Motorista
-                        </Label>
-                    </div>
-                     <div>
-                        <RadioGroupItem value="company" id="company" className="peer sr-only" />
-                        <Label htmlFor="company" className="flex items-center justify-center rounded-md border-2 border-muted bg-popover p-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer text-sm">
-                            Empresa
-                        </Label>
-                    </div>
-                </RadioGroup>
-             </div>
-             <Button variant="ghost" className="w-full justify-start asChild">
-                <Link href="/">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Sair
-                </Link>
+             <Button variant="ghost" className="w-full justify-start" onClick={handleLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                Sair
              </Button>
           </div>
         </div>
@@ -159,7 +157,12 @@ export default function DashboardLayout({
             <SheetContent side="left" className="flex flex-col">
               <nav className="grid gap-2 text-lg font-medium">
                 <Logo />
-                {navItems.map((item) => (
+                {(isUserLoading || isUserDataLoading) ? (
+                  <>
+                    <Skeleton className="h-12 w-full mb-2" />
+                    <Skeleton className="h-12 w-full" />
+                  </>
+                ) : navItems.map((item) => (
                   <Link
                     key={item.label}
                     href={item.href}
@@ -175,11 +178,9 @@ export default function DashboardLayout({
                 ))}
               </nav>
               <div className="mt-auto">
-                <Button variant="ghost" className="w-full justify-start asChild">
-                    <Link href="/">
-                        <LogOut className="mr-2 h-4 w-4" />
-                        Sair
-                    </Link>
+                <Button variant="ghost" className="w-full justify-start" onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Sair
                 </Button>
               </div>
             </SheetContent>
@@ -191,20 +192,20 @@ export default function DashboardLayout({
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
                 <Avatar>
-                  {avatar && <AvatarImage src={avatar.imageUrl} alt="Avatar" />}
-                  <AvatarFallback>JS</AvatarFallback>
+                  {avatar && <AvatarImage src={user?.photoURL || avatar.imageUrl} alt="Avatar" />}
+                  <AvatarFallback>{userData?.name?.slice(0, 2).toUpperCase() || 'U'}</AvatarFallback>
                 </Avatar>
                 <span className="sr-only">Toggle user menu</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
+              <DropdownMenuLabel>{userData?.name || 'Minha Conta'}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem>Configurações</DropdownMenuItem>
               <DropdownMenuItem>Suporte</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/">Sair</Link>
+              <DropdownMenuItem onClick={handleLogout}>
+                Sair
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
