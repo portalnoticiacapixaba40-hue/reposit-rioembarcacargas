@@ -86,6 +86,7 @@ export default function AdminDashboardPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>ID</TableHead>
                   <TableHead>Origem / Destino</TableHead>
                   <TableHead>Empresa</TableHead>
                   <TableHead>Valor</TableHead>
@@ -96,8 +97,10 @@ export default function AdminDashboardPage() {
               <TableBody>
                 {mockLoads.map(load => {
                     const company = mockUsers.find(u => u.id === load.companyId);
+                    const displayId = `#${load.id.replace('load-', '53200')}`;
                     return (
                         <TableRow key={load.id}>
+                            <TableCell className="font-mono text-xs">{displayId}</TableCell>
                             <TableCell className="font-medium">{load.origin} &rarr; {load.destination}</TableCell>
                             <TableCell>{company?.name}</TableCell>
                             <TableCell>{formatCurrency(load.value)}</TableCell>
@@ -136,9 +139,10 @@ export default function AdminDashboardPage() {
               <TableBody>
                 {mockTransactions.map(txn => {
                     const driver = mockUsers.find(u => u.id === txn.driverId);
+                    const displayId = `#${txn.loadId.replace('load-', '53200')}`;
                     return (
                         <TableRow key={txn.id}>
-                            <TableCell className="font-mono text-xs">{txn.loadId}</TableCell>
+                            <TableCell className="font-mono text-xs">{displayId}</TableCell>
                             <TableCell>{driver?.name}</TableCell>
                             <TableCell>{formatCurrency(txn.value)}</TableCell>
                             <TableCell className="text-destructive">{formatCurrency(txn.fee)}</TableCell>

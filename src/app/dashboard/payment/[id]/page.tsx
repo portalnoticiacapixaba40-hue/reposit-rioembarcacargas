@@ -28,9 +28,10 @@ export default function PaymentPage({ params }: { params: { id: string } }) {
   const company = mockUsers.find(u => u.id === load.companyId);
   const fee = load.value * 0.018;
   const finalValue = load.value - fee;
+  const displayId = `#${load.id.replace('load-', '53200')}`;
   
   const handleAcceptLoad = () => {
-    const message = `Olá! Tenho interesse na carga de ${load.origin} para ${load.destination} (ID: ${load.id}), no valor de ${formatCurrency(load.value)}.`;
+    const message = `Olá! Tenho interesse na carga ID ${displayId} (${load.origin} para ${load.destination}). Valor do frete: ${formatCurrency(load.value)}. Estou ciente que a taxa da plataforma é de 1.8% (${formatCurrency(fee)}).`;
     const whatsappUrl = `https://wa.me/5527998574010?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
   };
@@ -43,8 +44,13 @@ export default function PaymentPage({ params }: { params: { id: string } }) {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Resumo do Frete</CardTitle>
-            <CardDescription>Publicado por {company?.name || 'Empresa desconhecida'}</CardDescription>
+             <div className="flex justify-between items-start">
+                <div>
+                    <CardTitle>Resumo do Frete</CardTitle>
+                    <CardDescription>Publicado por {company?.name || 'Empresa desconhecida'}</CardDescription>
+                </div>
+                <span className="font-mono text-sm text-muted-foreground">{displayId}</span>
+            </div>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="flex items-center justify-between text-lg font-semibold">
