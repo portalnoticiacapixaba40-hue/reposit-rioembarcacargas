@@ -9,11 +9,11 @@ type LogoProps = {
 export default function Logo({ className }: LogoProps) {
   return (
     <Link href="/" className={cn("flex items-center gap-2", className)} prefetch={false}>
-      <div className="bg-primary rounded-md p-1.5 flex items-center justify-center">
+      <div className="flex items-center justify-center">
           <Image 
-            src="https://storage.googleapis.com/develeap-prod.appspot.com/64b5d259-88c9-4b68-b39f-26b607000d02.png" 
+            src="https://storage.googleapis.com/develeap-prod.appspot.com/e351892b-b924-4f05-8854-d3369c973a60.png" 
             alt="EMBARCA CARGAS Logo"
-            width={120}
+            width={140}
             height={40}
             className="object-contain"
             />
