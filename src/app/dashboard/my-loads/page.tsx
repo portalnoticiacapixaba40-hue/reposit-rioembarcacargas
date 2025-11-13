@@ -14,7 +14,6 @@ export default function MyLoadsPage() {
   const myLoadsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     // This query will fetch loads where the current user is the company that posted it.
-    // For drivers, we would need a different logic, e.g., where 'driverId' === user.uid
     return query(collection(firestore, 'loads'), where('companyId', '==', user.uid));
   }, [firestore, user]);
 
