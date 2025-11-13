@@ -8,6 +8,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+
 
 const materials = [
     { id: 'corda', label: 'Corda' },
@@ -16,13 +21,38 @@ const materials = [
     { id: 'lona', label: 'Lona' },
 ];
 
+const postLoadSchema = z.object({
+  origin: z.string().min(1, "O campo origem é obrigatório."),
+  destination: z.string().min(1, "O campo destino é obrigatório."),
+  value: z.coerce.number().min(1, "O valor do frete deve ser maior que zero."),
+  type: z.string().min(1, "O tipo da carga é obrigatório."),
+  weight: z.coerce.number().min(1, "O peso deve ser maior que zero."),
+  materials: z.array(z.string()).optional(),
+  description: z.string().optional(),
+});
+
+type PostLoadFormValues = z.infer<typeof postLoadSchema>;
+
 export default function PostLoadPage() {
   const { toast } = useToast();
   const router = useRouter();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Aqui iria a lógica para salvar os dados
+  const form = useForm<PostLoadFormValues>({
+    resolver: zodResolver(postLoadSchema),
+    defaultValues: {
+      origin: "",
+      destination: "",
+      value: 0,
+      type: "",
+      weight: 0,
+      materials: [],
+      description: "",
+    }
+  });
+
+  const onSubmit = (data: PostLoadFormValues) => {
+    console.log("Dados da Carga:", data);
+    // Aqui iria a lógica para salvar os dados no backend
     toast({
         title: "Carga publicada com sucesso!",
         description: "Sua carga já está visível para milhares de motoristas."
@@ -43,52 +73,145 @@ export default function PostLoadPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form className="grid gap-6" onSubmit={handleSubmit}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="origin">Origem</Label>
-                <Input id="origin" placeholder="Cidade, Estado de partida" required />
+          <Form {...form}>
+            <form className="grid gap-6" onSubmit={form.handleSubmit(onSubmit)}>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="origin"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Origem</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Cidade, Estado de partida" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="destination"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Destino</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Cidade, Estado de chegada" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="destination">Destino</Label>
-                <Input id="destination" placeholder="Cidade, Estado de chegada" required />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FormField
+                  control={form.control}
+                  name="value"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Valor do Frete (R$)</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="Ex: 2500,00" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="type"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Tipo de Carga</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Ex: Carga Seca, Grãos" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="weight"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Peso (kg)</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="Ex: 15000" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="grid gap-2">
-                    <Label htmlFor="value">Valor do Frete (R$)</Label>
-                    <Input id="value" type="number" placeholder="Ex: 2500,00" required/>
-                </div>
-                 <div className="grid gap-2">
-                    <Label htmlFor="type">Tipo de Carga</Label>
-                    <Input id="type" placeholder="Ex: Carga Seca, Grãos" required/>
-                </div>
-                 <div className="grid gap-2">
-                    <Label htmlFor="weight">Peso (kg)</Label>
-                    <Input id="weight" type="number" placeholder="Ex: 15000" required/>
-                </div>
-            </div>
-            <div className="grid gap-4">
-                 <div className="grid gap-2">
-                    <Label>Materiais Necessários (Opcional)</Label>
-                    <div className="flex flex-wrap items-center gap-4 pt-2">
-                        {materials.map(material => (
-                             <div key={material.id} className="flex items-center space-x-2">
-                                <Checkbox id={material.id} />
-                                <Label htmlFor={material.id} className="font-normal cursor-pointer">{material.label}</Label>
-                            </div>
-                        ))}
+              <FormField
+                control={form.control}
+                name="materials"
+                render={() => (
+                  <FormItem>
+                    <div className="mb-4">
+                      <FormLabel className="text-base">Materiais Necessários (Opcional)</FormLabel>
                     </div>
-                </div>
-            </div>
-            <div className="grid gap-2">
-                <Label htmlFor="description">Descrição (Opcional)</Label>
-                <Textarea id="description" placeholder="Informações adicionais sobre a carga, como tipo de veículo necessário, horários, etc." />
-            </div>
-            <div className="flex justify-end">
-                <Button type="submit">Publicar Carga</Button>
-            </div>
-          </form>
+                    <div className="flex flex-wrap items-center gap-4 pt-2">
+                    {materials.map((item) => (
+                      <FormField
+                        key={item.id}
+                        control={form.control}
+                        name="materials"
+                        render={({ field }) => {
+                          return (
+                            <FormItem
+                              key={item.id}
+                              className="flex flex-row items-start space-x-3 space-y-0"
+                            >
+                              <FormControl>
+                                <Checkbox
+                                  checked={field.value?.includes(item.id)}
+                                  onCheckedChange={(checked) => {
+                                    return checked
+                                      ? field.onChange([...(field.value || []), item.id])
+                                      : field.onChange(
+                                          field.value?.filter(
+                                            (value) => value !== item.id
+                                          )
+                                        )
+                                  }}
+                                />
+                              </FormControl>
+                              <FormLabel className="font-normal cursor-pointer">
+                                {item.label}
+                              </FormLabel>
+                            </FormItem>
+                          )
+                        }}
+                      />
+                    ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Descrição (Opcional)</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Informações adicionais sobre a carga, como tipo de veículo necessário, horários, etc."
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="flex justify-end">
+                  <Button type="submit">Publicar Carga</Button>
+              </div>
+            </form>
+          </Form>
         </CardContent>
       </Card>
     </>
