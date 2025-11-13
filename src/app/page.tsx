@@ -94,9 +94,6 @@ export default function Home() {
                 <Button size="lg" asChild>
                   <Link href="/register">Começar Agora</Link>
                 </Button>
-                 <Button size="lg" variant="secondary" asChild>
-                  <Link href="#features">Saber Mais</Link>
-                </Button>
               </div>
             </div>
           </div>
