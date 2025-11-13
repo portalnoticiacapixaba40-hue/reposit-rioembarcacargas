@@ -1,9 +1,9 @@
 {
   "placeholderImages": [
     {
-      "id": "hero-image",
-      "description": "A truck on a highway at sunset",
-      "imageUrl": "https://images.unsplash.com/photo-1561471828-938a187af73c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx0cnVjayUyMGhpZ2h3YXl8ZW58MHx8fHwxNzYyOTUzNzA3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "id": "hero-image-2",
+      "description": "extra-heavy truck in motion on the highway, loaded with stacked blocks, protected by a yellow tarp and orange straps, side perspective, daytime environment, natural lighting, hyper-realistic photographic quality, no overlapping text",
+      "imageUrl": "https://images.unsplash.com/photo-1754409198043-7819ba0efa9d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx0cnVjayUyMGhpZ2h3YXl8ZW58MHx8fHwxNzYzMDU3NDAxfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "truck highway"
     },
     {

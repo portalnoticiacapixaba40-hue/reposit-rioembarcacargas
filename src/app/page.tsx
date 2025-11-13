@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -5,9 +7,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle, Truck, Users, ShieldCheck } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Logo from '@/components/Logo';
+import { useUser, useAuth } from '@/firebase';
+import { useRouter } from 'next/navigation';
 
 export default function Home() {
-  const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-image');
+  const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-image-2');
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
 
   const features = [
     {
@@ -27,27 +34,43 @@ export default function Home() {
     },
   ];
 
+  const handleDashboardRedirect = () => {
+    if (!isUserLoading) {
+      if (user) {
+        router.push('/dashboard');
+      } else {
+        router.push('/login');
+      }
+    }
+  };
+
   return (
     <div className="flex flex-col min-h-screen">
       <header className="px-4 lg:px-6 h-16 flex items-center bg-background/80 backdrop-blur-sm fixed top-0 left-0 right-0 z-50 border-b">
         <Logo />
         <nav className="ml-auto flex gap-4 sm:gap-6">
-          <Button variant="ghost" asChild>
-            <Link href="/login">Login</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/register">Cadastre-se</Link>
-          </Button>
-          <Button variant="outline" asChild>
+          {isUserLoading ? null : user ? (
+            <Button onClick={handleDashboardRedirect}>Painel</Button>
+          ) : (
+            <>
+              <Button variant="ghost" asChild>
+                <Link href="/login">Login</Link>
+              </Button>
+              <Button asChild>
+                <Link href="/register">Cadastre-se</Link>
+              </Button>
+            </>
+          )}
+           <Button variant="outline" asChild>
             <Link href="/admin/login">Admin</Link>
           </Button>
         </nav>
       </header>
 
       <main className="flex-1">
-        <section className="relative w-full pt-24 pb-12 md:pt-32 md:pb-20 lg:pt-40 lg:pb-28">
-          <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent z-10"></div>
-          {heroImage && (
+        <section className="relative w-full h-screen flex items-center justify-center text-center">
+           <div className="absolute inset-0 bg-black/50 z-10"></div>
+           {heroImage && (
             <Image
               src={heroImage.imageUrl}
               alt={heroImage.description}
@@ -60,16 +83,19 @@ export default function Home() {
           <div className="container px-4 md:px-6 relative z-20">
             <div className="flex flex-col items-center space-y-4 text-center">
               <div className="space-y-2">
-                <h1 className="text-4xl font-bold tracking-tighter text-card-foreground sm:text-5xl md:text-6xl lg:text-7xl">
+                <h1 className="text-4xl font-bold tracking-tighter text-white sm:text-5xl md:text-6xl lg:text-7xl">
                   A Rota Certa para sua Carga
                 </h1>
-                <p className="mx-auto max-w-[700px] text-card-foreground/80 md:text-xl">
+                <p className="mx-auto max-w-[700px] text-gray-200 md:text-xl">
                   EMBARCA CARGAS é a ponte digital que une embarcadoras a caminhoneiros e transportadoras, otimizando a logística do Brasil.
                 </p>
               </div>
-              <div className="space-x-4">
+              <div className="space-x-4 pt-4">
                 <Button size="lg" asChild>
                   <Link href="/register">Começar Agora</Link>
+                </Button>
+                 <Button size="lg" variant="secondary" asChild>
+                  <Link href="#features">Saber Mais</Link>
                 </Button>
               </div>
             </div>
