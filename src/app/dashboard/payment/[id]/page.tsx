@@ -32,7 +32,7 @@ export default function PaymentPage() {
   const params = useParams();
   const firestore = useFirestore();
   
-  const id = params ? (params.id as string) : null;
+  const id = typeof params.id === 'string' ? params.id : null;
 
   const loadRef = useMemoFirebase(() => {
     if (!firestore || !id) return null;
@@ -47,6 +47,10 @@ export default function PaymentPage() {
 
   if (!load && !isLoading) {
     notFound();
+  }
+  
+  if (!load) {
+    return <PaymentPageSkeleton />;
   }
 
   const fee = load.value * 0.018;
