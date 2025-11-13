@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Truck, ShieldCheck, User, Star } from 'lucide-react';
 import { useUser } from '@/firebase';
 import Logo from '@/components/Logo';
@@ -42,6 +42,9 @@ export default function Home() {
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="bg-white p-6">
+            <SheetHeader>
+              <SheetTitle className="sr-only">Menu de Navegação</SheetTitle>
+            </SheetHeader>
             <nav className="flex flex-col gap-4 text-lg font-medium">
               <Link href="/login" className="py-2 text-foreground hover:text-primary">
                 Entrar
