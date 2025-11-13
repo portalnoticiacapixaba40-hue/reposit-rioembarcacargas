@@ -31,7 +31,8 @@ export default function PaymentPage() {
   const router = useRouter();
   const params = useParams();
   const firestore = useFirestore();
-  const id = params.id as string;
+  
+  const id = params ? (params.id as string) : null;
 
   const loadRef = useMemoFirebase(() => {
     if (!firestore || !id) return null;
@@ -44,7 +45,7 @@ export default function PaymentPage() {
     return <PaymentPageSkeleton />;
   }
 
-  if (!load) {
+  if (!load && !isLoading) {
     notFound();
   }
 
