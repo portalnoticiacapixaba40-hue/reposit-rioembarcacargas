@@ -37,7 +37,7 @@ export default function DashboardLayout({
   const avatar = PlaceHolderImages.find((img) => img.id === 'avatar-2');
   
   // Simulação do tipo de usuário. Troque 'company' por 'driver' para ver o outro painel.
-  const [userType, setUserType] = useState<'company' | 'driver'>('driver');
+  const [userType, setUserType] = useState<'company' | 'driver'>('company');
 
   const navItemsCompany = [
     { href: '/dashboard/my-loads', icon: Package, label: 'Minhas Cargas' },
@@ -53,7 +53,12 @@ export default function DashboardLayout({
 
   const navItems = userType === 'company' ? navItemsCompany : navItemsDriver;
 
-  const isActive = (href: string) => pathname === href;
+  const isActive = (href: string) => {
+    if (userType === 'company' && pathname === '/dashboard') {
+        return href === '/dashboard/my-loads';
+    }
+    return pathname === href;
+  }
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
@@ -67,7 +72,7 @@ export default function DashboardLayout({
               {navItems.map((item) => (
                 <Link
                   key={item.label}
-                  href={item.href}
+                  href={userType === 'company' && item.href === '/dashboard' ? '/dashboard/my-loads' : item.href}
                   className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${
                     isActive(item.href)
                       ? 'bg-muted text-primary'
@@ -126,7 +131,7 @@ export default function DashboardLayout({
                 {navItems.map((item) => (
                   <Link
                     key={item.label}
-                    href={item.href}
+                    href={userType === 'company' && item.href === '/dashboard' ? '/dashboard/my-loads' : item.href}
                     className={`mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 hover:text-foreground ${
                       isActive(item.href)
                         ? 'bg-muted text-foreground'
