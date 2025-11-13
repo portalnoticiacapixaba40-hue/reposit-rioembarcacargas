@@ -27,6 +27,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useState } from 'react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { useRouter } from 'next/navigation';
 
 export default function DashboardLayout({
   children,
@@ -34,9 +35,9 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const avatar = PlaceHolderImages.find((img) => img.id === 'avatar-2');
   
-  // Simulação do tipo de usuário. Troque 'company' por 'driver' para ver o outro painel.
   const [userType, setUserType] = useState<'company' | 'driver'>('company');
 
   const navItemsCompany = [
@@ -52,12 +53,28 @@ export default function DashboardLayout({
   ];
 
   const navItems = userType === 'company' ? navItemsCompany : navItemsDriver;
+  
+  const handleUserTypeChange = (value: 'company' | 'driver') => {
+    setUserType(value);
+    if (value === 'company' && pathname === '/dashboard') {
+      router.push('/dashboard/my-loads');
+    } else if (value === 'driver' && pathname === '/dashboard/post-load') {
+      router.push('/dashboard');
+    }
+  };
 
   const isActive = (href: string) => {
+    // If company is selected and is on the root dashboard, highlight "Minhas Cargas"
     if (userType === 'company' && pathname === '/dashboard') {
-        return href === '/dashboard/my-loads';
+      return href === '/dashboard/my-loads';
     }
     return pathname === href;
+  }
+
+  // Redirect to 'my-loads' if company user lands on dashboard root
+  if (typeof window !== 'undefined' && userType === 'company' && pathname === '/dashboard') {
+    router.replace('/dashboard/my-loads');
+    return null; // or a loading spinner
   }
 
   return (
@@ -72,7 +89,7 @@ export default function DashboardLayout({
               {navItems.map((item) => (
                 <Link
                   key={item.label}
-                  href={userType === 'company' && item.href === '/dashboard' ? '/dashboard/my-loads' : item.href}
+                  href={item.href}
                   className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${
                     isActive(item.href)
                       ? 'bg-muted text-primary'
@@ -88,7 +105,7 @@ export default function DashboardLayout({
           <div className="mt-auto p-4 space-y-4">
              <div className="p-4 rounded-lg border bg-background">
                 <Label className="text-sm font-medium">Simular Perfil</Label>
-                 <RadioGroup value={userType} onValueChange={(value: 'company' | 'driver') => setUserType(value)} className="mt-2 space-y-1">
+                 <RadioGroup value={userType} onValueChange={handleUserTypeChange} className="mt-2 space-y-1">
                     <div>
                         <RadioGroupItem value="driver" id="driver" className="peer sr-only" />
                         <Label htmlFor="driver" className="flex items-center justify-center rounded-md border-2 border-muted bg-popover p-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer text-sm">
@@ -131,7 +148,7 @@ export default function DashboardLayout({
                 {navItems.map((item) => (
                   <Link
                     key={item.label}
-                    href={userType === 'company' && item.href === '/dashboard' ? '/dashboard/my-loads' : item.href}
+                    href={item.href}
                     className={`mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 hover:text-foreground ${
                       isActive(item.href)
                         ? 'bg-muted text-foreground'
