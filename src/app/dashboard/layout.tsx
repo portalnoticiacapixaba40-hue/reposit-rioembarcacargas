@@ -38,7 +38,8 @@ export default function DashboardLayout({
   const router = useRouter();
   const avatar = PlaceHolderImages.find((img) => img.id === 'avatar-2');
   
-  const [userType, setUserType] = useState<'company' | 'driver'>('company');
+  // Default to driver to show the "available loads" page first
+  const [userType, setUserType] = useState<'company' | 'driver'>('driver');
 
   const navItemsCompany = [
     { href: '/dashboard/my-loads', icon: Package, label: 'Minhas Cargas' },
@@ -56,24 +57,35 @@ export default function DashboardLayout({
   
   const handleUserTypeChange = (value: 'company' | 'driver') => {
     setUserType(value);
-    if (value === 'company' && pathname === '/dashboard') {
+    // When switching profiles, navigate to the correct default page
+    if (value === 'company') {
       router.push('/dashboard/my-loads');
-    } else if (value === 'driver' && pathname === '/dashboard/post-load') {
+    } else {
       router.push('/dashboard');
     }
   };
 
   const isActive = (href: string) => {
-    // If company is selected and is on the root dashboard, highlight "Minhas Cargas"
-    if (userType === 'company' && pathname === '/dashboard') {
+    // If it's the root dashboard page, check which user type it is
+    if (pathname === '/dashboard') {
+      return userType === 'driver' && href === '/dashboard';
+    }
+    // For company profile on my-loads, also highlight if path is root dashboard
+    if (userType === 'company' && pathname === '/dashboard/my-loads') {
       return href === '/dashboard/my-loads';
     }
-    return pathname === href;
+    return pathname.startsWith(href) && href !== '/dashboard';
   }
 
-  // Redirect to 'my-loads' if company user lands on dashboard root
+  // Redirect company user from driver's main page to their main page
   if (typeof window !== 'undefined' && userType === 'company' && pathname === '/dashboard') {
     router.replace('/dashboard/my-loads');
+    return null; // or a loading spinner
+  }
+  
+  // Redirect driver user from company's main page to their main page
+  if (typeof window !== 'undefined' && userType === 'driver' && pathname === '/dashboard/post-load') {
+    router.replace('/dashboard');
     return null; // or a loading spinner
   }
 
