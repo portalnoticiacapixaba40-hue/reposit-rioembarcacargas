@@ -5,7 +5,7 @@ import { notFound, useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { AlertCircle, ArrowRight, Truck, MessageSquare, List, Weight, CheckCircle } from "lucide-react";
+import { AlertCircle, ArrowRight, MessageSquare, List, Weight, CheckCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +25,6 @@ export default function PaymentPage({ params }: { params: { id: string } }) {
     notFound();
   }
 
-  const company = mockUsers.find(u => u.id === load.companyId);
   const fee = load.value * 0.018;
   const finalValue = load.value - fee;
   const displayId = `#${load.id.replace('load-', '53200')}`;
@@ -47,7 +46,7 @@ export default function PaymentPage({ params }: { params: { id: string } }) {
              <div className="flex justify-between items-start">
                 <div>
                     <CardTitle>Resumo do Frete</CardTitle>
-                    <CardDescription>Publicado por {company?.name || 'Empresa desconhecida'}</CardDescription>
+                    <CardDescription>Publicado na plataforma</CardDescription>
                 </div>
                 <span className="font-mono text-sm text-muted-foreground">{displayId}</span>
             </div>

@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import {
   Home,
   LogOut,
-  MessageSquare,
   Package,
   PlusCircle,
   Truck,
@@ -44,13 +43,11 @@ export default function DashboardLayout({
   const navItemsCompany = [
     { href: '/dashboard/my-loads', icon: Package, label: 'Minhas Cargas' },
     { href: '/dashboard/post-load', icon: PlusCircle, label: 'Publicar Carga' },
-    { href: '/dashboard/chat/chat-1', icon: MessageSquare, label: 'Chats' },
   ];
 
   const navItemsDriver = [
     { href: '/dashboard', icon: Home, label: 'Cargas Disponíveis' },
     { href: '/dashboard/my-loads', icon: Truck, label: 'Meus Fretes' },
-    { href: '/dashboard/chat/chat-1', icon: MessageSquare, label: 'Chats' },
   ];
 
   const navItems = userType === 'company' ? navItemsCompany : navItemsDriver;
@@ -69,6 +66,11 @@ export default function DashboardLayout({
     // If it's the root dashboard page, check which user type it is
     if (pathname === '/dashboard') {
       return userType === 'driver' && href === '/dashboard';
+    }
+    // Special case for 'my-loads': it's used by both, but has different meanings.
+    // We need to make sure it's highlighted for the correct user type's default view.
+    if (pathname.startsWith('/dashboard/my-loads')) {
+        return href === '/dashboard/my-loads';
     }
     // For company profile on my-loads, also highlight if path is root dashboard
     if (userType === 'company' && pathname === '/dashboard/my-loads') {
