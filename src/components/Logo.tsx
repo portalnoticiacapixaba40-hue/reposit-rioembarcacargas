@@ -18,7 +18,7 @@ export default function Logo({ className }: LogoProps) {
                 fontFamily="Inter, sans-serif" 
                 fontSize="28" 
                 fontWeight="bold" 
-                fill="black"
+                fill="white"
             >
                 EMBARCA CARGAS
             </text>

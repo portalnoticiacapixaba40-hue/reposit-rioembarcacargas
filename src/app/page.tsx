@@ -7,6 +7,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Truck, ShieldCheck, User, Star } from 'lucide-react';
 import { useUser } from '@/firebase';
+import Logo from '@/components/Logo';
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find((img) => img.id === 'truck-on-road');
@@ -60,9 +61,7 @@ export default function Home() {
             </nav>
           </SheetContent>
         </Sheet>
-        <h1 className="text-xl font-extrabold text-primary-foreground tracking-wider">
-          EMBARCA CARGAS
-        </h1>
+        <Logo />
         <div className="w-10"></div>
       </header>
 
