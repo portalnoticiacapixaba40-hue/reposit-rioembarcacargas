@@ -2,13 +2,12 @@ import type { Load } from '@/lib/data';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Truck, Package, MapPin, DollarSign } from 'lucide-react';
+import { Truck, Package, DollarSign, ListChecks } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 
@@ -62,6 +61,12 @@ export default function LoadCard({ load }: LoadCardProps) {
           <Truck className="mr-2 h-4 w-4" />
           <span>{load.weight.toLocaleString('pt-BR')} kg</span>
         </div>
+        {load.materials && load.materials.length > 0 && (
+            <div className="flex items-center text-sm text-muted-foreground">
+                <ListChecks className="mr-2 h-4 w-4" />
+                <span>Precisa de {load.materials.join(', ')}</span>
+            </div>
+        )}
       </CardContent>
       <CardFooter>
         <Button className="w-full asChild" variant="secondary">

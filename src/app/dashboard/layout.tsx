@@ -24,6 +24,9 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useState } from 'react';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
 
 export default function DashboardLayout({
   children,
@@ -32,13 +35,23 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const avatar = PlaceHolderImages.find((img) => img.id === 'avatar-2');
+  
+  // Simulação do tipo de usuário. Troque 'company' por 'driver' para ver o outro painel.
+  const [userType, setUserType] = useState<'company' | 'driver'>('driver');
 
-  const navItems = [
-    { href: '/dashboard', icon: Home, label: 'Cargas Disponíveis' },
-    { href: '/dashboard/post-load', icon: PlusCircle, label: 'Publicar Carga' },
+  const navItemsCompany = [
     { href: '/dashboard/my-loads', icon: Package, label: 'Minhas Cargas' },
+    { href: '/dashboard/post-load', icon: PlusCircle, label: 'Publicar Carga' },
     { href: '/dashboard/chat/chat-1', icon: MessageSquare, label: 'Chats' },
   ];
+
+  const navItemsDriver = [
+    { href: '/dashboard', icon: Home, label: 'Cargas Disponíveis' },
+    { href: '/dashboard/my-loads', icon: Truck, label: 'Meus Fretes' },
+    { href: '/dashboard/chat/chat-1', icon: MessageSquare, label: 'Chats' },
+  ];
+
+  const navItems = userType === 'company' ? navItemsCompany : navItemsDriver;
 
   const isActive = (href: string) => pathname === href;
 
@@ -50,7 +63,7 @@ export default function DashboardLayout({
             <Logo />
           </div>
           <div className="flex-1">
-            <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
+             <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
               {navItems.map((item) => (
                 <Link
                   key={item.label}
@@ -67,7 +80,24 @@ export default function DashboardLayout({
               ))}
             </nav>
           </div>
-          <div className="mt-auto p-4">
+          <div className="mt-auto p-4 space-y-4">
+             <div className="p-4 rounded-lg border bg-background">
+                <Label className="text-sm font-medium">Simular Perfil</Label>
+                 <RadioGroup value={userType} onValueChange={(value: 'company' | 'driver') => setUserType(value)} className="mt-2 space-y-1">
+                    <div>
+                        <RadioGroupItem value="driver" id="driver" className="peer sr-only" />
+                        <Label htmlFor="driver" className="flex items-center justify-center rounded-md border-2 border-muted bg-popover p-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer text-sm">
+                            Motorista
+                        </Label>
+                    </div>
+                     <div>
+                        <RadioGroupItem value="company" id="company" className="peer sr-only" />
+                        <Label htmlFor="company" className="flex items-center justify-center rounded-md border-2 border-muted bg-popover p-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer text-sm">
+                            Empresa
+                        </Label>
+                    </div>
+                </RadioGroup>
+             </div>
              <Button variant="ghost" className="w-full justify-start asChild">
                 <Link href="/">
                     <LogOut className="mr-2 h-4 w-4" />

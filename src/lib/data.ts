@@ -16,6 +16,7 @@ export type Load = {
   weight: number; // in kg
   status: 'disponível' | 'em_transito' | 'entregue' | 'cancelada';
   createdAt: Date;
+  materials?: string[];
 };
 
 export type Transaction = {
@@ -56,6 +57,7 @@ export const mockLoads: Load[] = [
     weight: 15000,
     status: 'disponível',
     createdAt: new Date('2024-07-20T10:00:00Z'),
+    materials: ['Corda', 'Lona'],
   },
   {
     id: 'load-2',
@@ -67,6 +69,7 @@ export const mockLoads: Load[] = [
     weight: 30000,
     status: 'disponível',
     createdAt: new Date('2024-07-21T09:30:00Z'),
+    materials: ['Lona'],
   },
   {
     id: 'load-3',
@@ -89,6 +92,7 @@ export const mockLoads: Load[] = [
     weight: 12000,
     status: 'entregue',
     createdAt: new Date('2024-07-15T08:00:00Z'),
+    materials: ['Cantoneira', 'Cinta com Catraca'],
   },
     {
     id: 'load-5',
@@ -100,6 +104,7 @@ export const mockLoads: Load[] = [
     weight: 20000,
     status: 'disponível',
     createdAt: new Date('2024-07-22T11:00:00Z'),
+    materials: ['Cinta com Catraca'],
   },
 ];
 
