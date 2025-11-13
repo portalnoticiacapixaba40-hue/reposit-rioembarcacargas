@@ -23,7 +23,7 @@
  * - Transactions can only be created, read, updated, and deleted by the company or driver involved.
  * - Chats can only be created and read by the users involved. Messages can only be created by users involved in the chat.
  * - Only users with an existing document in `/roles_admin/{userId}` are considered admins.
- * - Listing of users is disallowed for privacy reasons.
+ * - Listing of users is disallowed for privacy reasons, except for admins.
  *
  * Denormalization for Authorization:
  * - Loads include `companyId` to allow filtering and authorization based on the owning company.
@@ -38,13 +38,18 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
     /**
      * @description Enforces user-ownership for user profiles.
      * @path /users/{userId}
      * @allow (create) - Authenticated user with matching userId can create their profile.
      * @allow (get, update, delete) - Authenticated user with matching userId can access/modify their profile.
+     * @allow (list) - Only admins can list users.
      * @deny (create, get, update, delete) - Any other user attempting to access this data.
-     * @principle Enforces document ownership for writes.
+     * @principle Enforces document ownership for writes and admin access for reads.
      */
     match /users/{userId} {
       function isSignedIn() {
@@ -59,11 +64,11 @@ service cloud.firestore {
           return isOwner(userId) && resource != null;
       }
 
-      allow get: if isOwner(userId);
-      allow list: if false; // Listing users is not permitted.
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
       allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      allow update: if (isExistingOwner(userId) && request.resource.data.id == resource.data.id) || isAdmin();
+      allow delete: if isExistingOwner(userId) || isAdmin();
     }
 
     /**
@@ -88,10 +93,10 @@ service cloud.firestore {
           return isOwner(companyId) && resource != null;
       }
 
-      allow get, list: if true; // Allow anyone to read loads.
+      allow get, list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.companyId == request.auth.uid;
-      allow update: if isExistingOwner(resource.data.companyId);
-      allow delete: if isExistingOwner(resource.data.companyId);
+      allow update: if isExistingOwner(resource.data.companyId) || isAdmin();
+      allow delete: if isExistingOwner(resource.data.companyId) || isAdmin();
     }
 
     /**
@@ -124,10 +129,10 @@ service cloud.firestore {
           return isDriverOwner(driverId) && resource != null;
       }
 
-      allow get, list: if true; // Allow anyone to read transactions
+      allow get, list: if isSignedIn();
       allow create: if isSignedIn() && (request.resource.data.companyId == request.auth.uid || request.resource.data.driverId == request.auth.uid);
-      allow update: if isExistingCompanyOwner(resource.data.companyId) || isExistingDriverOwner(resource.data.driverId);
-      allow delete: if isExistingCompanyOwner(resource.data.companyId) || isExistingDriverOwner(resource.data.driverId);
+      allow update: if isExistingCompanyOwner(resource.data.companyId) || isExistingDriverOwner(resource.data.driverId) || isAdmin();
+      allow delete: if isExistingCompanyOwner(resource.data.companyId) || isExistingDriverOwner(resource.data.driverId) || isAdmin();
     }
 
     /**
@@ -187,11 +192,11 @@ service cloud.firestore {
             return request.auth != null;
         }
 
-        function isAdmin(userId) {
-            return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(userId));
+        function isAdmin() {
+            return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
         }
 
-        allow get: if isAdmin(userId);
+        allow get: if isAdmin();
         allow list: if false;
         allow create: if false;  // Admin documents should be managed through a trusted environment (e.g., backend).
         allow update: if false;
@@ -199,3 +204,5 @@ service cloud.firestore {
     }
   }
 }
+
+    
