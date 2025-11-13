@@ -16,27 +16,54 @@ import { useToast } from '@/hooks/use-toast';
 import Logo from '@/components/Logo';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
+import { useAuth } from '@/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
-const ADMIN_LOGIN = "15278089717";
+const ADMIN_EMAIL = "admin@embarcacargas.com";
 const ADMIN_PASSWORD = "gabmar0325";
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [user, setUser] = useState('');
+  const auth = useAuth();
+  const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (user === ADMIN_LOGIN && pass === ADMIN_PASSWORD) {
+    setIsLoading(true);
+    setError('');
+
+    // For simplicity, we allow login with the fixed credentials directly
+    // In a real app, you might want to check against a different set of admin credentials
+    if (email !== ADMIN_EMAIL || pass !== ADMIN_PASSWORD) {
+       setError('Credenciais de administrador inválidas.');
+       setIsLoading(false);
+       return;
+    }
+
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
       toast({
         title: 'Login bem-sucedido!',
         description: 'Redirecionando para o painel de controle.',
       });
       router.push('/admin/dashboard');
-    } else {
-      setError('Credenciais de administrador inválidas.');
+    } catch (error: any) {
+        let description = "Ocorreu um erro desconhecido.";
+        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+            description = "E-mail ou senha de administrador inválidos.";
+        }
+        setError(description);
+        toast({
+            variant: "destructive",
+            title: "Erro de Login",
+            description: description,
+        });
+    } finally {
+        setIsLoading(false);
     }
   };
 
@@ -60,12 +87,13 @@ export default function AdminLoginPage() {
               </Alert>
             )}
             <div className="grid gap-2">
-              <Label htmlFor="user">Usuário</Label>
+              <Label htmlFor="email">Email</Label>
               <Input
-                id="user"
-                value={user}
-                onChange={(e) => setUser(e.target.value)}
-                placeholder="Usuário de Admin"
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@exemplo.com"
                 required
               />
             </div>
@@ -79,8 +107,8 @@ export default function AdminLoginPage() {
                 required
               />
             </div>
-            <Button type="submit" className="w-full">
-              Entrar
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? 'Entrando...' : 'Entrar'}
             </Button>
           </form>
         </CardContent>
