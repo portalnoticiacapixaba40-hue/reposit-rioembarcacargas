@@ -68,8 +68,7 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        <section className="relative w-full h-[60vh] md:h-[70vh] lg:h-screen flex items-center justify-center text-center">
-           <div className="absolute inset-0 bg-black/60 z-10"></div>
+        <section className="relative w-full h-[60vh] md:h-[70vh] flex items-center justify-center pt-16">
            {heroImage && (
             <Image
               src={heroImage.imageUrl}
@@ -80,13 +79,16 @@ export default function Home() {
               data-ai-hint={heroImage.imageHint}
             />
           )}
-          <div className="container px-4 md:px-6 relative z-20">
+        </section>
+
+        <section className="w-full py-12 md:py-16 lg:py-20 bg-background">
+          <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center space-y-4 text-center">
               <div className="space-y-2">
-                <h1 className="text-4xl font-bold tracking-tighter text-white sm:text-5xl md:text-6xl lg:text-7xl">
+                <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
                   A Rota Certa para sua Carga
                 </h1>
-                <p className="mx-auto max-w-[700px] text-gray-200 md:text-xl">
+                <p className="mx-auto max-w-[700px] text-muted-foreground md:text-xl">
                   EMBARCA CARGAS é a ponte digital que une embarcadoras a caminhoneiros e transportadoras, otimizando a logística do Brasil.
                 </p>
               </div>
@@ -99,10 +101,10 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-background">
+        <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-secondary">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-              <div className="inline-block rounded-lg bg-secondary px-3 py-1 text-sm">Nossos Recursos</div>
+              <div className="inline-block rounded-lg bg-background px-3 py-1 text-sm text-primary">Nossos Recursos</div>
               <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">Feito para Simplificar a Logística</h2>
               <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
                 Nossa plataforma oferece as ferramentas que você precisa para gerenciar suas operações de frete com total controle e segurança.
@@ -120,7 +122,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="w-full py-12 md:py-24 lg:py-32 bg-secondary/50">
+        <section className="w-full py-12 md:py-24 lg:py-32 bg-background">
           <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
             <div className="space-y-3">
               <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight">
