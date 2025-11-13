@@ -50,7 +50,7 @@ export default function PaymentPage() {
 
   const fee = load.value * 0.018;
   const finalValue = load.value - fee;
-  const displayId = `#5320${load.id.substring(0, 4)}`;
+  const displayId = `#5320${load.id.substring(0, 4).toUpperCase()}`;
   
   const handleAcceptLoad = () => {
     const message = `Olá! Tenho interesse na carga ID ${displayId} (${load.origin} para ${load.destination}). Valor do frete: ${formatCurrency(load.value)}. Estou ciente que a taxa da plataforma é de 1.8% (${formatCurrency(fee)}).`;
