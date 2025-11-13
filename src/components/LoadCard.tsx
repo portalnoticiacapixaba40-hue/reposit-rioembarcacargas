@@ -83,7 +83,7 @@ export default function LoadCard({ load }: LoadCardProps) {
         )}
       </CardContent>
       <CardFooter>
-        <Button className="w-full asChild" variant="secondary">
+        <Button asChild className="w-full" variant="secondary">
           <Link href={`/dashboard/payment/${load.id}`}>Ver Detalhes</Link>
         </Button>
       </CardFooter>
