@@ -1,6 +1,6 @@
 'use client';
 
-import { notFound, useRouter, useParams } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -49,8 +49,27 @@ export default function PaymentPage() {
     window.open(whatsappUrl, '_blank');
   };
 
-  if (isLoading || !id || !load) {
+  if (!id) {
     return <PaymentPageSkeleton />;
+  }
+  
+  if (isLoading) {
+    return <PaymentPageSkeleton />;
+  }
+
+  if (!load) {
+      return (
+        <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm p-12">
+            <div className="flex flex-col items-center gap-1 text-center">
+                <AlertCircle className="h-12 w-12 text-muted-foreground" />
+                <h3 className="text-2xl font-bold tracking-tight mt-4">Carga não encontrada</h3>
+                <p className="text-sm text-muted-foreground">O ID da carga que você está procurando não foi encontrado.</p>
+                 <Button variant="outline" className="mt-4" onClick={() => router.back()}>
+                    Voltar
+                </Button>
+            </div>
+         </div>
+      )
   }
 
   const fee = load.value * 0.018;

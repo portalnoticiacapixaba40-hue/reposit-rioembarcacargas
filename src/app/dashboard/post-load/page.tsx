@@ -14,6 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useFirestore, useUser } from "@/firebase";
 import { collection, serverTimestamp } from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { NumericInput } from "@/components/ui/numeric-input";
 
 const materials = [
     { id: 'corda', label: 'Corda' },
@@ -25,9 +26,9 @@ const materials = [
 const postLoadSchema = z.object({
   origin: z.string().min(1, "O campo origem é obrigatório."),
   destination: z.string().min(1, "O campo destino é obrigatório."),
-  value: z.coerce.number().min(1, "O valor do frete deve ser maior que zero."),
+  value: z.number().min(1, "O valor do frete deve ser maior que zero."),
   type: z.string().min(1, "O tipo da carga é obrigatório."),
-  weight: z.coerce.number().min(1, "O peso deve ser maior que zero."),
+  weight: z.number().min(1, "O peso deve ser maior que zero."),
   materials: z.array(z.string()).optional(),
   description: z.string().optional(),
 });
@@ -66,6 +67,8 @@ export default function PostLoadPage() {
     const loadsCollection = collection(firestore, 'loads');
     const newLoad = {
       ...data,
+      // The value is stored in cents, so we divide by 100 before saving
+      value: data.value / 100,
       companyId: user.uid,
       status: 'disponível',
       createdAt: serverTimestamp(),
@@ -129,9 +132,17 @@ export default function PostLoadPage() {
                   name="value"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Valor do Frete (R$)</FormLabel>
+                      <FormLabel>Valor do Frete</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="Ex: 2500,00" {...field} />
+                        <NumericInput 
+                          format="currency"
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          name={field.name}
+                          ref={field.ref}
+                          placeholder="0,00"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -155,9 +166,17 @@ export default function PostLoadPage() {
                   name="weight"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Peso (kg)</FormLabel>
+                      <FormLabel>Peso</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="Ex: 15000" {...field} />
+                         <NumericInput 
+                          format="weight"
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          name={field.name}
+                          ref={field.ref}
+                          placeholder="0"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
