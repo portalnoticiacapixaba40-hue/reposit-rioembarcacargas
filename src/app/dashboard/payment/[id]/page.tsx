@@ -4,15 +4,15 @@ import { notFound, useRouter, useParams } from "next/navigation";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { AlertCircle, ArrowRight, List, Weight, CheckCircle, CalendarDays } from "lucide-react";
+import { AlertCircle, ArrowRight, List, Weight, CheckCircle, CalendarDays, MessageSquare } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
 import { doc, Timestamp } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MessageSquare } from "lucide-react";
 
 const formatCurrency = (value: number) => {
+    if (typeof value !== 'number') return '';
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
       currency: 'BRL',
@@ -23,7 +23,6 @@ const formatDate = (timestamp: any) => {
     if (timestamp instanceof Timestamp) {
         return timestamp.toDate().toLocaleDateString('pt-BR');
     }
-    // Fallback for serverTimestamp that might not be resolved yet
     return '...';
 }
 
@@ -50,7 +49,7 @@ export default function PaymentPage() {
     window.open(whatsappUrl, '_blank');
   };
 
-  if (isLoading) {
+  if (isLoading || !id) {
     return <PaymentPageSkeleton />;
   }
 
