@@ -68,8 +68,8 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        <section className="relative w-full h-screen flex items-center justify-center text-center">
-           <div className="absolute inset-0 bg-black/50 z-10"></div>
+        <section className="relative w-full h-[60vh] md:h-[70vh] lg:h-screen flex items-center justify-center text-center">
+           <div className="absolute inset-0 bg-black/60 z-10"></div>
            {heroImage && (
             <Image
               src={heroImage.imageUrl}
