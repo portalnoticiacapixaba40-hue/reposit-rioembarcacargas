@@ -52,8 +52,10 @@ export default function DashboardLayout({
   const isAdmin = userData?.role === 'admin';
 
   const handleLogout = async () => {
-    await signOut(auth);
-    router.push('/');
+    if (auth) {
+      await signOut(auth);
+      router.push('/');
+    }
   };
 
   const navItemsCompany = [

@@ -28,8 +28,10 @@ export default function AdminLayout({
   const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
 
   const handleLogout = async () => {
-    await signOut(auth);
-    router.push('/admin/login');
+    if (auth) {
+      await signOut(auth);
+      router.push('/admin/login');
+    }
   };
   
   useEffect(() => {
