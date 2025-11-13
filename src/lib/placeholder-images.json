@@ -1,10 +1,10 @@
 {
   "placeholderImages": [
     {
-      "id": "hero-image-2",
-      "description": "A Volvo FH truck with a blue cab pulling a long trailer loaded with wooden crates. The rear part of the load is covered with a yellow tarp held by orange straps. The truck is on a highway during the day.",
-      "imageUrl": "https://images.unsplash.com/photo-1621204123835-13f56e4a2b91?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxWT0xWTyUyMFRSVUNLJTIwQ0FSR098ZW58MHx8fHwxNzE5NDI0MjIyfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "volvo truck"
+      "id": "truck-on-road",
+      "description": "A large truck driving on a highway through a green landscape under a clear blue sky, representing transportation and logistics.",
+      "imageUrl": "https://images.unsplash.com/photo-1578575437130-5278ce68f69b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx0cnVjayUyMG9uJTIwaGlnaHdheXxlbnwwfHx8fDE3MTk0MjUwNjd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "truck highway"
     },
     {
       "id": "avatar-1",

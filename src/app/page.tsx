@@ -3,73 +3,72 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, Truck, Users, ShieldCheck } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import Logo from '@/components/Logo';
-import { useUser, useAuth } from '@/firebase';
-import { useRouter } from 'next/navigation';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Menu, Truck, ShieldCheck, User, Star } from 'lucide-react';
+import { useUser } from '@/firebase';
 
 export default function Home() {
-  const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-image-2');
+  const heroImage = PlaceHolderImages.find((img) => img.id === 'truck-on-road');
   const { user, isUserLoading } = useUser();
-  const auth = useAuth();
-  const router = useRouter();
 
-  const features = [
+  const benefits = [
     {
-      icon: <Truck className="h-10 w-10 text-primary" />,
-      title: 'Publique e Encontre Cargas',
-      description: 'Empresas publicam cargas e caminhoneiros encontram os melhores fretes de forma rápida e eficiente.',
+      icon: <Truck className="h-8 w-8 text-primary" />,
+      title: 'Gestão de Cargas Simplificada',
+      description: 'Facilita a gestão de cargas para empresas e embarcadores, otimizando todo o processo.',
     },
     {
-      icon: <Users className="h-10 w-10 text-primary" />,
-      title: 'Conexão Direta',
-      description: 'Comunicação em tempo real entre embarcadoras e motoristas através de nosso chat integrado.',
+      icon: <User className="h-8 w-8 text-primary" />,
+      title: 'Melhor Gerenciamento para Transportadores',
+      description: 'Oferece ferramentas para transportadores gerenciarem seus fretes com mais eficiência.',
     },
     {
-      icon: <ShieldCheck className="h-10 w-10 text-primary" />,
-      title: 'Pagamentos Seguros',
-      description: 'Transações seguras e transparentes com a integração do Mercado Livre e taxas competitivas.',
+      icon: <Star className="h-8 w-8 text-primary" />,
+      title: 'Foco Regional no Espírito Santo',
+      description: 'Domínio total do transporte no Espírito Santo, com atuação especializada para o estado.',
     },
   ];
 
-  const handleDashboardRedirect = () => {
-    if (!isUserLoading) {
-      if (user) {
-        router.push('/dashboard');
-      } else {
-        router.push('/login');
-      }
-    }
-  };
-
   return (
-    <div className="flex flex-col min-h-screen">
-      <header className="px-4 lg:px-6 h-16 flex items-center bg-background/80 backdrop-blur-sm fixed top-0 left-0 right-0 z-50 border-b">
-        <Logo />
-        <nav className="ml-auto flex gap-4 sm:gap-6">
-          {isUserLoading ? null : user ? (
-            <Button onClick={handleDashboardRedirect}>Painel</Button>
-          ) : (
-            <>
-              <Button variant="ghost" asChild>
-                <Link href="/login">Login</Link>
-              </Button>
-              <Button asChild>
-                <Link href="/register">Cadastre-se</Link>
-              </Button>
-            </>
-          )}
-           <Button variant="outline" asChild>
-            <Link href="/admin/login">Admin</Link>
-          </Button>
-        </nav>
+    <div className="flex flex-col min-h-screen bg-background">
+      <header className="fixed top-0 left-0 right-0 z-50 flex h-16 items-center justify-between bg-primary px-4 shadow-md">
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground">
+              <Menu className="h-6 w-6" />
+              <span className="sr-only">Abrir menu</span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="bg-white p-6">
+            <nav className="flex flex-col gap-4 text-lg font-medium">
+              <Link href="/login" className="py-2 text-foreground hover:text-primary">
+                Entrar
+              </Link>
+              <Link href="/register" className="py-2 text-foreground hover:text-primary">
+                Cadastrar
+              </Link>
+              <Link href="/admin/login" className="py-2 text-foreground hover:text-primary">
+                Painel do Administrador
+              </Link>
+              <Link href="/privacy" className="py-2 text-foreground hover:text-primary">
+                Política de Privacidade
+              </Link>
+              <Link href="/terms" className="py-2 text-foreground hover:text-primary">
+                Termos de Uso
+              </Link>
+            </nav>
+          </SheetContent>
+        </Sheet>
+        <h1 className="text-xl font-extrabold text-primary-foreground tracking-wider">
+          EMBARCA CARGAS
+        </h1>
+        <div className="w-10"></div>
       </header>
 
-      <main className="flex-1">
-        <section className="relative w-full h-[60vh] md:h-[70vh] flex items-center justify-center pt-16">
-           {heroImage && (
+      <main className="flex-1 pt-16">
+        <section className="relative w-full h-[40vh] sm:h-[50vh] md:h-[60vh]">
+          {heroImage && (
             <Image
               src={heroImage.imageUrl}
               alt={heroImage.description}
@@ -80,64 +79,40 @@ export default function Home() {
             />
           )}
         </section>
-
-        <section className="w-full py-12 md:py-16 lg:py-20 bg-background">
+        
+        <section className="w-full py-8 md:py-12 bg-background">
           <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center space-y-4 text-center">
-              <div className="space-y-2">
-                <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
-                  A Rota Certa para sua Carga
-                </h1>
-                <p className="mx-auto max-w-[700px] text-muted-foreground md:text-xl">
-                  EMBARCA CARGAS é a ponte digital que une embarcadoras a caminhoneiros e transportadoras, otimizando a logística do Brasil.
-                </p>
-              </div>
-              <div className="space-x-4 pt-4">
+            <div className="flex flex-col items-center gap-4 text-center">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md">
                 <Button size="lg" asChild>
-                  <Link href="/register">Começar Agora</Link>
+                  <Link href="/login">Entrar</Link>
+                </Button>
+                <Button size="lg" asChild variant="secondary">
+                  <Link href="/register">Cadastrar</Link>
                 </Button>
               </div>
             </div>
           </div>
         </section>
 
-        <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-secondary">
+        <section id="benefits" className="w-full py-12 md:py-20 lg:py-24 bg-secondary">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-              <div className="inline-block rounded-lg bg-background px-3 py-1 text-sm text-primary">Nossos Recursos</div>
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">Feito para Simplificar a Logística</h2>
-              <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                Nossa plataforma oferece as ferramentas que você precisa para gerenciar suas operações de frete com total controle e segurança.
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Conectando Cargas e Transportadores com Eficiência</h2>
+              <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
+                Nossa plataforma moderna foi desenhada para otimizar a logística, com um forte domínio regional no Espírito Santo.
               </p>
             </div>
-            <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:grid-cols-3">
-              {features.map((feature, index) => (
-                <div key={index} className="flex flex-col items-center text-center gap-2">
-                  {feature.icon}
-                  <h3 className="text-xl font-bold">{feature.title}</h3>
-                  <p className="text-muted-foreground">{feature.description}</p>
+            <div className="mx-auto grid max-w-5xl items-start gap-10 sm:grid-cols-1 md:gap-12 lg:grid-cols-3">
+              {benefits.map((benefit, index) => (
+                <div key={index} className="flex flex-col items-center text-center gap-3">
+                  <div className="bg-primary/10 p-3 rounded-full">
+                    {benefit.icon}
+                  </div>
+                  <h3 className="text-xl font-bold">{benefit.title}</h3>
+                  <p className="text-muted-foreground">{benefit.description}</p>
                 </div>
               ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="w-full py-12 md:py-24 lg:py-32 bg-background">
-          <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
-            <div className="space-y-3">
-              <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight">
-                Pronto para otimizar suas entregas?
-              </h2>
-              <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                Junte-se a milhares de empresas e motoristas que já estão transformando sua logística.
-              </p>
-            </div>
-            <div className="mx-auto w-full max-w-sm space-y-2">
-              <Button asChild className="w-full" size="lg">
-                <Link href="/register">
-                  Crie sua conta gratuita
-                </Link>
-              </Button>
             </div>
           </div>
         </section>
@@ -146,10 +121,10 @@ export default function Home() {
       <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t bg-background">
         <p className="text-xs text-muted-foreground">&copy; 2024 EMBARCA CARGAS. Todos os direitos reservados.</p>
         <nav className="sm:ml-auto flex gap-4 sm:gap-6">
-          <Link href="#" className="text-xs hover:underline underline-offset-4" prefetch={false}>
+          <Link href="/terms" className="text-xs hover:underline underline-offset-4">
             Termos de Serviço
           </Link>
-          <Link href="#" className="text-xs hover:underline underline-offset-4" prefetch={false}>
+          <Link href="/privacy" className="text-xs hover:underline underline-offset-4">
             Política de Privacidade
           </Link>
         </nav>
