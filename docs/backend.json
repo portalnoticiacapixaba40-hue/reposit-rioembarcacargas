@@ -1,0 +1,362 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Embarca Cargas application (driver, company, or admin).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user.",
+          "format": "uuid"
+        },
+        "userType": {
+          "type": "string",
+          "description": "The type of user (e.g., 'driver', 'company', 'admin').",
+          "format": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "User's full name or company name."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "User's phone number."
+        },
+        "address": {
+          "type": "string",
+          "description": "User's address or company address."
+        },
+        "document": {
+          "type": "string",
+          "description": "User's CPF (driver) or CNPJ (company)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userType",
+        "name",
+        "email",
+        "phone",
+        "address",
+        "document",
+        "createdAt"
+      ]
+    },
+    "Load": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Load",
+      "type": "object",
+      "description": "Represents a load posted on the Embarca Cargas platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the load.",
+          "format": "uuid"
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to the company posting the load. (Relationship: Company 1:N Load)"
+        },
+        "origin": {
+          "type": "string",
+          "description": "Origin location of the load."
+        },
+        "destination": {
+          "type": "string",
+          "description": "Destination location of the load."
+        },
+        "value": {
+          "type": "number",
+          "description": "Value of the load (in monetary units)."
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of load (e.g., 'refrigerated', 'dry')."
+        },
+        "weight": {
+          "type": "number",
+          "description": "Weight of the load (in kg)."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the load (e.g., 'available', 'in transit', 'delivered')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the load was created.",
+          "format": "date-time"
+        },
+        "driverId": {
+          "type": "string",
+          "description": "Reference to the driver assigned to the load. Can be null if not assigned. (Relationship: Driver 1:N Load)",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "origin",
+        "destination",
+        "value",
+        "type",
+        "weight",
+        "status",
+        "createdAt"
+      ]
+    },
+    "Transaction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Transaction",
+      "type": "object",
+      "description": "Represents a financial transaction related to a load.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the transaction.",
+          "format": "uuid"
+        },
+        "loadId": {
+          "type": "string",
+          "description": "Reference to the load associated with this transaction. (Relationship: Load 1:N Transaction)"
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to the company involved in the transaction (shipper). (Relationship: Company 1:N Transaction)"
+        },
+        "driverId": {
+          "type": "string",
+          "description": "Reference to the driver involved in the transaction. (Relationship: Driver 1:N Transaction)"
+        },
+        "value": {
+          "type": "number",
+          "description": "The original value of the transaction."
+        },
+        "fee": {
+          "type": "number",
+          "description": "The fee applied to the transaction (1.8%)."
+        },
+        "finalValue": {
+          "type": "number",
+          "description": "The final value of the transaction after the fee is applied."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the transaction (e.g., 'pending', 'processed', 'completed')."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "The method of payment used (e.g., 'Mercado Livre')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the transaction was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "loadId",
+        "companyId",
+        "driverId",
+        "value",
+        "fee",
+        "finalValue",
+        "status",
+        "paymentMethod",
+        "createdAt"
+      ]
+    },
+    "Chat": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Chat",
+      "type": "object",
+      "description": "Represents a chat conversation between two users.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the chat.",
+          "format": "uuid"
+        },
+        "user1Id": {
+          "type": "string",
+          "description": "Reference to the first user in the chat. (Relationship: User 1:N Chat)"
+        },
+        "user2Id": {
+          "type": "string",
+          "description": "Reference to the second user in the chat. (Relationship: User 1:N Chat)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the chat was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "user1Id",
+        "user2Id",
+        "createdAt"
+      ]
+    },
+    "Message": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Message",
+      "type": "object",
+      "description": "Represents a message within a chat conversation.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the message.",
+          "format": "uuid"
+        },
+        "chatId": {
+          "type": "string",
+          "description": "Reference to the chat this message belongs to. (Relationship: Chat 1:N Message)"
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Reference to the user who sent the message. (Relationship: User 1:N Message)"
+        },
+        "content": {
+          "type": "string",
+          "description": "Content of the message."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the message was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "chatId",
+        "senderId",
+        "content",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles (drivers, companies, admins). Path-based ownership for straightforward security rules.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/loads/{loadId}",
+        "definition": {
+          "entityName": "Load",
+          "schema": {
+            "$ref": "#/backend/entities/Load"
+          },
+          "description": "Stores load information. Includes denormalized 'companyId' for authorization independence and efficient filtering.",
+          "params": [
+            {
+              "name": "loadId",
+              "description": "The unique identifier of the load."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/transactions/{transactionId}",
+        "definition": {
+          "entityName": "Transaction",
+          "schema": {
+            "$ref": "#/backend/entities/Transaction"
+          },
+          "description": "Stores transaction data. Includes denormalized 'companyId' and 'driverId' for efficient filtering and security based on involved parties.",
+          "params": [
+            {
+              "name": "transactionId",
+              "description": "The unique identifier of the transaction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/chats/{chatId}",
+        "definition": {
+          "entityName": "Chat",
+          "schema": {
+            "$ref": "#/backend/entities/Chat"
+          },
+          "description": "Stores chat metadata. Includes 'user1Id' and 'user2Id' to simplify security rules for chat access.",
+          "params": [
+            {
+              "name": "chatId",
+              "description": "The unique identifier of the chat."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/chats/{chatId}/messages/{messageId}",
+        "definition": {
+          "entityName": "Message",
+          "schema": {
+            "$ref": "#/backend/entities/Message"
+          },
+          "description": "Stores messages within a chat. Includes 'senderId' to identify the message author for security rules. The parent chat includes `user1Id` and `user2Id`.",
+          "params": [
+            {
+              "name": "chatId",
+              "description": "The unique identifier of the chat."
+            },
+            {
+              "name": "messageId",
+              "description": "The unique identifier of the message."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "roles_admin",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Indicates admin role by document existence. Simplifies admin authorization rules based on user ID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the admin user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to persist user data (drivers, companies, and admins), load information, transaction details, and chat messages as per the application's requirements. This design emphasizes clear data ownership and facilitates straightforward security rules. The data is structured to avoid complex authorization logic and ensure data integrity.\n\n**Authorization Independence & QAPs:**\n\n*   **Users:** User data is stored at `/users/{userId}`, providing path-based ownership. This is critical for authorization independence, eliminating the need for `get()` calls in security rules to validate user identity. Access control is managed directly through the path, ensuring that only the authenticated user (`request.auth.uid === userId`) can read or write their data.\n*   **Loads:** Loads are stored at `/loads/{loadId}` and include the `companyId` who posted the load. This denormalization is essential. Without it, listing loads visible to a specific company or driver requires complex queries and rules. By including `companyId` within each load document, security rules can efficiently filter loads based on the user's company affiliation or specific driver assignments.\n*   **Transactions:** Transactions are stored at `/transactions/{transactionId}` and include both `companyId` and `driverId`. This denormalization ensures transaction data can be efficiently filtered and secured based on the involved company or driver, preventing unauthorized access.\n*   **Chats & Messages:** Chats are stored at `/chats/{chatId}` and include `user1Id` and `user2Id`. Messages are stored in a subcollection `/chats/{chatId}/messages/{messageId}`. The message documents include the `senderId`. The presence of senderId and the chat participants in the parent chat collection allow simple rules to secure read and write operations.\n*   **Admin Roles:** The admin role is managed via document existence in `/roles_admin/{uid}`. This is the recommended approach as it is simpler and more robust than custom claims.\n\n**Invariants:**\n*   Timestamps (`createdAt`) are included in all entities to maintain the creation time and allow for ordering and filtering.\n*   Ownership is explicitly modeled using `userId`, `companyId`, and `driverId` fields, providing clarity and facilitating secure data access."
+  }
+}
