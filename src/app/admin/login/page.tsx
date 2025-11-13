@@ -19,14 +19,15 @@ import { AlertCircle } from 'lucide-react';
 import { useAuth } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 
-const ADMIN_EMAIL = "admin@embarcacargas.com";
+const ADMIN_USER = "15278089717";
+const ADMIN_EMAIL_FOR_FIREBASE = "admin@embarcacargas.com";
 const ADMIN_PASSWORD = "gabmar0325";
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const auth = useAuth();
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [pass, setPass] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -36,16 +37,16 @@ export default function AdminLoginPage() {
     setIsLoading(true);
     setError('');
 
-    // For simplicity, we allow login with the fixed credentials directly
-    // In a real app, you might want to check against a different set of admin credentials
-    if (email !== ADMIN_EMAIL || pass !== ADMIN_PASSWORD) {
+    // We check the visible username and password against the fixed credentials
+    if (username !== ADMIN_USER || pass !== ADMIN_PASSWORD) {
        setError('Credenciais de administrador inválidas.');
        setIsLoading(false);
        return;
     }
 
     try {
-      await signInWithEmailAndPassword(auth, email, pass);
+      // But we use the underlying email for Firebase authentication
+      await signInWithEmailAndPassword(auth, ADMIN_EMAIL_FOR_FIREBASE, pass);
       toast({
         title: 'Login bem-sucedido!',
         description: 'Redirecionando para o painel de controle.',
@@ -87,13 +88,13 @@ export default function AdminLoginPage() {
               </Alert>
             )}
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="username">Usuário</Label>
               <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@exemplo.com"
+                id="username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Seu usuário"
                 required
               />
             </div>
