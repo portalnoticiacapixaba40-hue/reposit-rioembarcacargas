@@ -49,15 +49,7 @@ export default function PaymentPage() {
     window.open(whatsappUrl, '_blank');
   };
 
-  if (isLoading || !id) {
-    return <PaymentPageSkeleton />;
-  }
-
-  if (!load && !isLoading) {
-    notFound();
-  }
-  
-  if (!load) {
+  if (isLoading || !id || !load) {
     return <PaymentPageSkeleton />;
   }
 
