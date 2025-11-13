@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'CargaLink - Conectando Cargas e Caminhoneiros',
+  title: 'EMBARCA CARGAS - Conectando Cargas e Caminhoneiros',
   description: 'A plataforma para conectar embarcadoras, caminhoneiros autônomos e transportadoras.',
 };
 

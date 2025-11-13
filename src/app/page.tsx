@@ -64,7 +64,7 @@ export default function Home() {
                   A Rota Certa para sua Carga
                 </h1>
                 <p className="mx-auto max-w-[700px] text-card-foreground/80 md:text-xl">
-                  CargaLink é a ponte digital que une embarcadoras a caminhoneiros e transportadoras, otimizando a logística do Brasil.
+                  EMBARCA CARGAS é a ponte digital que une embarcadoras a caminhoneiros e transportadoras, otimizando a logística do Brasil.
                 </p>
               </div>
               <div className="space-x-4">
@@ -119,7 +119,7 @@ export default function Home() {
       </main>
 
       <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t bg-background">
-        <p className="text-xs text-muted-foreground">&copy; 2024 CargaLink. Todos os direitos reservados.</p>
+        <p className="text-xs text-muted-foreground">&copy; 2024 EMBARCA CARGAS. Todos os direitos reservados.</p>
         <nav className="sm:ml-auto flex gap-4 sm:gap-6">
           <Link href="#" className="text-xs hover:underline underline-offset-4" prefetch={false}>
             Termos de Serviço

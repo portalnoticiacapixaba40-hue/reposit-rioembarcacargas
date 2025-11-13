@@ -64,7 +64,7 @@ export default function PaymentPage({ params }: { params: { id: string } }) {
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle>Atenção</AlertTitle>
                 <AlertDescription>
-                    Ao aceitar este frete, você concorda com os termos de serviço da CargaLink e da transportadora.
+                    Ao aceitar este frete, você concorda com os termos de serviço da EMBARCA CARGAS e da transportadora.
                 </AlertDescription>
             </Alert>
           </CardContent>
@@ -80,7 +80,7 @@ export default function PaymentPage({ params }: { params: { id: string } }) {
                     <span>{formatCurrency(load.value)}</span>
                 </div>
                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Taxa CargaLink (1.8%)</span>
+                    <span className="text-muted-foreground">Taxa EMBARCA CARGAS (1.8%)</span>
                     <span className="text-destructive">-{formatCurrency(fee)}</span>
                 </div>
                 <Separator />
