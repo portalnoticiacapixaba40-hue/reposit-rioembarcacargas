@@ -123,9 +123,6 @@ export default function Home() {
           <Link href="/admin/login" className="text-xs hover:underline underline-offset-4 text-muted-foreground">
             Painel do Administrador
           </Link>
-           <Link href="/admin/register" className="text-xs hover:underline underline-offset-4 text-muted-foreground">
-            Registro do Administrador
-          </Link>
           <Link href="/terms" className="text-xs hover:underline underline-offset-4 text-muted-foreground">
             Termos de Serviço
           </Link>

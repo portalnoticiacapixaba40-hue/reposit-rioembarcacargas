@@ -107,7 +107,9 @@ export default function AdminRegisterPage() {
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
       <Card className="mx-auto max-w-sm w-full">
         <CardHeader className="space-y-2 text-center">
-          <Logo className="justify-center mb-4" />
+          <div className="flex justify-center mb-4">
+            <Logo />
+          </div>
           <CardTitle className="text-2xl">Criar Conta de Administrador</CardTitle>
           <CardDescription>
             Crie a conta principal para gerenciar a plataforma. Esta ação só pode ser feita uma vez.
