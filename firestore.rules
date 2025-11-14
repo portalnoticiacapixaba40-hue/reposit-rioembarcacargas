@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview Firestore Security Rules for Embarca Cargas.
  *
@@ -23,7 +24,7 @@ service cloud.firestore {
     function isSignedIn() {
       return request.auth != null;
     }
-    
+
     /**
      * @description Enforces user-ownership for user profiles.
      * @path /users/{userId}
@@ -33,12 +34,18 @@ service cloud.firestore {
         return isSignedIn() && request.auth.uid == userId;
       }
 
+      function isAdminCreation() {
+        // Allow creating a user document if the role is 'admin' and no admin exists yet.
+        return request.resource.data.role == 'admin' && !exists(/databases/$(database)/documents/users_by_role/admin);
+      }
+      
+      // Allow any signed-in user to create their own user document, or create the first admin user.
+      allow create: if (isOwner() && request.resource.data.id == userId) || isAdminCreation();
+      
       // Users can only view their own profile.
       allow get: if isOwner();
       // Allow any signed in user to list users.
       allow list: if isSignedIn();
-      // A user can create their own profile document.
-      allow create: if isOwner() && request.resource.data.id == userId;
       // An owner can update their own profile.
       allow update: if isOwner();
       // An owner can delete their own profile.
