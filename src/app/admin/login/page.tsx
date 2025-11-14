@@ -17,8 +17,10 @@ import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/firebase';
+import { useAuth, useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
+import { useEffect } from 'react';
+import { doc } from 'firebase/firestore';
 
 const loginSchema = z.object({
   email: z.string().email("Formato de e-mail inválido."),
@@ -31,6 +33,26 @@ export default function AdminLoginPage() {
   const { toast } = useToast();
   const router = useRouter();
   const auth = useAuth();
+  const firestore = useFirestore();
+  const { user, isUserLoading } = useUser();
+
+  const adminRoleRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'admins', user.uid);
+  }, [firestore, user]);
+
+  const { data: adminRole, isLoading: isAdminRoleLoading } = useDoc(adminRoleRef);
+
+  const isLoading = isUserLoading || isAdminRoleLoading;
+
+  useEffect(() => {
+    if (isLoading) {
+      return;
+    }
+    if (user && adminRole) {
+      router.replace('/admin/dashboard');
+    }
+  }, [user, adminRole, isLoading, router]);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -48,11 +70,7 @@ export default function AdminLoginPage() {
     
     try {
       await signInWithEmailAndPassword(auth, data.email, data.password);
-      toast({
-        title: "Login bem-sucedido!",
-        description: "Redirecionando para o painel de administrador.",
-      });
-      router.push('/admin/dashboard');
+      // The useEffect will handle the redirect on successful login and role check
     } catch (error: any) {
        let description = "Credenciais inválidas. Verifique seu e-mail e senha.";
         if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
@@ -65,6 +83,14 @@ export default function AdminLoginPage() {
       });
     }
   };
+
+  if (isLoading || (user && adminRole)) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <p>Redirecionando...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
