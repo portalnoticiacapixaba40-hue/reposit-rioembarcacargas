@@ -52,6 +52,9 @@ export default function Home() {
               <Link href="/register" className="py-2 text-foreground hover:text-primary">
                 Cadastrar
               </Link>
+              <Link href="/admin/login" className="py-2 text-foreground hover:text-primary">
+                Painel do Administrador
+              </Link>
               <Link href="/privacy" className="py-2 text-foreground hover:text-primary">
                 Política de Privacidade
               </Link>
