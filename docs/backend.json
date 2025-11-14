@@ -243,39 +243,6 @@
         "content",
         "createdAt"
       ]
-    },
-    "AdminUser": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "AdminUser",
-      "type": "object",
-      "description": "Represents an administrator user with special privileges.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the admin user, same as the user's UID.",
-          "format": "uuid"
-        },
-        "email": {
-          "type": "string",
-          "description": "Admin's email address.",
-          "format": "email"
-        },
-        "name": {
-          "type": "string",
-          "description": "Admin's full name."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the admin was created.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "email",
-        "name",
-        "createdAt"
-      ]
     }
   },
   "auth": {
@@ -298,22 +265,6 @@
             {
               "name": "userId",
               "description": "The unique identifier of the user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/admins/{adminId}",
-        "definition": {
-          "entityName": "AdminUser",
-          "schema": {
-            "$ref": "#/backend/entities/AdminUser"
-          },
-          "description": "Stores administrator profiles. Access is highly restricted.",
-          "params": [
-            {
-              "name": "adminId",
-              "description": "The unique identifier of the admin user."
             }
           ]
         }
@@ -387,6 +338,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to persist user data (drivers, companies, and admins), load information, transaction details, and chat messages as per the application's requirements. This design emphasizes clear data ownership and facilitates straightforward security rules. The data is structured to avoid complex authorization logic and ensure data integrity.\n\n**Authorization Independence & QAPs:**\n\n*   **Users:** User data is stored at `/users/{userId}`, providing path-based ownership. This is critical for authorization independence, eliminating the need for `get()` calls in security rules to validate user identity. Access control is managed directly through the path, ensuring that only the authenticated user (`request.auth.uid === userId`) can read or write their data.\n*   **Admins**: A separate `/admins` collection stores admin user documents. This allows for strict and simple security rules to check for admin privileges (`exists(/databases/$(database)/documents/admins/$(request.auth.uid))`). This is more secure and performant than checking a role field.\n*   **Loads:** Loads are stored at `/loads/{loadId}` and include the `companyId` who posted the load. This denormalization is essential. Without it, listing loads visible to a specific company or driver requires complex queries and rules. By including `companyId` within each load document, security rules can efficiently filter loads based on the user's company affiliation or specific driver assignments.\n*   **Transactions:** Transactions are stored at `/transactions/{transactionId}` and include both `companyId` and `driverId`. This denormalization ensures transaction data can be efficiently filtered and secured based on the involved company or driver, preventing unauthorized access.\n*   **Chats & Messages:** Chats are stored at `/chats/{chatId}` and include `user1Id` and `user2Id`. Messages are stored in a subcollection `/chats/{chatId}/messages/{messageId}`. The message documents include the `senderId`. The presence of senderId and the chat participants in the parent chat collection allow simple rules to secure read and write operations.\n\n**Invariants:**\n*   Timestamps (`createdAt`) are included in all entities to maintain the creation time and allow for ordering and filtering.\n*   Ownership is explicitly modeled using `userId`, `companyId`, and `driverId` fields, providing clarity and facilitating secure data access."
+    "reasoning": "The Firestore structure is designed to persist user data (drivers, companies, and admins), load information, transaction details, and chat messages as per the application's requirements. This design emphasizes clear data ownership and facilitates straightforward security rules. The data is structured to avoid complex authorization logic and ensure data integrity.\n\n**Authorization Independence & QAPs:**\n\n*   **Users:** User data is stored at `/users/{userId}`, providing path-based ownership. This is critical for authorization independence, eliminating the need for `get()` calls in security rules to validate user identity. Access control is managed directly through the path, ensuring that only the authenticated user (`request.auth.uid === userId`) can read or write their data.\n*   **Loads:** Loads are stored at `/loads/{loadId}` and include the `companyId` who posted the load. This denormalization is essential. Without it, listing loads visible to a specific company or driver requires complex queries and rules. By including `companyId` within each load document, security rules can efficiently filter loads based on the user's company affiliation or specific driver assignments.\n*   **Transactions:** Transactions are stored at `/transactions/{transactionId}` and include both `companyId` and `driverId`. This denormalization ensures transaction data can be efficiently filtered and secured based on the involved company or driver, preventing unauthorized access.\n*   **Chats & Messages:** Chats are stored at `/chats/{chatId}` and include `user1Id` and `user2Id`. Messages are stored in a subcollection `/chats/{chatId}/messages/{messageId}`. The message documents include the `senderId`. The presence of senderId and the chat participants in the parent chat collection allow simple rules to secure read and write operations.\n\n**Invariants:**\n*   Timestamps (`createdAt`) are included in all entities to maintain the creation time and allow for ordering and filtering.\n*   Ownership is explicitly modeled using `userId`, `companyId`, and `driverId` fields, providing clarity and facilitating secure data access."
   }
 }
