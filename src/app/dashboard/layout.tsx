@@ -28,7 +28,7 @@ import { useAuth, useDoc, useFirestore, useUser, useMemoFirebase, } from '@/fire
 import { signOut } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function DashboardLayout({
   children,
@@ -42,14 +42,23 @@ export default function DashboardLayout({
   const { user, isUserLoading } = useUser();
   const avatar = PlaceHolderImages.find((img) => img.id === 'avatar-2');
 
+  const [userRole, setUserRole] = useState<string | null>(null);
+  const [isRoleLoading, setIsRoleLoading] = useState(true);
+
   const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return doc(firestore, 'users', user.uid);
   }, [firestore, user]);
 
   const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
-  const userType = userData?.role;
 
+  useEffect(() => {
+    if (!isUserDataLoading && userData) {
+      setUserRole(userData.role);
+    }
+    setIsRoleLoading(isUserDataLoading);
+  }, [userData, isUserDataLoading]);
+  
   const handleLogout = async () => {
     if (auth) {
       await signOut(auth);
@@ -68,12 +77,13 @@ export default function DashboardLayout({
   ];
   
   let navItems = [];
-  if (isUserLoading || isUserDataLoading) {
-    navItems = []; // No items while loading
-  } else if (userType === 'company') {
-    navItems = navItemsCompany;
-  } else {
-    navItems = navItemsDriver;
+  const isLoading = isUserLoading || isRoleLoading;
+  if (!isLoading) {
+    if (userRole === 'company') {
+      navItems = navItemsCompany;
+    } else {
+      navItems = navItemsDriver;
+    }
   }
   
   const isActive = (href: string) => {
@@ -84,7 +94,7 @@ export default function DashboardLayout({
   }
   
   useEffect(() => {
-    if (isUserLoading || isUserDataLoading) {
+    if (isLoading) {
       return; // Wait until user data is loaded
     }
 
@@ -94,19 +104,19 @@ export default function DashboardLayout({
       return;
     }
 
-    if (userType === 'company' && pathname === '/dashboard') {
+    if (userRole === 'company' && pathname === '/dashboard') {
       router.replace('/dashboard/my-loads');
       return; 
     }
     
-    if (userType === 'driver' && pathname === '/dashboard/post-load') {
+    if (userRole === 'driver' && pathname === '/dashboard/post-load') {
       router.replace('/dashboard');
       return;
     }
-  }, [user, userType, isUserLoading, isUserDataLoading, pathname, router]);
+  }, [user, userRole, isLoading, pathname, router]);
 
 
-  if (isUserLoading || !user) {
+  if (isLoading || !user) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <p>Carregando...</p>
@@ -124,7 +134,7 @@ export default function DashboardLayout({
           </div>
           <div className="flex-1">
              <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-              {(isUserLoading || isUserDataLoading) ? (
+              {isLoading ? (
                 <>
                   <Skeleton className="h-10 w-full mb-2" />
                   <Skeleton className="h-10 w-full" />
@@ -172,7 +182,7 @@ export default function DashboardLayout({
               </SheetHeader>
               <nav className="grid gap-2 text-lg font-medium">
                 <Logo />
-                {(isUserLoading || isUserDataLoading) ? (
+                {isLoading ? (
                   <>
                     <Skeleton className="h-12 w-full mb-2" />
                     <Skeleton className="h-12 w-full" />
