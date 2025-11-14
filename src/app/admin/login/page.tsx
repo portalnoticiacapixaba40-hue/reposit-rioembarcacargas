@@ -21,7 +21,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 
 const ADMIN_USER = "15278089717";
 const ADMIN_EMAIL_FOR_FIREBASE = "admin@embarcacargas.com";
-const ADMIN_PASSWORD = "gabmar0325";
+const ADMIN_PASSWORD_CHECK = "gabmar0325"; // Used only for the initial visible check
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -38,7 +38,7 @@ export default function AdminLoginPage() {
     setError('');
 
     // Step 1: Check the visible username and password against the fixed credentials
-    if (username !== ADMIN_USER || pass !== ADMIN_PASSWORD) {
+    if (username !== ADMIN_USER || pass !== ADMIN_PASSWORD_CHECK) {
        setError('Credenciais de administrador inválidas.');
        setIsLoading(false);
        return;
@@ -51,7 +51,7 @@ export default function AdminLoginPage() {
     }
 
     try {
-      // Step 2: Use the underlying email and the password entered by the user for Firebase authentication
+      // Step 2: Use the underlying email and the password *entered by the user* for Firebase authentication
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL_FOR_FIREBASE, pass);
       toast({
         title: 'Login bem-sucedido!',
