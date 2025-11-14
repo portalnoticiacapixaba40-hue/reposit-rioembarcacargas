@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useFirestore, useUser } from '@/firebase';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 import { doc, getDocs, collection, query, where, serverTimestamp } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useToast } from '@/hooks/use-toast';
@@ -97,13 +97,4 @@ export default function AdminRegisterPage() {
       </div>
     </div>
   );
-}
-
-// Helper function to sign in for the catch block
-async function signInWithEmailAndPassword(auth: any, email: string, pass: string) {
-    try {
-        await auth.signInWithEmailAndPassword(email, pass);
-    } catch (e) {
-        // Handle potential sign-in errors if necessary, though it should succeed if email-already-in-use was thrown
-    }
 }

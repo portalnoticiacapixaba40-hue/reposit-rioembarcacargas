@@ -59,6 +59,7 @@ export default function AdminLoginPage() {
         return;
     }
     
+    // Validate the user, but use the full email for authentication
     if (data.user !== ADMIN_USER || data.password !== ADMIN_PASS) {
         toast({
             variant: "destructive",
