@@ -85,13 +85,14 @@ export default function AdminLayout({
   ];
 
   const isActive = (href: string) => {
+    // Exact match for the main dashboard, startsWith for sub-pages.
     if (href === '/admin/dashboard') {
       return pathname === href;
     }
     return pathname.startsWith(href);
   };
   
-  if (isLoading) {
+  if (isLoading || !adminRole) {
     return (
       <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
         <div className="hidden border-r bg-card md:block">
@@ -119,14 +120,6 @@ export default function AdminLayout({
           </main>
         </div>
       </div>
-    );
-  }
-  
-  if (!adminRole) {
-    return (
-        <div className="flex h-screen w-full items-center justify-center">
-            <p>Redirecionando...</p>
-        </div>
     );
   }
 
