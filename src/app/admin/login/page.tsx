@@ -39,7 +39,8 @@ export default function AdminLoginPage() {
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    if (!isUserLoading && user?.email === ADMIN_EMAIL) {
+    // Redirect if the user is already the logged-in admin
+    if (!isUserLoading && user && user.email === ADMIN_EMAIL) {
       router.replace('/admin/dashboard');
     }
   }, [user, isUserLoading, router]);
@@ -86,14 +87,16 @@ export default function AdminLoginPage() {
     }
   };
 
-  if (isUserLoading || (!isUserLoading && user?.email === ADMIN_EMAIL)) {
+  // If we are checking for the user, or if the user is the admin (and is being redirected by useEffect), show a loading/redirecting message.
+  if (isUserLoading || (!isUserLoading && user && user.email === ADMIN_EMAIL)) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
-        <p className="text-muted-foreground">Redirecionando para o painel...</p>
+        <p className="text-muted-foreground">Redirecionando...</p>
       </div>
     );
   }
 
+  // Otherwise, show the login form for non-admin users or if no user is logged in.
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
       <Card className="mx-auto max-w-sm w-full bg-card/80 backdrop-blur-sm">
