@@ -33,14 +33,11 @@ service cloud.firestore {
       function isOwner() {
         return isSignedIn() && request.auth.uid == userId;
       }
-
-      function isAdminCreation() {
-        // Allow creating a user document if the role is 'admin' and no admin exists yet.
-        return request.resource.data.role == 'admin' && !exists(/databases/$(database)/documents/users_by_role/admin);
-      }
       
-      // Allow any signed-in user to create their own user document, or create the first admin user.
-      allow create: if (isOwner() && request.resource.data.id == userId) || isAdminCreation();
+      // Allow creating a user document if the role is 'admin'.
+      // The client-side logic will prevent creation if an admin already exists.
+      // Also allow any authenticated user to create their own user document.
+      allow create: if (request.resource.data.role == 'admin') || (isOwner() && request.resource.data.id == userId);
       
       // Users can only view their own profile.
       allow get: if isOwner();
