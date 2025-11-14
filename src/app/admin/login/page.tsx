@@ -52,7 +52,7 @@ export default function AdminLoginPage() {
 
     try {
       // But we use the underlying email for Firebase authentication
-      await signInWithEmailAndPassword(auth, ADMIN_EMAIL_FOR_FIREBASE, pass);
+      await signInWithEmailAndPassword(auth, ADMIN_EMAIL_FOR_FIREBASE, ADMIN_PASSWORD);
       toast({
         title: 'Login bem-sucedido!',
         description: 'Redirecionando para o painel de controle.',
