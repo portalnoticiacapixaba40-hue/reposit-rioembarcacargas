@@ -17,9 +17,9 @@ import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useAuth, useFirestore } from '@/firebase';
+import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc, getDocs, collection, serverTimestamp } from 'firebase/firestore';
+import { doc, getDocs, collection, serverTimestamp, query } from 'firebase/firestore';
 
 const registerSchema = z.object({
   name: z.string().min(1, "O nome é obrigatório."),
@@ -52,14 +52,16 @@ export default function AdminRegisterPage() {
 
     try {
       // Check if an admin already exists
-      const adminsCollectionRef = collection(firestore, 'admins');
-      const adminSnapshot = await getDocs(adminsCollectionRef);
+      const usersAdminQuery = query(collection(firestore, 'users'), where => where('role', '==', 'admin'));
+      const adminSnapshot = await getDocs(usersAdminQuery);
       if (!adminSnapshot.empty) {
         toast({
           variant: "destructive",
           title: "Cadastro não permitido",
           description: "Um administrador já foi registrado para esta plataforma.",
         });
+        form.reset();
+        router.push('/admin/login');
         return;
       }
       
@@ -67,7 +69,7 @@ export default function AdminRegisterPage() {
       const user = userCredential.user;
 
       if (user) {
-        // Create user document
+        // Create user document with admin role
         const userDocRef = doc(firestore, 'users', user.uid);
         const userData = {
           id: user.uid,
@@ -76,17 +78,8 @@ export default function AdminRegisterPage() {
           role: 'admin',
           createdAt: serverTimestamp(),
         };
-        await setDoc(userDocRef, userData);
-        
-        // Create admin role document
-        const adminDocRef = doc(firestore, 'admins', user.uid);
-        const adminData = {
-          id: user.uid,
-          name: data.name,
-          email: data.email,
-          createdAt: serverTimestamp(),
-        }
-        await setDoc(adminDocRef, adminData);
+        // Use non-blocking write
+        setDocumentNonBlocking(userDocRef, userData, { merge: true });
       }
       
       toast({
@@ -115,7 +108,7 @@ export default function AdminRegisterPage() {
           <Logo className="justify-center mb-4" />
           <CardTitle className="text-2xl">Registro de Administrador</CardTitle>
           <CardDescription>
-            Crie a conta principal de administrador da plataforma.
+            Crie a conta principal de administrador da plataforma. Apenas uma conta de administrador é permitida.
           </CardDescription>
         </CardHeader>
         <CardContent>

@@ -5,13 +5,11 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, Truck, ShieldCheck, User, Star } from 'lucide-react';
-import { useUser } from '@/firebase';
+import { Menu, Truck, User, Star } from 'lucide-react';
 import Logo from '@/components/Logo';
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find((img) => img.id === 'truck-on-road');
-  const { user, isUserLoading } = useUser();
 
   const benefits = [
     {
@@ -120,6 +118,9 @@ export default function Home() {
       <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t bg-background">
         <p className="text-xs text-muted-foreground">&copy; 2024 EMBARCA CARGAS. Todos os direitos reservados.</p>
         <nav className="sm:ml-auto flex gap-4 sm:gap-6">
+          <Link href="/admin/login" className="text-xs hover:underline underline-offset-4">
+            Painel do Administrador
+          </Link>
           <Link href="/terms" className="text-xs hover:underline underline-offset-4">
             Termos de Serviço
           </Link>

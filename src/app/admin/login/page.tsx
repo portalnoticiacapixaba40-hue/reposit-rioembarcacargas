@@ -36,23 +36,23 @@ export default function AdminLoginPage() {
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
 
-  const adminRoleRef = useMemoFirebase(() => {
+  const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return doc(firestore, 'admins', user.uid);
+    return doc(firestore, 'users', user.uid);
   }, [firestore, user]);
 
-  const { data: adminRole, isLoading: isAdminRoleLoading } = useDoc(adminRoleRef);
-
-  const isLoading = isUserLoading || isAdminRoleLoading;
+  const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
+  const isAdmin = userData?.role === 'admin';
+  const isLoading = isUserLoading || isUserDataLoading;
 
   useEffect(() => {
     if (isLoading) {
       return;
     }
-    if (user && adminRole) {
+    if (user && isAdmin) {
       router.replace('/admin/dashboard');
     }
-  }, [user, adminRole, isLoading, router]);
+  }, [user, isAdmin, isLoading, router]);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -72,9 +72,9 @@ export default function AdminLoginPage() {
       await signInWithEmailAndPassword(auth, data.email, data.password);
       // The useEffect will handle the redirect on successful login and role check
     } catch (error: any) {
-       let description = "Credenciais inválidas. Verifique seu e-mail e senha.";
+       let description = "Ocorreu um erro. Tente novamente.";
         if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-            description = "E-mail ou senha inválidos. Por favor, tente novamente.";
+            description = "E-mail ou senha inválidos. Apenas administradores podem acessar.";
         }
       toast({
         variant: "destructive",
@@ -84,7 +84,7 @@ export default function AdminLoginPage() {
     }
   };
 
-  if (isLoading || (user && adminRole)) {
+  if (isLoading || (user && isAdmin)) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <p>Redirecionando...</p>

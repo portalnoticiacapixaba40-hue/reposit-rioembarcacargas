@@ -1,86 +1,62 @@
 'use client';
 
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query } from "firebase/firestore";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Timestamp } from "firebase/firestore";
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Upload } from "lucide-react";
 
-const formatDate = (timestamp: any) => {
-    if (timestamp instanceof Timestamp) {
-        return timestamp.toDate().toLocaleDateString('pt-BR');
-    }
-    return '...';
-}
-
-const roleVariantMap: Record<string, 'default' | 'secondary' | 'destructive'> = {
-  admin: 'destructive',
-  company: 'default',
-  driver: 'secondary',
-};
 
 export default function AdminDashboardPage() {
-  const firestore = useFirestore();
+
+  // TODO: Implement image upload functionality
+  const handleLogoUpload = () => {
+    alert("Funcionalidade de upload do logo a ser implementada.");
+  }
   
-  const usersQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, 'users'));
-  }, [firestore]);
-  
-  const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
+  const handleBannerUpload = () => {
+     alert("Funcionalidade de upload do banner a ser implementada.");
+  }
 
   return (
     <>
       <div className="flex items-center">
-        <h1 className="text-lg font-semibold md:text-2xl">Gerenciamento de Usuários</h1>
+        <h1 className="text-lg font-semibold md:text-2xl">Gerenciamento de Conteúdo</h1>
       </div>
       <div
         className="flex flex-1 justify-center rounded-lg border border-dashed shadow-sm"
       >
-        <div className="w-full">
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                    <TableHead>Nome</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Perfil</TableHead>
-                    <TableHead>Data de Criação</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {usersLoading && [...Array(5)].map((_, i) => (
-                        <TableRow key={i}>
-                            <TableCell><Skeleton className="h-5 w-32" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-48" /></TableCell>
-                            <TableCell><Skeleton className="h-6 w-20" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                        </TableRow>
-                    ))}
-                    {!usersLoading && users?.map((user) => (
-                        <TableRow key={user.id}>
-                            <TableCell className="font-medium">{user.name}</TableCell>
-                            <TableCell>{user.email}</TableCell>
-                            <TableCell>
-                                <Badge variant={roleVariantMap[user.role] || 'outline'}>{user.role}</Badge>
-                            </TableCell>
-                            <TableCell>{formatDate(user.createdAt)}</TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-             {!usersLoading && users?.length === 0 && (
-                <div className="text-center p-8 text-muted-foreground">
-                    Nenhum usuário encontrado.
+        <div className="w-full p-6">
+          <Card>
+            <CardHeader>
+                <CardTitle>Upload de Imagens</CardTitle>
+                <CardDescription>Atualize o logo e o banner da página inicial.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div className="grid w-full max-w-sm items-center gap-2">
+                    <Label htmlFor="logo">Logo do Site</Label>
+                    <div className="flex items-center gap-2">
+                        <Input id="logo" type="file" disabled />
+                        <Button onClick={handleLogoUpload} disabled><Upload className="mr-2"/> Upload</Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Substitua a imagem do logo principal.</p>
                 </div>
-            )}
+                 <div className="grid w-full max-w-sm items-center gap-2">
+                    <Label htmlFor="banner">Banner da Página Inicial</Label>
+                     <div className="flex items-center gap-2">
+                        <Input id="banner" type="file" disabled />
+                        <Button onClick={handleBannerUpload} disabled><Upload className="mr-2"/> Upload</Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Substitua a imagem de fundo do topo da página.</p>
+                </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </>
