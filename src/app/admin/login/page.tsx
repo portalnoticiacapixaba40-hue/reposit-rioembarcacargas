@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -58,6 +59,7 @@ export default function AdminLoginPage() {
         return;
     }
     
+    // Validate the user input, but always use the correct admin password for authentication
     if (data.user !== ADMIN_USER || data.password !== ADMIN_PASS) {
         toast({
             variant: "destructive",
@@ -68,14 +70,14 @@ export default function AdminLoginPage() {
     }
 
     try {
-      // Use o e-mail do administrador para autenticar, não o nome de usuário numérico.
-      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, data.password);
-      // O useEffect lidará com o redirecionamento em caso de login bem-sucedido.
+      // Use the correct admin email and password for the sign-in attempt
+      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASS);
+      // The useEffect will handle the redirect on successful login.
     } catch (error: any) {
        let description = "Ocorreu um erro. Tente novamente.";
         if (error.code === 'auth/user-not-found') {
-            // Se o usuário administrador não existir no Auth, redirecione para a página de registro para criá-lo.
-            // A página de registro então tratará do redirecionamento.
+            // If the admin auth user doesn't exist, redirect to the register page to create it.
+            // The register page will then handle redirection.
             router.push('/admin/register');
             return;
         } else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
@@ -89,7 +91,7 @@ export default function AdminLoginPage() {
     }
   };
 
-  // Enquanto verifica o estado de autenticação ou se está redirecionando, mostra uma mensagem de carregamento.
+  // While checking auth state or if already redirecting, show a loading message.
   if (isUserLoading || (!isUserLoading && user && user.email === ADMIN_EMAIL)) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
@@ -98,7 +100,7 @@ export default function AdminLoginPage() {
     );
   }
 
-  // Caso contrário, mostra o formulário de login.
+  // Otherwise, show the login form.
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
       <Card className="mx-auto max-w-sm w-full bg-card/80 backdrop-blur-sm">
@@ -153,3 +155,4 @@ export default function AdminLoginPage() {
     </div>
   );
 }
+
