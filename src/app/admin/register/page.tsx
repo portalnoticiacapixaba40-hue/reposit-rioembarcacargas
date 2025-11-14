@@ -49,7 +49,7 @@ export default function AdminRegisterPage() {
 
   const onSubmit = async (data: RegisterFormValues) => {
     if (!auth || !firestore) {
-      toast({ variant: 'destructive', title: 'Erro', description: 'Serviços do Firebase não estão prontos.' });
+      toast({ variant: 'destructive', title: 'Erro', description: 'Serviços do Firebase não estão prontos. Tente novamente em alguns segundos.' });
       return;
     }
 
