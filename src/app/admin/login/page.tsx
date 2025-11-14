@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -59,7 +58,7 @@ export default function AdminLoginPage() {
         return;
     }
     
-    // Validate the user input, but always use the correct admin password for authentication
+    // Step 1: Explicitly validate both user and password from the form data.
     if (data.user !== ADMIN_USER || data.password !== ADMIN_PASS) {
         toast({
             variant: "destructive",
@@ -70,14 +69,12 @@ export default function AdminLoginPage() {
     }
 
     try {
-      // Use the correct admin email and password for the sign-in attempt
+      // Step 2: Use the hardcoded, correct credentials for the Firebase sign-in attempt.
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASS);
       // The useEffect will handle the redirect on successful login.
     } catch (error: any) {
        let description = "Ocorreu um erro. Tente novamente.";
         if (error.code === 'auth/user-not-found') {
-            // If the admin auth user doesn't exist, redirect to the register page to create it.
-            // The register page will then handle redirection.
             router.push('/admin/register');
             return;
         } else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
@@ -91,16 +88,14 @@ export default function AdminLoginPage() {
     }
   };
 
-  // While checking auth state or if already redirecting, show a loading message.
   if (isUserLoading || (!isUserLoading && user && user.email === ADMIN_EMAIL)) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
-        <p className="text-muted-foreground">Carregando...</p>
+        <p className="text-muted-foreground">Redirecionando para o painel...</p>
       </div>
     );
   }
 
-  // Otherwise, show the login form.
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
       <Card className="mx-auto max-w-sm w-full bg-card/80 backdrop-blur-sm">
@@ -155,4 +150,3 @@ export default function AdminLoginPage() {
     </div>
   );
 }
-
