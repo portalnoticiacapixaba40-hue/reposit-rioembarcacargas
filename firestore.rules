@@ -7,26 +7,16 @@
  * participation in entities like Loads, Transactions, and Chats. It leverages
  * denormalization of key authorization fields (e.g., `companyId`, `driverId`,
  * `user1Id`, `user2Id`, `senderId`) to avoid costly `get()` operations and
- * maintain performant security rules.
+ * maintain performant security rules. A separate `admins` collection is used
+ * for robust and efficient role-based access control.
  *
  * Data Structure:
  * - /users/{userId}: Stores user profiles. Each user can only access their own profile.
+ * - /admins/{adminId}: Stores admin roles. Used to grant admin privileges.
  * - /loads/{loadId}: Stores load information. Access is restricted based on user roles.
  * - /transactions/{transactionId}: Stores transaction data. Access is restricted to involved parties.
  * - /chats/{chatId}: Stores chat metadata, including the two user IDs involved in the chat.
  * - /chats/{chatId}/messages/{messageId}: Stores messages within a chat. Only chat participants can access messages.
- *
- * Key Security Decisions:
- * - Users can only manage their own user profiles.
- * - Loads can be read by any authenticated user, but only created/modified by the owning company.
- * - Transactions are readable by involved parties.
- * - Chats are private between the two participants.
- *
- * Denormalization for Authorization:
- * - Loads include `companyId` to allow filtering and authorization based on the owning company.
- * - Transactions include `companyId` and `driverId` for efficient authorization.
- * - Chats include `user1Id` and `user2Id` to secure conversations.
- * - Messages include `senderId` to identify the message author.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -34,6 +24,10 @@ service cloud.firestore {
 
     function isSignedIn() {
       return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
     /**
@@ -45,16 +39,29 @@ service cloud.firestore {
         return isSignedIn() && request.auth.uid == userId;
       }
 
-      // Users can only view their own profile.
-      allow get: if isOwner();
-      // Allow any signed in user to list users to prevent dashboard from breaking.
+      // Users can only view their own profile. Admins can view any profile.
+      allow get: if isOwner() || isAdmin();
+      // Allow any signed in user to list users.
       allow list: if isSignedIn();
       // A user can create their own profile document.
       allow create: if isOwner() && request.resource.data.id == userId;
-      // An owner can update their own profile.
-      allow update: if isOwner();
-      // An owner can delete their own profile.
-      allow delete: if isOwner();
+      // An owner can update their own profile. Admins can also update profiles.
+      allow update: if isOwner() || isAdmin();
+      // An owner can delete their own profile. Admins can also delete profiles.
+      allow delete: if isOwner() || isAdmin();
+    }
+    
+    /**
+     * @description Controls access to admin roles.
+     * @path /admins/{adminId}
+     */
+    match /admins/{adminId} {
+        // Only one admin can be created, and only if the collection is empty.
+        allow create: if size(get(/databases/$(database)/documents/admins).data) == 0 && request.auth.uid == adminId;
+        // Admins can be read by other admins.
+        allow get, list: if isAdmin();
+        // Admin documents cannot be updated or deleted.
+        allow update, delete: if false;
     }
 
     /**
@@ -70,10 +77,10 @@ service cloud.firestore {
       allow get, list: if isSignedIn();
       // Only authenticated users who are the designated company can create a load.
       allow create: if isSignedIn() && request.resource.data.companyId == request.auth.uid;
-      // Only the company owner can update a load.
-      allow update: if isCompanyOwner();
-      // Only the company owner can delete a load.
-      allow delete: if isCompanyOwner();
+      // Only the company owner or an admin can update a load.
+      allow update: if isCompanyOwner() || isAdmin();
+      // Only the company owner or an admin can delete a load.
+      allow delete: if isCompanyOwner() || isAdmin();
     }
 
     /**
@@ -89,10 +96,10 @@ service cloud.firestore {
       allow get, list: if isSignedIn();
       // A user can create a transaction if they are either the company or the driver.
       allow create: if isSignedIn() && (request.resource.data.companyId == request.auth.uid || request.resource.data.driverId == request.auth.uid);
-      // Only involved participants can update a transaction.
-      allow update: if isParticipant();
-       // Only involved participants can delete a transaction.
-      allow delete: if isParticipant();
+      // Only involved participants or an admin can update a transaction.
+      allow update: if isParticipant() || isAdmin();
+       // Only involved participants or an admin can delete a transaction.
+      allow delete: if isParticipant() || isAdmin();
     }
 
     /**
@@ -104,8 +111,8 @@ service cloud.firestore {
         return isSignedIn() && (request.auth.uid == resource.data.user1Id || request.auth.uid == resource.data.user2Id);
       }
 
-      // Only participants of the chat can get it.
-      allow get: if isParticipant();
+      // Only participants of the chat or an admin can get it.
+      allow get: if isParticipant() || isAdmin();
       // Listing chats is complex and should be handled by specific queries. Disallow general list.
       allow list: if false;
       // A user can create a chat if they are one of the participants.
@@ -125,7 +132,7 @@ service cloud.firestore {
         }
 
         // Only participants of the chat can read messages.
-        allow get, list: if isChatParticipant();
+        allow get, list: if isChatParticipant() || isAdmin();
         // A participant can create a message, and the senderId must match their own UID.
         allow create: if isChatParticipant() && request.resource.data.senderId == request.auth.uid;
         // Messages are immutable.
