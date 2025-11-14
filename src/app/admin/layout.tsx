@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -32,6 +33,7 @@ const navItems = [
   { href: '/admin/dashboard/users', icon: Users, label: 'Usuários' },
   { href: '/admin/dashboard/loads', icon: Package, label: 'Cargas' },
   { href: '/admin/dashboard/transactions', icon: DollarSign, label: 'Transações' },
+  { href: '/admin/dashboard/financial', icon: DollarSign, label: 'Financeiro' },
   { href: '/admin/dashboard/settings', icon: Settings, label: 'Configurações' },
 ];
 
@@ -47,11 +49,11 @@ export default function AdminLayout({
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
 
-  const isAdmin = !isUserLoading && user?.email === ADMIN_EMAIL;
+  const isAdmin = user?.email === ADMIN_EMAIL;
 
   useEffect(() => {
     // If loading is finished and there's no user, or the user is not an admin,
-    // redirect them away.
+    // redirect them away to the admin login page.
     if (!isUserLoading && !isAdmin) {
       router.replace('/admin/login');
     }
@@ -68,7 +70,12 @@ export default function AdminLayout({
     if (href === '/admin/dashboard') {
         return pathname === href;
     }
+    // Make transactions link active for sub-routes
     if (href === '/admin/dashboard/transactions' && pathname.startsWith('/admin/dashboard/transactions')) {
+      return true;
+    }
+     // Make financial link active for sub-routes
+    if (href === '/admin/dashboard/financial' && pathname.startsWith('/admin/dashboard/financial')) {
       return true;
     }
     return pathname.startsWith(href) && href !== '/admin/dashboard';
@@ -86,12 +93,12 @@ export default function AdminLayout({
   }
 
   // If after loading the user is not the admin, the useEffect will handle the redirect.
-  // Render a "redirecting" message to avoid flashing content.
+  // Render a "redirecting" message to avoid flashing content while redirecting.
   if (!isAdmin) {
     return (
          <div className="flex h-screen w-full items-center justify-center bg-background">
             <div className="flex flex-col items-center gap-4">
-            <p className="text-muted-foreground">Redirecionando...</p>
+            <p className="text-muted-foreground">Acesso negado. Redirecionando...</p>
             </div>
       </div>
     );

@@ -1,7 +1,8 @@
+
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Home,
   LogOut,
@@ -23,12 +24,14 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { useRouter } from 'next/navigation';
 import { useAuth, useDoc, useFirestore, useUser, useMemoFirebase, } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect, useState } from 'react';
+
+const ADMIN_EMAIL = '15278089717@embarcacargas.com';
+
 
 export default function DashboardLayout({
   children,
@@ -43,7 +46,6 @@ export default function DashboardLayout({
   const avatar = PlaceHolderImages.find((img) => img.id === 'avatar-2');
 
   const [userRole, setUserRole] = useState<string | null>(null);
-  const [isRoleLoading, setIsRoleLoading] = useState(true);
 
   const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -53,11 +55,10 @@ export default function DashboardLayout({
   const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
 
   useEffect(() => {
-    if (!isUserDataLoading && userData) {
+    if (userData) {
       setUserRole(userData.role);
     }
-    setIsRoleLoading(isUserDataLoading);
-  }, [userData, isUserDataLoading]);
+  }, [userData]);
   
   const handleLogout = async () => {
     if (auth) {
@@ -76,8 +77,10 @@ export default function DashboardLayout({
     { href: '/dashboard/my-loads', icon: Truck, label: 'Meus Fretes' },
   ];
   
+  const isLoading = isUserLoading || isUserDataLoading;
+  const isUserAdmin = user?.email === ADMIN_EMAIL;
+  
   let navItems = [];
-  const isLoading = isUserLoading || isRoleLoading;
   if (!isLoading) {
     if (userRole === 'company') {
       navItems = navItemsCompany;
@@ -94,15 +97,17 @@ export default function DashboardLayout({
   }
   
   useEffect(() => {
-    if (isLoading) {
-      return; // Wait until user data is loaded
-    }
+    if (isLoading) return; // Wait until all user data is loaded
 
     if (!user) {
-      // If no user, redirect to login
-      router.replace('/login');
+      // If no user, redirect to home
+      router.replace('/');
       return;
     }
+
+    // IMPORTANT: Do not run redirection logic if the user is the admin.
+    // This prevents this layout from interfering with the admin layout.
+    if (isUserAdmin) return;
 
     if (userRole === 'company' && pathname === '/dashboard') {
       router.replace('/dashboard/my-loads');
@@ -113,7 +118,7 @@ export default function DashboardLayout({
       router.replace('/dashboard');
       return;
     }
-  }, [user, userRole, isLoading, pathname, router]);
+  }, [user, userRole, isLoading, isUserAdmin, pathname, router]);
 
 
   if (isLoading || !user) {
@@ -122,6 +127,16 @@ export default function DashboardLayout({
         <p>Carregando...</p>
       </div>
     );
+  }
+
+  // If the user is an admin, don't render this layout.
+  // The admin layout will take over. A loading/redirect message can be shown.
+  if (isUserAdmin) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <p>Redirecionando para o painel de administração...</p>
+      </div>
+    )
   }
 
 
