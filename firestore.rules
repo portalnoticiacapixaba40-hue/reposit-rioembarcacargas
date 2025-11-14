@@ -58,8 +58,9 @@ service cloud.firestore {
     match /admins/{adminId} {
         // Only one admin can be created, and only if the collection is empty.
         allow create: if size(get(/databases/$(database)/documents/admins).data) == 0 && request.auth.uid == adminId;
-        // Admins can be read by other admins.
-        allow get, list: if isAdmin();
+        // An admin can read their own document. Other admins can list the collection.
+        allow get: if request.auth.uid == adminId;
+        allow list: if isAdmin();
         // Admin documents cannot be updated or deleted.
         allow update, delete: if false;
     }
