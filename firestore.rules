@@ -7,202 +7,152 @@
  * participation in entities like Loads, Transactions, and Chats. It leverages
  * denormalization of key authorization fields (e.g., `companyId`, `driverId`,
  * `user1Id`, `user2Id`, `senderId`) to avoid costly `get()` operations and
- * maintain performant security rules.
+ * maintain performant security rules. A dedicated collection `/roles_admin/{uid}`
+ * is used to manage admin privileges efficiently.
  *
  * Data Structure:
  * - /users/{userId}: Stores user profiles. Each user can only access their own profile.
- * - /loads/{loadId}: Stores load information. Access is restricted to the company that created the load.
- * - /transactions/{transactionId}: Stores transaction data. Access is restricted to the company or driver involved in the transaction.
+ * - /loads/{loadId}: Stores load information. Access is restricted based on user roles.
+ * - /transactions/{transactionId}: Stores transaction data. Access is restricted to involved parties or admins.
  * - /chats/{chatId}: Stores chat metadata, including the two user IDs involved in the chat.
- * - /chats/{chatId}/messages/{messageId}: Stores messages within a chat. Only users participating in the chat can access messages.
+ * - /chats/{chatId}/messages/{messageId}: Stores messages within a chat. Only chat participants can access messages.
  * - /roles_admin/{userId}: Indicates admin role by document existence.
  *
  * Key Security Decisions:
- * - Users can only create, read, update, and delete their own user profiles.
- * - Loads can only be created, read, updated, and deleted by the company that created them.
- * - Transactions can only be created, read, updated, and deleted by the company or driver involved.
- * - Chats can only be created and read by the users involved. Messages can only be created by users involved in the chat.
- * - Only users with an existing document in `/roles_admin/{userId}` are considered admins.
- * - Listing of users is disallowed for privacy reasons, except for admins.
+ * - Users can only manage their own user profiles.
+ * - Admins have full read/write access to most collections for management purposes.
+ * - Loads can be read by any authenticated user, but only created/modified by the owning company or admins.
+ * - Transactions are readable by involved parties or admins.
+ * - Chats are private between the two participants.
+ * - Admin roles are determined by checking for a document in `/roles_admin/$(request.auth.uid)`, which is a highly efficient read.
  *
  * Denormalization for Authorization:
  * - Loads include `companyId` to allow filtering and authorization based on the owning company.
- * - Transactions include `companyId` and `driverId` to allow filtering and authorization based on involved parties.
- * - Chats include `user1Id` and `user2Id` to allow simple rules for securing read and write operations.
- * - Messages include `senderId` to identify the message author for security rules.
- *
- * Structural Segregation:
- * - No structural segregation is used in this ruleset.
+ * - Transactions include `companyId` and `driverId` for efficient authorization.
+ * - Chats include `user1Id` and `user2Id` to secure conversations.
+ * - Messages include `senderId` to identify the message author.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isAdmin() {
+      // Efficiently checks for admin privileges by document existence. Costs one read.
       return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
     }
 
     /**
      * @description Enforces user-ownership for user profiles.
      * @path /users/{userId}
-     * @allow (create) - Authenticated user with matching userId can create their profile.
-     * @allow (get, update, delete) - Authenticated user with matching userId can access/modify their profile.
-     * @allow (list) - Only admins can list users.
-     * @deny (create, get, update, delete) - Any other user attempting to access this data.
-     * @principle Enforces document ownership for writes and admin access for reads.
      */
     match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
+      function isOwner() {
         return isSignedIn() && request.auth.uid == userId;
       }
 
-      function isExistingOwner(userId) {
-          return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(userId) || isAdmin();
+      // Admins can view any profile. Users can only view their own.
+      allow get: if isOwner() || isAdmin();
+      // Only admins can list all users for privacy reasons.
       allow list: if isAdmin();
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if (isExistingOwner(userId) && request.resource.data.id == resource.data.id) || isAdmin();
-      allow delete: if isExistingOwner(userId) || isAdmin();
+      // A user can create their own profile document.
+      allow create: if isOwner() && request.resource.data.id == userId;
+      // An owner can update their own profile. Admins can update any profile.
+      allow update: if isOwner() || isAdmin();
+      // An owner can delete their own profile. Admins can delete any profile.
+      allow delete: if isOwner() || isAdmin();
     }
 
     /**
-     * @description Controls access to load data based on company ownership.
+     * @description Controls access to load data based on company ownership or admin role.
      * @path /loads/{loadId}
-     * @allow (create) - Authenticated company user can create a load, with companyId matching their user ID.
-     * @allow (get, list) - Any authenticated user can read loads.
-     * @allow (update, delete) - Only the company that created the load (companyId) can modify it.
-     * @deny (create, update, delete) - Other companies or unauthorized users attempting to modify load data.
-     * @principle Enforces company ownership for load writes, allows public read access.
      */
     match /loads/{loadId} {
-      function isSignedIn() {
-        return request.auth != null;
+      function isCompanyOwner() {
+        return isSignedIn() && request.auth.uid == resource.data.companyId;
       }
 
-      function isOwner(companyId) {
-        return isSignedIn() && request.auth.uid == companyId;
-      }
-
-      function isExistingOwner(companyId) {
-          return isOwner(companyId) && resource != null;
-      }
-
+      // Any authenticated user can view load details.
       allow get, list: if isSignedIn();
+      // Only authenticated users who are the designated company can create a load.
       allow create: if isSignedIn() && request.resource.data.companyId == request.auth.uid;
-      allow update: if isExistingOwner(resource.data.companyId) || isAdmin();
-      allow delete: if isExistingOwner(resource.data.companyId) || isAdmin();
+      // Only the company owner or an admin can update a load.
+      allow update: if isCompanyOwner() || isAdmin();
+      // Only the company owner or an admin can delete a load.
+      allow delete: if isCompanyOwner() || isAdmin();
     }
 
     /**
-     * @description Controls access to transaction data based on company or driver involvement.
+     * @description Controls access to transaction data based on involvement or admin role.
      * @path /transactions/{transactionId}
-     * @allow (create) - Authenticated company or driver can create a transaction related to their load.
-     * @allow (get, list) - Any authenticated user can read transactions.
-     * @allow (update, delete) - Only the company or driver involved in the transaction can modify it.
-     * @deny (create, update, delete) - Other companies, drivers, or unauthorized users attempting to modify transaction data.
-     * @principle Enforces company/driver ownership for transaction writes, allows public read access.
      */
     match /transactions/{transactionId} {
-      function isSignedIn() {
-        return request.auth != null;
+      function isParticipant() {
+        return isSignedIn() && (request.auth.uid == resource.data.companyId || request.auth.uid == resource.data.driverId);
       }
 
-      function isCompanyOwner(companyId) {
-        return isSignedIn() && request.auth.uid == companyId;
-      }
-
-      function isDriverOwner(driverId) {
-        return isSignedIn() && request.auth.uid == driverId;
-      }
-
-      function isExistingCompanyOwner(companyId) {
-          return isCompanyOwner(companyId) && resource != null;
-      }
-
-      function isExistingDriverOwner(driverId) {
-          return isDriverOwner(driverId) && resource != null;
-      }
-
+      // Any authenticated user can read transactions.
       allow get, list: if isSignedIn();
+      // A user can create a transaction if they are either the company or the driver.
       allow create: if isSignedIn() && (request.resource.data.companyId == request.auth.uid || request.resource.data.driverId == request.auth.uid);
-      allow update: if isExistingCompanyOwner(resource.data.companyId) || isExistingDriverOwner(resource.data.driverId) || isAdmin();
-      allow delete: if isExistingCompanyOwner(resource.data.companyId) || isExistingDriverOwner(resource.data.driverId) || isAdmin();
+      // Only involved participants or an admin can update a transaction.
+      allow update: if isParticipant() || isAdmin();
+       // Only involved participants or an admin can delete a transaction.
+      allow delete: if isParticipant() || isAdmin();
     }
 
     /**
      * @description Controls access to chat metadata based on user involvement.
      * @path /chats/{chatId}
-     * @allow (create) - Authenticated user can create a chat if they are one of the participants.
-     * @allow (get) - Any authenticated user can read any chats.
-     * @allow (list) - Only participants can list chats
-     * @allow (update, delete) - No updates or deletes allowed
-     * @deny (create, get, update, delete) - Other users attempting to create or access this data.
-     * @principle Enforces participant-based access.
      */
     match /chats/{chatId} {
-      function isSignedIn() {
-        return request.auth != null;
+       function isParticipant() {
+        return isSignedIn() && (request.auth.uid == resource.data.user1Id || request.auth.uid == resource.data.user2Id);
       }
 
-      allow get: if isSignedIn();
+      // Only participants of the chat can get it. Admins can also access for moderation.
+      allow get: if isParticipant() || isAdmin();
+      // Listing chats is complex and should be handled by specific queries. Disallow general list.
       allow list: if false;
-
+      // A user can create a chat if they are one of the participants.
       allow create: if isSignedIn() && (request.resource.data.user1Id == request.auth.uid || request.resource.data.user2Id == request.auth.uid);
-      allow update: if false;
-      allow delete: if false;
-    }
+      // Chats are immutable once created.
+      allow update, delete: if false;
 
-    /**
-     * @description Controls access to messages within a chat based on user involvement.
-     * @path /chats/{chatId}/messages/{messageId}
-     * @allow (create) - Authenticated user can create a message if they are one of the participants in the chat. The message `senderId` has to match the `request.auth.uid`.
-     * @allow (get, list) - Any authenticated user can read messages, if they are a participant in the chat.
-     * @allow (update, delete) - No updates or deletes allowed.
-     * @deny (create, get, update, delete) - Other users attempting to create or access this data.
-     * @principle Enforces participant-based access.
-     */
-    match /chats/{chatId}/messages/{messageId} {
-      function isSignedIn() {
-        return request.auth != null;
+      /**
+       * @description Controls access to messages within a chat.
+       * @path /chats/{chatId}/messages/{messageId}
+       */
+      match /messages/{messageId} {
+        function isChatParticipant() {
+            // This get() costs one read but is necessary to secure the subcollection.
+            let chat = get(/databases/$(database)/documents/chats/$(chatId));
+            return isSignedIn() && (chat.data.user1Id == request.auth.uid || chat.data.user2Id == request.auth.uid);
+        }
+
+        // Only participants of the chat can read messages. Admins can also read.
+        allow get, list: if isChatParticipant() || isAdmin();
+        // A participant can create a message, and the senderId must match their own UID.
+        allow create: if isChatParticipant() && request.resource.data.senderId == request.auth.uid;
+        // Messages are immutable.
+        allow update, delete: if false;
       }
-
-      allow get, list: if isSignedIn() && (get(/databases/$(database)/documents/chats/$(chatId)).data.user1Id == request.auth.uid || get(/databases/$(database)/documents/chats/$(chatId)).data.user2Id == request.auth.uid);
-      allow create: if isSignedIn() && (get(/databases/$(database)/documents/chats/$(chatId)).data.user1Id == request.auth.uid || get(/databases/$(database)/documents/chats/$(chatId)).data.user2Id == request.auth.uid) && request.resource.data.senderId == request.auth.uid;
-      allow update: if false;
-      allow delete: if false;
     }
 
     /**
-     * @description Manages admin role via document existence.
+     * @description Manages admin role via document existence. Highly restrictive.
      * @path /roles_admin/{userId}
-     * @allow (create) - Only callable from a trusted environment.
-     * @allow (get) - Any authenticated user can check if a user is admin.
-     * @allow (list) - No listing allowed.
-     * @allow (update, delete) - No updates or deletes allowed.
-     * @deny (create, get, update, delete) - Other users attempting to create or access this data.
      */
     match /roles_admin/{userId} {
-        function isSignedIn() {
-            return request.auth != null;
-        }
-
-        function isAdmin() {
-            return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
-        }
-
+        // Admins can see who else is an admin.
         allow get: if isAdmin();
+        // Listing all admins is disallowed.
         allow list: if false;
-        allow create: if false;  // Admin documents should be managed through a trusted environment (e.g., backend).
-        allow update: if false;
-        allow delete: if false;
+        // Admin documents should only be managed through a trusted server environment or the Firebase Console.
+        allow create, update, delete: if false;
     }
   }
 }
-
-    

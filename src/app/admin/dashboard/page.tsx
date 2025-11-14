@@ -27,12 +27,12 @@ export default function AdminDashboardPage() {
   const router = useRouter();
   const { user, isUserLoading } = useUser();
 
-  const userDocRef = useMemoFirebase(() => {
+  const adminRoleDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return doc(firestore, 'users', user.uid);
+    return doc(firestore, 'roles_admin', user.uid);
   }, [firestore, user]);
 
-  const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
+  const { data: adminRole, isLoading: isAdminRoleLoading } = useDoc(adminRoleDocRef);
 
   const usersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
   const loadsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'loads') : null, [firestore]);
@@ -42,15 +42,18 @@ export default function AdminDashboardPage() {
   const { data: loads, isLoading: loadsLoading } = useCollection(loadsQuery);
   const { data: transactions, isLoading: transactionsLoading } = useCollection(transactionsQuery);
 
+  const isAdmin = adminRole ? true : false;
+  const isLoading = isUserLoading || isAdminRoleLoading;
+
   useEffect(() => {
-    if (!isUserLoading && !isUserDataLoading) {
-      if (!user || userData?.role !== 'admin') {
+    if (!isLoading) {
+      if (!user || !isAdmin) {
         router.replace('/admin/login');
       }
     }
-  }, [user, userData, isUserLoading, isUserDataLoading, router]);
+  }, [user, isAdmin, isLoading, router]);
 
-  if (isUserLoading || isUserDataLoading || !user || userData?.role !== 'admin') {
+  if (isLoading || !user || !isAdmin) {
     return (
         <div className="flex items-center justify-center min-h-screen">
             <p>Carregando...</p>
