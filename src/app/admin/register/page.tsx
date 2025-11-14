@@ -1,102 +1,173 @@
+
 'use client';
 
-import { useEffect } from 'react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import Logo from '@/components/Logo';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useAuth, useFirestore, useUser } from '@/firebase';
+import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, getDocs, collection, query, where, serverTimestamp } from 'firebase/firestore';
-import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { useToast } from '@/hooks/use-toast';
 
-const ADMIN_USER = "15278089717";
-const ADMIN_EMAIL = `${ADMIN_USER}@embarcacargas.com`;
-const ADMIN_PASS = "gabmar0325";
 
-// This page now functions as a one-time admin account creator script.
-// It checks if an admin exists, creates one if not, and then redirects to login.
+const registerSchema = z.object({
+  name: z.string().min(1, "O nome é obrigatório."),
+  email: z.string().email("Formato de e-mail inválido."),
+  password: z.string().min(6, "A senha deve ter no mínimo 6 caracteres."),
+});
+
+type RegisterFormValues = z.infer<typeof registerSchema>;
+
+
 export default function AdminRegisterPage() {
   const { toast } = useToast();
   const router = useRouter();
   const auth = useAuth();
   const firestore = useFirestore();
-  const { isUserLoading } = useUser();
 
-  useEffect(() => {
-    // Wait until firebase services are available
-    if (isUserLoading || !auth || !firestore) {
+  const form = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      name: '',
+      email: '',
+      password: '',
+    },
+  });
+
+  const onSubmit = async (data: RegisterFormValues) => {
+    if (!auth || !firestore) {
+      toast({ variant: 'destructive', title: 'Erro', description: 'Serviços do Firebase não estão prontos.' });
       return;
     }
 
-    const setupAdminAccount = async () => {
-      try {
-        // 1. Check if an admin document already exists in Firestore
-        const usersAdminQuery = query(collection(firestore, 'users'), where('role', '==', 'admin'));
-        const adminSnapshot = await getDocs(usersAdminQuery);
+    try {
+      // 1. Check if an admin already exists
+      const adminQuery = query(collection(firestore, 'users'), where('role', '==', 'admin'));
+      const adminSnapshot = await getDocs(adminQuery);
 
-        if (!adminSnapshot.empty) {
-          // If admin doc exists, assume auth user also exists. Redirect to login.
-          toast({
-            title: "Conta de administrador já existe.",
-            description: "Por favor, faça o login.",
-          });
-          router.replace('/admin/login');
-          return;
-        }
-
-        // 2. If no admin doc, create the auth user
-        try {
-          const userCredential = await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASS);
-          const newUser = userCredential.user;
-
-          // 3. Create the user document in Firestore
-          const userDocRef = doc(firestore, 'users', newUser.uid);
-          const userData = {
-            id: newUser.uid,
-            name: "Administrador",
-            email: newUser.email,
-            role: 'admin',
-            createdAt: serverTimestamp(),
-          };
-          setDocumentNonBlocking(userDocRef, userData, { merge: true });
-          
-          toast({
-            title: "Conta de Administrador criada!",
-            description: "Redirecionando para a página de login.",
-          });
-        } catch (error: any) {
-          if (error.code === 'auth/email-already-in-use') {
-            // This case is unlikely if the Firestore check passes, but as a fallback,
-            // we inform the user and redirect.
-            toast({
-                title: "Conta de autenticação já existe.",
-                description: "Redirecionando para a página de login.",
-            });
-          } else {
-            throw error; // Rethrow other creation errors
-          }
-        }
-      } catch (error: any) {
+      if (!adminSnapshot.empty) {
         toast({
-            variant: "destructive",
-            title: "Erro Crítico na Configuração",
-            description: "Não foi possível configurar a conta de administrador. " + error.message,
+          variant: 'destructive',
+          title: 'Registro Bloqueado',
+          description: 'Já existe uma conta de administrador. Apenas uma é permitida.',
         });
-      } finally {
-        // 4. Always redirect back to login page after attempting setup.
-        router.replace('/admin/login');
+        return;
       }
-    };
-    
-    setupAdminAccount();
 
-  }, [auth, firestore, isUserLoading, router, toast]);
+      // 2. Create the auth user
+      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const user = userCredential.user;
 
-  // Display a loading message while the script runs.
+      // 3. Create the user document in Firestore with the 'admin' role
+      if (user) {
+        const userDocRef = doc(firestore, 'users', user.uid);
+        const userData = {
+          id: user.uid,
+          name: data.name,
+          email: data.email,
+          role: 'admin', // Assign admin role
+          createdAt: serverTimestamp(),
+        };
+        setDocumentNonBlocking(userDocRef, userData, { merge: true });
+      }
+      
+      toast({
+        title: "Conta de Administrador Criada!",
+        description: "Você será redirecionado para o painel.",
+      });
+      router.push('/admin/dashboard');
+
+    } catch (error: any) {
+       let description = "Ocorreu um erro, tente novamente.";
+       if (error.code === 'auth/email-already-in-use') {
+           description = "Este e-mail já está em uso. Tente fazer login.";
+       }
+      toast({
+        variant: "destructive",
+        title: "Erro ao criar conta",
+        description: description,
+      });
+    }
+  };
+
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
-      <div className="flex flex-col items-center gap-2">
-         <p className="text-muted-foreground">Configurando conta de administrador...</p>
-      </div>
+    <div className="flex items-center justify-center min-h-screen bg-background p-4">
+      <Card className="mx-auto max-w-sm w-full">
+        <CardHeader className="space-y-2 text-center">
+          <Logo className="justify-center mb-4" />
+          <CardTitle className="text-2xl">Criar Conta de Administrador</CardTitle>
+          <CardDescription>
+            Crie a conta principal para gerenciar a plataforma. Esta ação só pode ser feita uma vez.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nome Completo</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Seu Nome" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="seu@email.com" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Senha</FormLabel>
+                    <FormControl>
+                      <Input type="password" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting ? 'Criando conta...' : 'Criar Conta de Administrador'}
+              </Button>
+            </form>
+          </Form>
+          <div className="mt-4 text-center text-sm">
+            Já tem uma conta?{' '}
+            <Link href="/admin/login" className="underline">
+              Login
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

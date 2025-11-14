@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -17,40 +18,29 @@ import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { useEffect } from 'react';
 
 const loginSchema = z.object({
-  user: z.string().min(1, "O usuário é obrigatório."),
+  email: z.string().email("O e-mail é obrigatório."),
   password: z.string().min(1, "A senha é obrigatória."),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-const ADMIN_USER = "15278089717";
-const ADMIN_EMAIL = `${ADMIN_USER}@embarcacargas.com`;
-const ADMIN_PASS = "gabmar0325";
 
 export default function AdminLoginPage() {
   const { toast } = useToast();
   const router = useRouter();
   const auth = useAuth();
-  const { user, isUserLoading } = useUser();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      user: '',
+      email: '',
       password: '',
     },
   });
-  
-  useEffect(() => {
-    if (!isUserLoading && user && user.email === ADMIN_EMAIL) {
-      router.replace('/admin/dashboard');
-    }
-  }, [user, isUserLoading, router]);
 
   const onSubmit = async (data: LoginFormValues) => {
     if (!auth) {
@@ -58,26 +48,12 @@ export default function AdminLoginPage() {
         return;
     }
     
-    // Step 1: Explicitly validate both user and password from the form data.
-    if (data.user !== ADMIN_USER || data.password !== ADMIN_PASS) {
-        toast({
-            variant: "destructive",
-            title: "Credenciais Inválidas",
-            description: "Usuário ou senha incorretos. Acesso negado.",
-        });
-        return;
-    }
-
     try {
-      // Step 2: Use the hardcoded, correct credentials for the Firebase sign-in attempt.
-      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASS);
-      // The useEffect will handle the redirect on successful login.
+      await signInWithEmailAndPassword(auth, data.email, data.password);
+      // The layout's useEffect will handle the redirect on successful login.
     } catch (error: any) {
        let description = "Ocorreu um erro. Tente novamente.";
-        if (error.code === 'auth/user-not-found') {
-            router.push('/admin/register');
-            return;
-        } else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
              description = "E-mail ou senha inválidos.";
         }
       toast({
@@ -88,13 +64,6 @@ export default function AdminLoginPage() {
     }
   };
 
-  if (isUserLoading || (!isUserLoading && user && user.email === ADMIN_EMAIL)) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
-        <p className="text-muted-foreground">Redirecionando para o painel...</p>
-      </div>
-    );
-  }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
@@ -113,13 +82,13 @@ export default function AdminLoginPage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
               <FormField
                 control={form.control}
-                name="user"
+                name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Usuário</FormLabel>
+                    <FormLabel>Email</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Seu usuário"
+                        placeholder="seu@email.com"
                         {...field}
                       />
                     </FormControl>

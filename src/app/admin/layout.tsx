@@ -24,9 +24,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
-import { useEffect } from 'react';
+import { doc } from 'firebase/firestore';
+import { useEffect, useState } from 'react';
+
 
 const navItems = [
   { href: '/admin/dashboard', icon: ImageIcon, label: 'Identidade Visual' },
@@ -37,8 +39,6 @@ const navItems = [
   { href: '/admin/dashboard/settings', icon: Settings, label: 'Configurações' },
 ];
 
-const ADMIN_EMAIL = '15278089717@embarcacargas.com';
-
 export default function AdminLayout({
   children,
 }: {
@@ -47,17 +47,36 @@ export default function AdminLayout({
   const pathname = usePathname();
   const router = useRouter();
   const auth = useAuth();
+  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
 
-  const isAdmin = user?.email === ADMIN_EMAIL;
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+
+  const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
+
+  const isAdmin = userData?.role === 'admin';
+  const isLoading = isUserLoading || isUserDataLoading;
 
   useEffect(() => {
-    // If loading is finished, there's no admin user, AND we are NOT on the login page,
-    // then redirect to the login page. This prevents an infinite redirect loop on the login page itself.
-    if (!isUserLoading && !isAdmin && pathname !== '/admin/login' && pathname !== '/admin/register') {
+    // Wait until loading is complete
+    if (isLoading) {
+      return;
+    }
+    
+    // If not an admin and not on a public admin page, redirect to login
+    if (!isAdmin && pathname !== '/admin/login' && pathname !== '/admin/register') {
       router.replace('/admin/login');
     }
-  }, [user, isUserLoading, isAdmin, pathname, router]);
+    
+    // If an admin is on the login/register page, redirect to the dashboard
+    if (isAdmin && (pathname === '/admin/login' || pathname === '/admin/register')) {
+      router.replace('/admin/dashboard');
+    }
+
+  }, [isLoading, isAdmin, pathname, router]);
 
   const handleLogout = async () => {
     if (auth) {
@@ -81,14 +100,13 @@ export default function AdminLayout({
     return pathname.startsWith(href) && href !== '/admin/dashboard';
   }
   
-  // If the route is login or register, just render the children without the layout
+  // If the route is public (login/register), just render the children without the layout
   if (pathname === '/admin/login' || pathname === '/admin/register') {
     return <>{children}</>;
   }
 
-
-  // While loading user auth state, show a verification screen.
-  if (isUserLoading) {
+  // While loading user auth state or user data, show a verification screen.
+  if (isLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
@@ -213,4 +231,3 @@ export default function AdminLayout({
     </div>
   );
 }
-
