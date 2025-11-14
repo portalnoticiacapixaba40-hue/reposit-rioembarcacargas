@@ -20,7 +20,7 @@ import { useAuth } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 
 const ADMIN_USER = "15278089717";
-const ADMIN_EMAIL_FOR_FIREBASE = "admin@embarcacargas.com"; // This is the actual credential for Firebase Auth
+const ADMIN_EMAIL_FOR_FIREBASE = "admin@embarcacargas.com";
 const ADMIN_PASSWORD = "gabmar0325";
 
 export default function AdminLoginPage() {
@@ -51,8 +51,8 @@ export default function AdminLoginPage() {
     }
 
     try {
-      // Step 2: Use the underlying email and the CORRECT fixed password for Firebase authentication
-      await signInWithEmailAndPassword(auth, ADMIN_EMAIL_FOR_FIREBASE, ADMIN_PASSWORD);
+      // Step 2: Use the underlying email and the password entered by the user for Firebase authentication
+      await signInWithEmailAndPassword(auth, ADMIN_EMAIL_FOR_FIREBASE, pass);
       toast({
         title: 'Login bem-sucedido!',
         description: 'Redirecionando para o painel de controle.',
