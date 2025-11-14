@@ -20,7 +20,7 @@ import { useAuth } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 
 const ADMIN_USER = "15278089717";
-const ADMIN_EMAIL_FOR_FIREBASE = "admin@embarcacargas.com";
+const ADMIN_EMAIL_FOR_FIREBASE = "admin@embarcacargas.com"; // This is the actual credential for Firebase Auth
 const ADMIN_PASSWORD = "gabmar0325";
 
 export default function AdminLoginPage() {
@@ -42,6 +42,12 @@ export default function AdminLoginPage() {
        setError('Credenciais de administrador inválidas.');
        setIsLoading(false);
        return;
+    }
+
+    if (!auth) {
+        setError('Serviço de autenticação não está disponível.');
+        setIsLoading(false);
+        return;
     }
 
     try {
