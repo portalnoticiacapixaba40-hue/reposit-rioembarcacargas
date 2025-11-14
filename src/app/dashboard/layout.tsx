@@ -29,6 +29,7 @@ import { useAuth, useDoc, useFirestore, useUser, useMemoFirebase, } from '@/fire
 import { signOut } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEffect } from 'react';
 
 export default function DashboardLayout({
   children,
@@ -88,20 +89,35 @@ export default function DashboardLayout({
     return href !== '/dashboard' && pathname.startsWith(href);
   }
   
-  if (typeof window !== 'undefined') {
+  useEffect(() => {
     if (isUserLoading || isUserDataLoading) {
-      // Still loading, maybe show a global spinner? For now, children will render their own skeletons.
-    } else if (!user) {
+      return; // Wait until user data is loaded
+    }
+
+    if (!user) {
       // If no user, redirect to login
       router.replace('/login');
-      return null;
-    } else if (userType === 'company' && pathname === '/dashboard') {
-      router.replace('/dashboard/my-loads');
-      return null; 
-    } else if (userType === 'driver' && pathname === '/dashboard/post-load') {
-      router.replace('/dashboard');
-      return null;
+      return;
     }
+
+    if (userType === 'company' && pathname === '/dashboard') {
+      router.replace('/dashboard/my-loads');
+      return; 
+    }
+    
+    if (userType === 'driver' && pathname === '/dashboard/post-load') {
+      router.replace('/dashboard');
+      return;
+    }
+  }, [user, userType, isUserLoading, isUserDataLoading, pathname, router]);
+
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <p>Carregando...</p>
+      </div>
+    );
   }
 
 
