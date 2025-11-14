@@ -24,7 +24,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth, useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect } from 'react';
 
 export default function AdminLayout({
@@ -44,33 +43,34 @@ export default function AdminLayout({
   }, [firestore, user]);
 
   const { data: adminRole, isLoading: isAdminRoleLoading } = useDoc(adminRoleRef);
+  
   const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return doc(firestore, 'users', user.uid);
   }, [firestore, user]);
 
-  const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
+  const { data: userData } = useDoc(userDocRef);
 
+  const isLoading = isUserLoading || isAdminRoleLoading;
 
   useEffect(() => {
-    const isLoading = isUserLoading || isAdminRoleLoading;
+    // Don't do anything while loading
     if (isLoading) {
-      return; // Wait until user and role data is loaded
+      return;
     }
     
+    // If loading is finished, check for user and role
     if (!user) {
-      // If no user, redirect to admin login
       router.replace('/admin/login');
       return;
     }
 
     if (!adminRole) {
-      // If user is not an admin, redirect to regular user dashboard
       router.replace('/dashboard');
       return;
     }
 
-  }, [user, adminRole, isUserLoading, isAdminRoleLoading, router]);
+  }, [user, adminRole, isLoading, router]);
 
   const handleLogout = async () => {
     if (auth) {
@@ -87,7 +87,7 @@ export default function AdminLayout({
 
   const isActive = (href: string) => pathname === href;
   
-  if (isUserLoading || isAdminRoleLoading) {
+  if (isLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <p>Carregando...</p>
@@ -95,9 +95,9 @@ export default function AdminLayout({
     );
   }
   
-  // Render children only if user is an admin
-  if (!adminRole) {
-    // This will be briefly rendered while the useEffect redirects the user.
+  // If not loading but also not an admin (or no user), show redirecting message
+  // This state is briefly visible while the useEffect's router.replace() is in flight.
+  if (!adminRole || !user) {
     return (
         <div className="flex h-screen w-full items-center justify-center">
             <p>Redirecionando...</p>
