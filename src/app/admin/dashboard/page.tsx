@@ -8,14 +8,17 @@ import { Button } from "@/components/ui/button";
 import { MoreHorizontal, Trash2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { useCollection, useFirestore, useMemoFirebase, useUser, useDoc } from "@/firebase";
-import { collection, doc } from "firebase/firestore";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-
 
 const formatCurrency = (value: number) => {
+    if (typeof value !== 'number' || isNaN(value)) {
+        return new Intl.NumberFormat('pt-BR', {
+          style: 'currency',
+          currency: 'BRL',
+        }).format(0);
+    }
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
       currency: 'BRL',
@@ -24,15 +27,6 @@ const formatCurrency = (value: number) => {
 
 export default function AdminDashboardPage() {
   const firestore = useFirestore();
-  const router = useRouter();
-  const { user, isUserLoading } = useUser();
-
-  const adminRoleDocRef = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return doc(firestore, 'roles_admin', user.uid);
-  }, [firestore, user]);
-
-  const { data: adminRole, isLoading: isAdminRoleLoading } = useDoc(adminRoleDocRef);
 
   const usersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
   const loadsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'loads') : null, [firestore]);
@@ -41,25 +35,6 @@ export default function AdminDashboardPage() {
   const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
   const { data: loads, isLoading: loadsLoading } = useCollection(loadsQuery);
   const { data: transactions, isLoading: transactionsLoading } = useCollection(transactionsQuery);
-
-  const isAdmin = adminRole ? true : false;
-  const isLoading = isUserLoading || isAdminRoleLoading;
-
-  useEffect(() => {
-    if (!isLoading) {
-      if (!user || !isAdmin) {
-        router.replace('/admin/login');
-      }
-    }
-  }, [user, isAdmin, isLoading, router]);
-
-  if (isLoading || !user || !isAdmin) {
-    return (
-        <div className="flex items-center justify-center min-h-screen">
-            <p>Carregando...</p>
-        </div>
-    );
-  }
 
   const statusLoadVariantMap: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
     disponível: 'default',
