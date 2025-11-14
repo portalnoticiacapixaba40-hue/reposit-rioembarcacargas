@@ -37,7 +37,7 @@ export default function AdminLoginPage() {
     setIsLoading(true);
     setError('');
 
-    // We check the visible username and password against the fixed credentials
+    // Step 1: Check the visible username and password against the fixed credentials
     if (username !== ADMIN_USER || pass !== ADMIN_PASSWORD) {
        setError('Credenciais de administrador inválidas.');
        setIsLoading(false);
@@ -51,7 +51,7 @@ export default function AdminLoginPage() {
     }
 
     try {
-      // But we use the underlying email for Firebase authentication
+      // Step 2: Use the underlying email and the CORRECT fixed password for Firebase authentication
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL_FOR_FIREBASE, ADMIN_PASSWORD);
       toast({
         title: 'Login bem-sucedido!',
@@ -60,13 +60,14 @@ export default function AdminLoginPage() {
       router.push('/admin/dashboard');
     } catch (error: any) {
         let description = "Ocorreu um erro desconhecido.";
+        // This error message is now more of a fallback, as the primary check is done above.
         if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-            description = "E-mail ou senha de administrador inválidos.";
+            description = "As credenciais de administrador internas estão incorretas. Contate o suporte.";
         }
         setError(description);
         toast({
             variant: "destructive",
-            title: "Erro de Login",
+            title: "Erro de Autenticação no Firebase",
             description: description,
         });
     } finally {
