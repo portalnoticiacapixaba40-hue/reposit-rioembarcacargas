@@ -7,24 +7,20 @@
  * participation in entities like Loads, Transactions, and Chats. It leverages
  * denormalization of key authorization fields (e.g., `companyId`, `driverId`,
  * `user1Id`, `user2Id`, `senderId`) to avoid costly `get()` operations and
- * maintain performant security rules. A dedicated collection `/roles_admin/{uid}`
- * is used to manage admin privileges efficiently.
+ * maintain performant security rules.
  *
  * Data Structure:
  * - /users/{userId}: Stores user profiles. Each user can only access their own profile.
  * - /loads/{loadId}: Stores load information. Access is restricted based on user roles.
- * - /transactions/{transactionId}: Stores transaction data. Access is restricted to involved parties or admins.
+ * - /transactions/{transactionId}: Stores transaction data. Access is restricted to involved parties.
  * - /chats/{chatId}: Stores chat metadata, including the two user IDs involved in the chat.
  * - /chats/{chatId}/messages/{messageId}: Stores messages within a chat. Only chat participants can access messages.
- * - /roles_admin/{userId}: Indicates admin role by document existence.
  *
  * Key Security Decisions:
  * - Users can only manage their own user profiles.
- * - Admins have full read/write access to most collections for management purposes.
- * - Loads can be read by any authenticated user, but only created/modified by the owning company or admins.
- * - Transactions are readable by involved parties or admins.
+ * - Loads can be read by any authenticated user, but only created/modified by the owning company.
+ * - Transactions are readable by involved parties.
  * - Chats are private between the two participants.
- * - Admin roles are determined by checking for a document in `/roles_admin/$(request.auth.uid)`, which is a highly efficient read.
  *
  * Denormalization for Authorization:
  * - Loads include `companyId` to allow filtering and authorization based on the owning company.
@@ -35,11 +31,6 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    function isAdmin() {
-      // Efficiently checks for admin privileges by document existence. Costs one read.
-      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
-    }
 
     function isSignedIn() {
       return request.auth != null;
@@ -54,20 +45,20 @@ service cloud.firestore {
         return isSignedIn() && request.auth.uid == userId;
       }
 
-      // Admins can view any profile. Users can only view their own.
-      allow get: if isOwner() || isAdmin();
+      // Users can only view their own profile.
+      allow get: if isOwner();
       // Allow any signed in user to list users to prevent dashboard from breaking.
       allow list: if isSignedIn();
       // A user can create their own profile document.
       allow create: if isOwner() && request.resource.data.id == userId;
-      // An owner can update their own profile. Admins can update any profile.
-      allow update: if isOwner() || isAdmin();
-      // An owner can delete their own profile. Admins can delete any profile.
-      allow delete: if isOwner() || isAdmin();
+      // An owner can update their own profile.
+      allow update: if isOwner();
+      // An owner can delete their own profile.
+      allow delete: if isOwner();
     }
 
     /**
-     * @description Controls access to load data based on company ownership or admin role.
+     * @description Controls access to load data based on company ownership.
      * @path /loads/{loadId}
      */
     match /loads/{loadId} {
@@ -79,14 +70,14 @@ service cloud.firestore {
       allow get, list: if isSignedIn();
       // Only authenticated users who are the designated company can create a load.
       allow create: if isSignedIn() && request.resource.data.companyId == request.auth.uid;
-      // Only the company owner or an admin can update a load.
-      allow update: if isCompanyOwner() || isAdmin();
-      // Only the company owner or an admin can delete a load.
-      allow delete: if isCompanyOwner() || isAdmin();
+      // Only the company owner can update a load.
+      allow update: if isCompanyOwner();
+      // Only the company owner can delete a load.
+      allow delete: if isCompanyOwner();
     }
 
     /**
-     * @description Controls access to transaction data based on involvement or admin role.
+     * @description Controls access to transaction data based on involvement.
      * @path /transactions/{transactionId}
      */
     match /transactions/{transactionId} {
@@ -98,10 +89,10 @@ service cloud.firestore {
       allow get, list: if isSignedIn();
       // A user can create a transaction if they are either the company or the driver.
       allow create: if isSignedIn() && (request.resource.data.companyId == request.auth.uid || request.resource.data.driverId == request.auth.uid);
-      // Only involved participants or an admin can update a transaction.
-      allow update: if isParticipant() || isAdmin();
-       // Only involved participants or an admin can delete a transaction.
-      allow delete: if isParticipant() || isAdmin();
+      // Only involved participants can update a transaction.
+      allow update: if isParticipant();
+       // Only involved participants can delete a transaction.
+      allow delete: if isParticipant();
     }
 
     /**
@@ -113,8 +104,8 @@ service cloud.firestore {
         return isSignedIn() && (request.auth.uid == resource.data.user1Id || request.auth.uid == resource.data.user2Id);
       }
 
-      // Only participants of the chat can get it. Admins can also access for moderation.
-      allow get: if isParticipant() || isAdmin();
+      // Only participants of the chat can get it.
+      allow get: if isParticipant();
       // Listing chats is complex and should be handled by specific queries. Disallow general list.
       allow list: if false;
       // A user can create a chat if they are one of the participants.
@@ -133,26 +124,13 @@ service cloud.firestore {
             return isSignedIn() && (chat.data.user1Id == request.auth.uid || chat.data.user2Id == request.auth.uid);
         }
 
-        // Only participants of the chat can read messages. Admins can also read.
-        allow get, list: if isChatParticipant() || isAdmin();
+        // Only participants of the chat can read messages.
+        allow get, list: if isChatParticipant();
         // A participant can create a message, and the senderId must match their own UID.
         allow create: if isChatParticipant() && request.resource.data.senderId == request.auth.uid;
         // Messages are immutable.
         allow update, delete: if false;
       }
-    }
-
-    /**
-     * @description Manages admin role via document existence. Highly restrictive.
-     * @path /roles_admin/{userId}
-     */
-    match /roles_admin/{userId} {
-        // Admins can see who else is an admin.
-        allow get: if isAdmin();
-        // Listing all admins is disallowed.
-        allow list: if false;
-        // Admin documents should only be managed through a trusted server environment or the Firebase Console.
-        allow create, update, delete: if false;
     }
   }
 }

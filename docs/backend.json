@@ -339,24 +339,8 @@
             }
           ]
         }
-      },
-      {
-        "path": "/roles_admin/{userId}",
-        "definition": {
-          "entityName": "roles_admin",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Indicates admin role by document existence. Simplifies admin authorization rules based on user ID.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the admin user."
-            }
-          ]
-        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to persist user data (drivers, companies, and admins), load information, transaction details, and chat messages as per the application's requirements. This design emphasizes clear data ownership and facilitates straightforward security rules. The data is structured to avoid complex authorization logic and ensure data integrity.\n\n**Authorization Independence & QAPs:**\n\n*   **Users:** User data is stored at `/users/{userId}`, providing path-based ownership. This is critical for authorization independence, eliminating the need for `get()` calls in security rules to validate user identity. Access control is managed directly through the path, ensuring that only the authenticated user (`request.auth.uid === userId`) can read or write their data.\n*   **Loads:** Loads are stored at `/loads/{loadId}` and include the `companyId` who posted the load. This denormalization is essential. Without it, listing loads visible to a specific company or driver requires complex queries and rules. By including `companyId` within each load document, security rules can efficiently filter loads based on the user's company affiliation or specific driver assignments.\n*   **Transactions:** Transactions are stored at `/transactions/{transactionId}` and include both `companyId` and `driverId`. This denormalization ensures transaction data can be efficiently filtered and secured based on the involved company or driver, preventing unauthorized access.\n*   **Chats & Messages:** Chats are stored at `/chats/{chatId}` and include `user1Id` and `user2Id`. Messages are stored in a subcollection `/chats/{chatId}/messages/{messageId}`. The message documents include the `senderId`. The presence of senderId and the chat participants in the parent chat collection allow simple rules to secure read and write operations.\n*   **Admin Roles:** The admin role is managed via document existence in `/roles_admin/{uid}`. This is the recommended approach as it is simpler and more robust than custom claims.\n\n**Invariants:**\n*   Timestamps (`createdAt`) are included in all entities to maintain the creation time and allow for ordering and filtering.\n*   Ownership is explicitly modeled using `userId`, `companyId`, and `driverId` fields, providing clarity and facilitating secure data access."
+    "reasoning": "The Firestore structure is designed to persist user data (drivers, companies, and admins), load information, transaction details, and chat messages as per the application's requirements. This design emphasizes clear data ownership and facilitates straightforward security rules. The data is structured to avoid complex authorization logic and ensure data integrity.\n\n**Authorization Independence & QAPs:**\n\n*   **Users:** User data is stored at `/users/{userId}`, providing path-based ownership. This is critical for authorization independence, eliminating the need for `get()` calls in security rules to validate user identity. Access control is managed directly through the path, ensuring that only the authenticated user (`request.auth.uid === userId`) can read or write their data.\n*   **Loads:** Loads are stored at `/loads/{loadId}` and include the `companyId` who posted the load. This denormalization is essential. Without it, listing loads visible to a specific company or driver requires complex queries and rules. By including `companyId` within each load document, security rules can efficiently filter loads based on the user's company affiliation or specific driver assignments.\n*   **Transactions:** Transactions are stored at `/transactions/{transactionId}` and include both `companyId` and `driverId`. This denormalization ensures transaction data can be efficiently filtered and secured based on the involved company or driver, preventing unauthorized access.\n*   **Chats & Messages:** Chats are stored at `/chats/{chatId}` and include `user1Id` and `user2Id`. Messages are stored in a subcollection `/chats/{chatId}/messages/{messageId}`. The message documents include the `senderId`. The presence of senderId and the chat participants in the parent chat collection allow simple rules to secure read and write operations.\n\n**Invariants:**\n*   Timestamps (`createdAt`) are included in all entities to maintain the creation time and allow for ordering and filtering.\n*   Ownership is explicitly modeled using `userId`, `companyId`, and `driverId` fields, providing clarity and facilitating secure data access."
   }
 }

@@ -9,7 +9,6 @@ import {
   PlusCircle,
   Truck,
   Menu,
-  ShieldAlert,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { Button } from '@/components/ui/button';
@@ -50,7 +49,6 @@ export default function DashboardLayout({
 
   const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
   const userType = userData?.role;
-  const isAdmin = userData?.role === 'admin';
 
   const handleLogout = async () => {
     if (auth) {
@@ -78,10 +76,6 @@ export default function DashboardLayout({
     navItems = navItemsDriver;
   }
   
-  if (isAdmin) {
-    navItems.push({ href: '/admin/dashboard', icon: ShieldAlert, label: 'Painel Admin' });
-  }
-
   const isActive = (href: string) => {
      if (pathname === '/dashboard' && href === '/dashboard') {
       return true;
