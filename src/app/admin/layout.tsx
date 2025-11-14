@@ -87,13 +87,24 @@ export default function AdminLayout({
 
   const isActive = (href: string) => pathname === href;
   
-  if (isUserLoading || isAdminRoleLoading || !adminRole) {
+  if (isUserLoading || isAdminRoleLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <p>Carregando...</p>
       </div>
     );
   }
+  
+  // Render children only if user is an admin
+  if (!adminRole) {
+    // This will be briefly rendered while the useEffect redirects the user.
+    return (
+        <div className="flex h-screen w-full items-center justify-center">
+            <p>Redirecionando...</p>
+        </div>
+    );
+  }
+
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
