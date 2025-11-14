@@ -5,7 +5,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   LogOut,
   Menu,
-  Home,
   Users,
   Package,
   Settings,
@@ -26,14 +25,13 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/co
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
-import { useEffect, useState } from 'react';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useEffect } from 'react';
 
 const navItems = [
   { href: '/admin/dashboard', icon: ImageIcon, label: 'Identidade Visual' },
   { href: '/admin/dashboard/users', icon: Users, label: 'Usuários' },
   { href: '/admin/dashboard/loads', icon: Package, label: 'Cargas' },
-  { href: '/admin/dashboard/financial', icon: DollarSign, label: 'Financeiro' },
+  { href: '/admin/dashboard/transactions', icon: DollarSign, label: 'Transações' },
   { href: '/admin/dashboard/settings', icon: Settings, label: 'Configurações' },
 ];
 
@@ -46,29 +44,19 @@ export default function AdminLayout({
   const router = useRouter();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
+
+  const isAdmin = user?.email === '15278089717@embarcacargas.com';
 
   useEffect(() => {
-    if (isUserLoading) {
-      return; 
-    }
-
-    if (!user) {
+    // Se não estiver carregando e não houver usuário, redirecione para o login.
+    if (!isUserLoading && !user) {
       router.replace('/admin/login');
-      setIsCheckingAdmin(false);
-      return;
     }
-    
-    // In a real app, you would get a custom claim. For this case, we check the hardcoded email.
-    if (user.email === '15278089717@embarcacargas.com') {
-      setIsAdmin(true);
-    } else {
-      router.replace('/dashboard'); 
+    // Se não estiver carregando, houver um usuário, mas ele não for admin, redirecione para o dashboard normal.
+    else if (!isUserLoading && user && !isAdmin) {
+      router.replace('/dashboard');
     }
-    setIsCheckingAdmin(false);
-
-  }, [user, isUserLoading, router]);
+  }, [user, isUserLoading, isAdmin, router]);
 
   const handleLogout = async () => {
     if (auth) {
@@ -81,10 +69,15 @@ export default function AdminLayout({
     if (href === '/admin/dashboard') {
         return pathname === href;
     }
-    return pathname.startsWith(href);
+     // Trata o caso de /admin/dashboard/transactions
+    if (href === '/admin/dashboard/transactions' && pathname.startsWith('/admin/dashboard/transactions')) {
+      return true;
+    }
+    return pathname.startsWith(href) && href !== '/admin/dashboard';
   }
 
-  if (isUserLoading || isCheckingAdmin) {
+  // Enquanto carrega, mostra uma tela de verificação.
+  if (isUserLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
@@ -94,10 +87,18 @@ export default function AdminLayout({
     );
   }
 
+  // Se após o carregamento não for admin, não renderiza nada (o useEffect vai redirecionar).
   if (!isAdmin) {
-      return null;
+    return (
+         <div className="flex h-screen w-full items-center justify-center bg-background">
+            <div className="flex flex-col items-center gap-4">
+            <p className="text-muted-foreground">Redirecionando...</p>
+            </div>
+      </div>
+    );
   }
 
+  // Se for admin, renderiza o painel.
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
@@ -200,3 +201,5 @@ export default function AdminLayout({
     </div>
   );
 }
+
+    
