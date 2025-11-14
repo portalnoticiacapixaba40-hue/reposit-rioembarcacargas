@@ -52,6 +52,7 @@ export default function AdminLoginPage() {
 
     try {
       // Step 2: Use the underlying email and the password *entered by the user* for Firebase authentication
+      // This is now correct because `pass` has been validated against ADMIN_PASSWORD_CHECK
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL_FOR_FIREBASE, pass);
       toast({
         title: 'Login bem-sucedido!',
@@ -59,8 +60,9 @@ export default function AdminLoginPage() {
       });
       router.push('/admin/dashboard');
     } catch (error: any) {
-        let description = "Ocorreu um erro desconhecido.";
-        // This error message is now more of a fallback, as the primary check is done above.
+        let description = "As credenciais de administrador internas estão incorretas. Contate o suporte.";
+        // This handles cases where the password in Firebase for admin@embarcacargas.com
+        // does not match ADMIN_PASSWORD_CHECK.
         if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
             description = "As credenciais de administrador internas estão incorretas. Contate o suporte.";
         }
