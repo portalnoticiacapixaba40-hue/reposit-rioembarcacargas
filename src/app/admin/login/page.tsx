@@ -73,11 +73,8 @@ export default function AdminLoginPage() {
       // The useEffect will handle the redirect on successful login.
     } catch (error: any) {
        let description = "Ocorreu um erro. Tente novamente.";
-        if (error.code === 'auth/user-not-found') {
-            description = "Conta de administrador não encontrada. Registre-se primeiro.";
-             router.push('/admin/register');
-        } else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-            description = "E-mail ou senha inválidos. Apenas administradores podem acessar.";
+        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+            description = "E-mail ou senha inválidos. Apenas administradores podem acessar. Se a conta ainda não foi criada, acesse a página de registro.";
         }
       toast({
         variant: "destructive",
@@ -135,7 +132,7 @@ export default function AdminLoginPage() {
                   <FormItem>
                     <FormLabel>Senha</FormLabel>
                     <FormControl>
-                      <Input type="password" {...field} />
+                      <Input type="password" placeholder="Sua senha" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -146,7 +143,7 @@ export default function AdminLoginPage() {
               </Button>
             </form>
           </Form>
-          <div className="mt-4 text-center text-sm">
+           <div className="mt-4 text-center text-sm">
             Não tem uma conta de administrador?{' '}
             <Link href="/admin/register" className="underline text-primary">
               Crie a conta aqui
