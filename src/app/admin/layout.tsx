@@ -35,6 +35,8 @@ const navItems = [
   { href: '/admin/dashboard/settings', icon: Settings, label: 'Configurações' },
 ];
 
+const ADMIN_EMAIL = '15278089717@embarcacargas.com';
+
 export default function AdminLayout({
   children,
 }: {
@@ -45,16 +47,13 @@ export default function AdminLayout({
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
 
-  const isAdmin = user?.email === '15278089717@embarcacargas.com';
+  const isAdmin = !isUserLoading && user?.email === ADMIN_EMAIL;
 
   useEffect(() => {
-    // Se não estiver carregando e não houver usuário, redirecione para o login.
-    if (!isUserLoading && !user) {
+    // If loading is finished and there's no user, or the user is not an admin,
+    // redirect them away.
+    if (!isUserLoading && !isAdmin) {
       router.replace('/admin/login');
-    }
-    // Se não estiver carregando, houver um usuário, mas ele não for admin, redirecione para o dashboard normal.
-    else if (!isUserLoading && user && !isAdmin) {
-      router.replace('/dashboard');
     }
   }, [user, isUserLoading, isAdmin, router]);
 
@@ -69,14 +68,13 @@ export default function AdminLayout({
     if (href === '/admin/dashboard') {
         return pathname === href;
     }
-     // Trata o caso de /admin/dashboard/transactions
     if (href === '/admin/dashboard/transactions' && pathname.startsWith('/admin/dashboard/transactions')) {
       return true;
     }
     return pathname.startsWith(href) && href !== '/admin/dashboard';
   }
 
-  // Enquanto carrega, mostra uma tela de verificação.
+  // While loading, show a verification screen.
   if (isUserLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
@@ -87,7 +85,8 @@ export default function AdminLayout({
     );
   }
 
-  // Se após o carregamento não for admin, não renderiza nada (o useEffect vai redirecionar).
+  // If after loading the user is not the admin, the useEffect will handle the redirect.
+  // Render a "redirecting" message to avoid flashing content.
   if (!isAdmin) {
     return (
          <div className="flex h-screen w-full items-center justify-center bg-background">
@@ -98,7 +97,7 @@ export default function AdminLayout({
     );
   }
 
-  // Se for admin, renderiza o painel.
+  // If the user is the admin, render the dashboard.
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
