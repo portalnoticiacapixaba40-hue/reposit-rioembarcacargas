@@ -38,13 +38,6 @@ export default function AdminLoginPage() {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
 
-  useEffect(() => {
-    // Redirect if the user is already the logged-in admin
-    if (!isUserLoading && user && user.email === ADMIN_EMAIL) {
-      router.replace('/admin/dashboard');
-    }
-  }, [user, isUserLoading, router]);
-
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -52,6 +45,12 @@ export default function AdminLoginPage() {
       password: '',
     },
   });
+  
+  useEffect(() => {
+    if (!isUserLoading && user && user.email === ADMIN_EMAIL) {
+      router.replace('/admin/dashboard');
+    }
+  }, [user, isUserLoading, router]);
 
   const onSubmit = async (data: LoginFormValues) => {
     if (!auth) {
@@ -59,7 +58,6 @@ export default function AdminLoginPage() {
         return;
     }
     
-    // Validate the user, but use the full email for authentication
     if (data.user !== ADMIN_USER || data.password !== ADMIN_PASS) {
         toast({
             variant: "destructive",
@@ -74,8 +72,13 @@ export default function AdminLoginPage() {
       // The useEffect will handle the redirect on successful login.
     } catch (error: any) {
        let description = "Ocorreu um erro. Tente novamente.";
-        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-            description = "E-mail ou senha inválidos. Apenas administradores podem acessar. Se a conta ainda não foi criada, acesse a página de registro.";
+        if (error.code === 'auth/user-not-found') {
+            // If the admin user does not exist in Auth, redirect to the register page to create it.
+            // The register page will then handle redirection.
+            router.push('/admin/register');
+            return;
+        } else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+             description = "E-mail ou senha inválidos.";
         }
       toast({
         variant: "destructive",
@@ -85,16 +88,16 @@ export default function AdminLoginPage() {
     }
   };
 
-  // If we are checking for the user, or if the user is the admin (and is being redirected by useEffect), show a loading/redirecting message.
+  // While checking auth state or if redirecting, show a loading message.
   if (isUserLoading || (!isUserLoading && user && user.email === ADMIN_EMAIL)) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
-        <p className="text-muted-foreground">Redirecionando...</p>
+        <p className="text-muted-foreground">Carregando...</p>
       </div>
     );
   }
 
-  // Otherwise, show the login form for non-admin users or if no user is logged in.
+  // Otherwise, show the login form.
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
       <Card className="mx-auto max-w-sm w-full bg-card/80 backdrop-blur-sm">
@@ -144,12 +147,6 @@ export default function AdminLoginPage() {
               </Button>
             </form>
           </Form>
-           <div className="mt-4 text-center text-sm">
-            Não tem uma conta de administrador?{' '}
-            <Link href="/admin/register" className="underline text-primary">
-              Crie a conta aqui
-            </Link>
-          </div>
         </CardContent>
       </Card>
     </div>
