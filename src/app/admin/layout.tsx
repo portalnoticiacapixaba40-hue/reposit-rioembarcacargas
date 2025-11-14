@@ -52,12 +52,12 @@ export default function AdminLayout({
   const isAdmin = user?.email === ADMIN_EMAIL;
 
   useEffect(() => {
-    // If loading is finished and there's no user, or the user is not an admin,
-    // redirect them away to the admin login page.
-    if (!isUserLoading && !isAdmin) {
+    // If loading is finished, there's no admin user, AND we are NOT on the login page,
+    // then redirect to the login page. This prevents an infinite redirect loop on the login page itself.
+    if (!isUserLoading && !isAdmin && pathname !== '/admin/login' && pathname !== '/admin/register') {
       router.replace('/admin/login');
     }
-  }, [user, isUserLoading, isAdmin, router]);
+  }, [user, isUserLoading, isAdmin, pathname, router]);
 
   const handleLogout = async () => {
     if (auth) {
@@ -80,8 +80,14 @@ export default function AdminLayout({
     }
     return pathname.startsWith(href) && href !== '/admin/dashboard';
   }
+  
+  // If the route is login or register, just render the children without the layout
+  if (pathname === '/admin/login' || pathname === '/admin/register') {
+    return <>{children}</>;
+  }
 
-  // While loading, show a verification screen.
+
+  // While loading user auth state, show a verification screen.
   if (isUserLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
@@ -92,8 +98,8 @@ export default function AdminLayout({
     );
   }
 
-  // If after loading the user is not the admin, the useEffect will handle the redirect.
-  // Render a "redirecting" message to avoid flashing content while redirecting.
+  // If loading is finished but the user is not an admin, show access denied.
+  // The useEffect will handle the redirect. This is a fallback UI.
   if (!isAdmin) {
     return (
          <div className="flex h-screen w-full items-center justify-center bg-background">
@@ -207,3 +213,4 @@ export default function AdminLayout({
     </div>
   );
 }
+
