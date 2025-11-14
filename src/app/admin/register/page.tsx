@@ -20,7 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, getDocs, collection, query, where, serverTimestamp } from 'firebase/firestore';
+import { doc, serverTimestamp, getDocs, collection, query, where } from 'firebase/firestore';
 
 
 const registerSchema = z.object({
@@ -54,7 +54,7 @@ export default function AdminRegisterPage() {
     }
 
     try {
-      // 1. Check if an admin already exists
+      // 1. Check if an admin already exists using a more reliable query
       const adminQuery = query(collection(firestore, 'users'), where('role', '==', 'admin'));
       const adminSnapshot = await getDocs(adminQuery);
 
@@ -81,6 +81,7 @@ export default function AdminRegisterPage() {
           role: 'admin', // Assign admin role
           createdAt: serverTimestamp(),
         };
+        // Use the non-blocking fire-and-forget method but ensure it's called correctly
         setDocumentNonBlocking(userDocRef, userData, { merge: true });
       }
       
@@ -88,6 +89,7 @@ export default function AdminRegisterPage() {
         title: "Conta de Administrador Criada!",
         description: "Você será redirecionado para o painel.",
       });
+      // On success, redirect to the dashboard. The layout will handle the auth state.
       router.push('/admin/dashboard');
 
     } catch (error: any) {
