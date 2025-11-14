@@ -25,6 +25,7 @@ import { useAuth, useDoc, useFirestore, useUser, useMemoFirebase } from '@/fireb
 import { signOut } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
 import { useEffect } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AdminLayout({
   children,
@@ -54,12 +55,10 @@ export default function AdminLayout({
   const isLoading = isUserLoading || isAdminRoleLoading;
 
   useEffect(() => {
-    // Don't do anything while loading
     if (isLoading) {
       return;
     }
     
-    // If loading is finished, check for user and role
     if (!user) {
       router.replace('/admin/login');
       return;
@@ -85,19 +84,45 @@ export default function AdminLayout({
     { href: '/admin/dashboard/transactions', icon: DollarSign, label: 'Transações' },
   ];
 
-  const isActive = (href: string) => pathname === href;
+  const isActive = (href: string) => {
+    if (href === '/admin/dashboard') {
+      return pathname === href;
+    }
+    return pathname.startsWith(href);
+  };
   
   if (isLoading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <p>Carregando...</p>
+      <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
+        <div className="hidden border-r bg-card md:block">
+          <div className="flex h-full max-h-screen flex-col gap-2">
+            <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
+              <Logo />
+            </div>
+            <div className="flex-1 p-4">
+              <Skeleton className="h-10 w-full mb-2" />
+              <Skeleton className="h-10 w-full mb-2" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-col">
+          <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
+            <Skeleton className="h-8 w-8 md:hidden" />
+            <div className="flex-1" />
+            <Skeleton className="h-10 w-10 rounded-full" />
+          </header>
+          <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">
+             <div className="flex flex-1 items-center justify-center">
+                <p>Carregando...</p>
+            </div>
+          </main>
+        </div>
       </div>
     );
   }
   
-  // If not loading but also not an admin (or no user), show redirecting message
-  // This state is briefly visible while the useEffect's router.replace() is in flight.
-  if (!adminRole || !user) {
+  if (!adminRole) {
     return (
         <div className="flex h-screen w-full items-center justify-center">
             <p>Redirecionando...</p>

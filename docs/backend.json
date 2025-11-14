@@ -11,7 +11,7 @@
           "description": "Unique identifier for the user.",
           "format": "uuid"
         },
-        "userType": {
+        "role": {
           "type": "string",
           "description": "The type of user (e.g., 'driver', 'company', 'admin').",
           "format": "string"
@@ -45,12 +45,9 @@
       },
       "required": [
         "id",
-        "userType",
+        "role",
         "name",
         "email",
-        "phone",
-        "address",
-        "document",
         "createdAt"
       ]
     },
