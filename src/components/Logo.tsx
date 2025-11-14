@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { Truck } from 'lucide-react';
 
 type LogoProps = {
   className?: string;
@@ -7,42 +8,11 @@ type LogoProps = {
 
 export default function Logo({ className }: LogoProps) {
   return (
-    <Link href="/" className={cn("flex items-center gap-2", className)} prefetch={false}>
-      <div className="flex items-center justify-center" style={{ width: '150px', height: '40px' }}>
-        <svg viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg" className="h-full w-full">
-            <text 
-                x="50%" 
-                y="35" 
-                dominantBaseline="middle" 
-                textAnchor="middle" 
-                fontFamily="Inter, sans-serif" 
-                fontSize="28" 
-                fontWeight="bold" 
-                fill="white"
-            >
-                EMBARCA CARGAS
-            </text>
-            <path 
-                d="M 20 60 Q 150 40 280 60" 
-                stroke="#374151" 
-                strokeWidth="4" 
-                fill="none" 
-            />
-            <path 
-                d="M 25 58 Q 150 38 275 58" 
-                stroke="white" 
-                strokeWidth="1" 
-                strokeDasharray="10 5" 
-                fill="none" 
-            />
-             <path 
-                d="M 120 50 Q 150 45 180 50" 
-                stroke="#F59E0B"
-                strokeWidth="2" 
-                fill="none" 
-            />
-        </svg>
-      </div>
+    <Link href="/" className={cn("flex items-center gap-2 font-bold text-lg text-foreground", className)} prefetch={false}>
+       <div className="p-2 bg-primary rounded-md">
+         <Truck className="h-5 w-5 text-primary-foreground" />
+       </div>
+       <span>EMBARCA<span className="text-primary">CARGAS</span></span>
     </Link>
   );
 }

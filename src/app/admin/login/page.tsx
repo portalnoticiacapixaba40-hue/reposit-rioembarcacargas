@@ -17,47 +17,37 @@ import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useAuth, useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { useAuth, useUser } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useEffect } from 'react';
-import { doc } from 'firebase/firestore';
 
 const loginSchema = z.object({
-  email: z.string().email("Formato de e-mail inválido."),
+  user: z.string().min(1, "O usuário é obrigatório."),
   password: z.string().min(1, "A senha é obrigatória."),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
+const ADMIN_USER = "15278089717";
+const ADMIN_EMAIL = `${ADMIN_USER}@embarcacargas.com`;
+const ADMIN_PASS = "gabmar0325";
+
 export default function AdminLoginPage() {
   const { toast } = useToast();
   const router = useRouter();
   const auth = useAuth();
-  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
 
-  const userDocRef = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return doc(firestore, 'users', user.uid);
-  }, [firestore, user]);
-
-  const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
-  const isAdmin = userData?.role === 'admin';
-  const isLoading = isUserLoading || isUserDataLoading;
-
   useEffect(() => {
-    if (isLoading) {
-      return;
-    }
-    if (user && isAdmin) {
+    if (!isUserLoading && user?.email === ADMIN_EMAIL) {
       router.replace('/admin/dashboard');
     }
-  }, [user, isAdmin, isLoading, router]);
+  }, [user, isUserLoading, router]);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: '',
+      user: '',
       password: '',
     },
   });
@@ -68,12 +58,24 @@ export default function AdminLoginPage() {
         return;
     }
     
+    if (data.user !== ADMIN_USER || data.password !== ADMIN_PASS) {
+        toast({
+            variant: "destructive",
+            title: "Credenciais Inválidas",
+            description: "Usuário ou senha incorretos. Acesso negado.",
+        });
+        return;
+    }
+
     try {
-      await signInWithEmailAndPassword(auth, data.email, data.password);
-      // The useEffect will handle the redirect on successful login and role check
+      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, data.password);
+      // The useEffect will handle the redirect on successful login.
     } catch (error: any) {
        let description = "Ocorreu um erro. Tente novamente.";
-        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+        if (error.code === 'auth/user-not-found') {
+            description = "Conta de administrador não encontrada. Registre-se primeiro.";
+             router.push('/admin/register');
+        } else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
             description = "E-mail ou senha inválidos. Apenas administradores podem acessar.";
         }
       toast({
@@ -84,19 +86,21 @@ export default function AdminLoginPage() {
     }
   };
 
-  if (isLoading || (user && isAdmin)) {
+  if (isUserLoading || (!isUserLoading && user?.email === ADMIN_EMAIL)) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
-        <p>Redirecionando...</p>
+        <p className="text-muted-foreground">Redirecionando para o painel...</p>
       </div>
     );
   }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
-      <Card className="mx-auto max-w-sm w-full">
+      <Card className="mx-auto max-w-sm w-full bg-card/80 backdrop-blur-sm">
         <CardHeader className="space-y-2 text-center">
-          <Logo className="justify-center mb-4" />
+          <div className="flex justify-center">
+            <Logo />
+          </div>
           <CardTitle className="text-2xl">Login do Administrador</CardTitle>
           <CardDescription>
             Acesse o painel de gerenciamento
@@ -107,14 +111,13 @@ export default function AdminLoginPage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
               <FormField
                 control={form.control}
-                name="email"
+                name="user"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>Usuário</FormLabel>
                     <FormControl>
                       <Input
-                        type="email"
-                        placeholder="admin@exemplo.com"
+                        placeholder="Seu usuário"
                         {...field}
                       />
                     </FormControl>
@@ -135,15 +138,15 @@ export default function AdminLoginPage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+              <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={form.formState.isSubmitting}>
                  {form.formState.isSubmitting ? 'Entrando...' : 'Login'}
               </Button>
             </form>
           </Form>
           <div className="mt-4 text-center text-sm">
             Não tem uma conta de administrador?{' '}
-            <Link href="/admin/register" className="underline">
-              Registre-se
+            <Link href="/admin/register" className="underline text-primary">
+              Crie a conta aqui
             </Link>
           </div>
         </CardContent>

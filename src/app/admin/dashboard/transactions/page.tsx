@@ -12,6 +12,15 @@ import { Badge } from "@/components/ui/badge";
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection, query, Timestamp } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { MoreHorizontal } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const formatDate = (timestamp: any) => {
     if (timestamp instanceof Timestamp) {
@@ -29,9 +38,10 @@ const formatCurrency = (value: number) => {
 }
 
 const statusVariantMap: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  pending: 'default',
-  processed: 'secondary',
+  pending: 'secondary',
+  processed: 'default',
   completed: 'outline',
+  failed: 'destructive'
 };
 
 export default function AdminTransactionsPage() {
@@ -50,7 +60,7 @@ export default function AdminTransactionsPage() {
         <h1 className="text-lg font-semibold md:text-2xl">Gerenciamento de Transações</h1>
       </div>
       <div
-        className="flex flex-1 justify-center rounded-lg border border-dashed shadow-sm"
+        className="flex flex-1 justify-center rounded-lg border border-dashed shadow-sm border-muted-foreground/30"
       >
         <div className="w-full">
             <Table>
@@ -62,6 +72,9 @@ export default function AdminTransactionsPage() {
                     <TableHead>Status</TableHead>
                     <TableHead>Método</TableHead>
                     <TableHead>Data</TableHead>
+                    <TableHead>
+                        <span className="sr-only">Ações</span>
+                    </TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -73,6 +86,7 @@ export default function AdminTransactionsPage() {
                             <TableCell><Skeleton className="h-6 w-24" /></TableCell>
                             <TableCell><Skeleton className="h-5 w-28" /></TableCell>
                             <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                            <TableCell><Skeleton className="h-8 w-8" /></TableCell>
                         </TableRow>
                     ))}
                     {!isLoading && transactions?.map((tx) => (
@@ -81,10 +95,24 @@ export default function AdminTransactionsPage() {
                             <TableCell>{formatCurrency(tx.fee)}</TableCell>
                             <TableCell>{formatCurrency(tx.finalValue)}</TableCell>
                             <TableCell>
-                                <Badge variant={statusVariantMap[tx.status] || 'outline'}>{tx.status}</Badge>
+                                <Badge variant={statusVariantMap[tx.status] || 'outline'} className="capitalize">{tx.status}</Badge>
                             </TableCell>
                             <TableCell>{tx.paymentMethod}</TableCell>
                             <TableCell>{formatDate(tx.createdAt)}</TableCell>
+                            <TableCell>
+                                <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button aria-haspopup="true" size="icon" variant="ghost">
+                                    <MoreHorizontal className="h-4 w-4" />
+                                    <span className="sr-only">Toggle menu</span>
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuLabel>Ações</DropdownMenuLabel>
+                                    <DropdownMenuItem>Ver Detalhes</DropdownMenuItem>
+                                </DropdownMenuContent>
+                                </DropdownMenu>
+                            </TableCell>
                         </TableRow>
                     ))}
                 </TableBody>

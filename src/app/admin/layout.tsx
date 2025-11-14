@@ -1,11 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   LogOut,
   Menu,
   Home,
+  Users,
+  Package,
+  Settings,
+  Image as ImageIcon,
+  DollarSign,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { Button } from '@/components/ui/button';
@@ -19,47 +24,51 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useAuth, useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
-import { doc } from 'firebase/firestore';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+
+const navItems = [
+  { href: '/admin/dashboard', icon: ImageIcon, label: 'Identidade Visual' },
+  { href: '/admin/dashboard/users', icon: Users, label: 'Usuários' },
+  { href: '/admin/dashboard/loads', icon: Package, label: 'Cargas' },
+  { href: '/admin/dashboard/financial', icon: DollarSign, label: 'Financeiro' },
+  { href: '/admin/dashboard/settings', icon: Settings, label: 'Configurações' },
+];
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
   const router = useRouter();
   const auth = useAuth();
-  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
-
-  const userDocRef = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return doc(firestore, 'users', user.uid);
-  }, [firestore, user]);
-
-  const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
-  const isAdmin = userData?.role === 'admin';
-
-  const isLoading = isUserLoading || isUserDataLoading;
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
 
   useEffect(() => {
-    if (isLoading) {
-      return; // Wait for loading to complete
+    if (isUserLoading) {
+      return; 
     }
 
     if (!user) {
       router.replace('/admin/login');
+      setIsCheckingAdmin(false);
       return;
     }
+    
+    // In a real app, you would get a custom claim. For this case, we check the hardcoded email.
+    if (user.email === '15278089717@embarcacargas.com') {
+      setIsAdmin(true);
+    } else {
+      router.replace('/dashboard'); 
+    }
+    setIsCheckingAdmin(false);
 
-    if (!isAdmin) {
-      router.replace('/dashboard');
-      return;
-    }
-  }, [user, isAdmin, isLoading, router]);
+  }, [user, isUserLoading, router]);
 
   const handleLogout = async () => {
     if (auth) {
@@ -67,13 +76,26 @@ export default function AdminLayout({
       router.push('/admin/login');
     }
   };
+  
+  const isActive = (href: string) => {
+    if (href === '/admin/dashboard') {
+        return pathname === href;
+    }
+    return pathname.startsWith(href);
+  }
 
-  if (isLoading || !isAdmin) {
+  if (isUserLoading || isCheckingAdmin) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
-        <p>Carregando...</p>
+        <div className="flex flex-col items-center gap-4">
+          <p className="text-muted-foreground">Verificando permissões...</p>
+        </div>
       </div>
     );
+  }
+
+  if (!isAdmin) {
+      return null;
   }
 
   return (
@@ -85,13 +107,20 @@ export default function AdminLayout({
           </div>
           <div className="flex-1">
              <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-               <Link
-                  href="/admin/dashboard"
-                  className="flex items-center gap-3 rounded-lg bg-muted px-3 py-2 text-primary transition-all hover:text-primary"
-                >
-                  <Home className="h-4 w-4" />
-                  Painel
-                </Link>
+               {navItems.map((item) => (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${
+                        isActive(item.href)
+                        ? 'bg-muted text-primary'
+                        : 'text-muted-foreground'
+                    }`}
+                  >
+                    <item.icon className="h-4 w-4" />
+                    {item.label}
+                  </Link>
+               ))}
             </nav>
           </div>
           <div className="mt-auto p-4 space-y-4">
@@ -121,13 +150,20 @@ export default function AdminLayout({
                 </SheetHeader>
               <nav className="grid gap-2 text-lg font-medium">
                 <Logo />
-                <Link
-                  href="/admin/dashboard"
-                  className="mx-[-0.65rem] flex items-center gap-4 rounded-xl bg-muted px-3 py-2 text-foreground hover:text-foreground"
-                >
-                  <Home className="h-5 w-5" />
-                  Painel
-                </Link>
+                {navItems.map((item) => (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className={`mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 hover:text-foreground ${
+                        isActive(item.href)
+                        ? 'bg-muted text-foreground'
+                        : 'text-muted-foreground'
+                    }`}
+                  >
+                    <item.icon className="h-5 w-5" />
+                    {item.label}
+                  </Link>
+                ))}
               </nav>
               <div className="mt-auto">
                 <Button variant="ghost" className="w-full justify-start" onClick={handleLogout}>
@@ -143,13 +179,13 @@ export default function AdminLayout({
               <Button variant="secondary" size="icon" className="rounded-full">
                 <Avatar>
                   <AvatarImage src={user?.photoURL || undefined} alt="Avatar" />
-                  <AvatarFallback>{userData?.name?.slice(0, 2).toUpperCase() || 'A'}</AvatarFallback>
+                  <AvatarFallback>{user?.email?.slice(0, 2).toUpperCase() || 'AD'}</AvatarFallback>
                 </Avatar>
                 <span className="sr-only">Toggle user menu</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{userData?.name || 'Admin'}</DropdownMenuLabel>
+              <DropdownMenuLabel>Administrador</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>
                 Sair
@@ -157,7 +193,7 @@ export default function AdminLayout({
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
-        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">
+        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background/90">
           {children}
         </main>
       </div>

@@ -19,12 +19,15 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, getDocs, collection, serverTimestamp, query } from 'firebase/firestore';
+import { doc, getDocs, collection, query, where, serverTimestamp } from 'firebase/firestore';
+
+const ADMIN_USER = "15278089717";
+const ADMIN_EMAIL = `${ADMIN_USER}@embarcacargas.com`;
+const ADMIN_PASS = "gabmar0325";
 
 const registerSchema = z.object({
-  name: z.string().min(1, "O nome é obrigatório."),
-  email: z.string().email("Formato de e-mail inválido."),
-  password: z.string().min(6, "A senha deve ter no mínimo 6 caracteres."),
+  user: z.string().refine(val => val === ADMIN_USER, { message: `Usuário deve ser '${ADMIN_USER}'.` }),
+  password: z.string().refine(val => val === ADMIN_PASS, { message: `Senha inválida.` }),
 });
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
@@ -38,8 +41,7 @@ export default function AdminRegisterPage() {
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      name: '',
-      email: '',
+      user: '',
       password: '',
     },
   });
@@ -52,7 +54,7 @@ export default function AdminRegisterPage() {
 
     try {
       // Check if an admin already exists
-      const usersAdminQuery = query(collection(firestore, 'users'), where => where('role', '==', 'admin'));
+      const usersAdminQuery = query(collection(firestore, 'users'), where('role', '==', 'admin'));
       const adminSnapshot = await getDocs(usersAdminQuery);
       if (!adminSnapshot.empty) {
         toast({
@@ -65,7 +67,7 @@ export default function AdminRegisterPage() {
         return;
       }
       
-      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const userCredential = await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, data.password);
       const user = userCredential.user;
 
       if (user) {
@@ -73,8 +75,8 @@ export default function AdminRegisterPage() {
         const userDocRef = doc(firestore, 'users', user.uid);
         const userData = {
           id: user.uid,
-          name: data.name,
-          email: data.email,
+          name: "Administrador",
+          email: user.email,
           role: 'admin',
           createdAt: serverTimestamp(),
         };
@@ -91,7 +93,7 @@ export default function AdminRegisterPage() {
     } catch (error: any) {
        let description = "Ocorreu um erro, tente novamente.";
        if (error.code === 'auth/email-already-in-use') {
-           description = "Este e-mail já está em uso. Tente fazer login.";
+           description = "A conta de administrador já existe. Tente fazer login.";
        }
       toast({
         variant: "destructive",
@@ -103,12 +105,14 @@ export default function AdminRegisterPage() {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
-      <Card className="mx-auto max-w-sm w-full">
+      <Card className="mx-auto max-w-sm w-full bg-card/80 backdrop-blur-sm">
         <CardHeader className="space-y-2 text-center">
-          <Logo className="justify-center mb-4" />
+          <div className="flex justify-center">
+             <Logo />
+          </div>
           <CardTitle className="text-2xl">Registro de Administrador</CardTitle>
           <CardDescription>
-            Crie a conta principal de administrador da plataforma. Apenas uma conta de administrador é permitida.
+            Crie a conta principal de administrador da plataforma.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -116,26 +120,14 @@ export default function AdminRegisterPage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
               <FormField
                 control={form.control}
-                name="name"
+                name="user"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nome Completo</FormLabel>
+                    <FormLabel>Usuário</FormLabel>
                     <FormControl>
-                      <Input placeholder="Seu Nome" {...field} />
+                      <Input placeholder="Usuário fornecido" {...field} />
                     </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input type="email" placeholder="m@exemplo.com" {...field} />
-                    </FormControl>
+                     <p className="text-xs text-muted-foreground">Use o usuário: {ADMIN_USER}</p>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -147,20 +139,21 @@ export default function AdminRegisterPage() {
                   <FormItem>
                     <FormLabel>Senha</FormLabel>
                     <FormControl>
-                      <Input type="password" {...field} />
+                      <Input type="password" placeholder="Senha fornecida" {...field} />
                     </FormControl>
+                    <p className="text-xs text-muted-foreground">Use a senha: {ADMIN_PASS}</p>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+              <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? 'Criando conta...' : 'Criar Conta de Administrador'}
               </Button>
             </form>
           </Form>
           <div className="mt-4 text-center text-sm">
             Já tem uma conta?{' '}
-            <Link href="/admin/login" className="underline">
+            <Link href="/admin/login" className="underline text-primary">
               Login
             </Link>
           </div>

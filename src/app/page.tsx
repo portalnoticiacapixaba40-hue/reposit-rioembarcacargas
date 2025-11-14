@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Truck, User, Star } from 'lucide-react';
 import Logo from '@/components/Logo';
 
@@ -30,20 +30,17 @@ export default function Home() {
   ];
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
-      <header className="fixed top-0 left-0 right-0 z-50 flex h-16 items-center justify-between bg-primary px-4 shadow-md">
+    <div className="flex flex-col min-h-screen bg-background text-foreground">
+      <header className="fixed top-0 left-0 right-0 z-50 flex h-16 items-center justify-between bg-primary-foreground/5 backdrop-blur-sm px-4 shadow-md">
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground">
+            <Button variant="ghost" size="icon" className="text-foreground hover:bg-white/10 hover:text-foreground">
               <Menu className="h-6 w-6" />
               <span className="sr-only">Abrir menu</span>
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="bg-white p-6">
-            <SheetHeader>
-              <SheetTitle className="sr-only">Menu de Navegação</SheetTitle>
-            </SheetHeader>
-            <nav className="flex flex-col gap-4 text-lg font-medium">
+          <SheetContent side="left" className="bg-background/90 p-6">
+            <nav className="flex flex-col gap-4 text-lg font-medium mt-8">
               <Link href="/login" className="py-2 text-foreground hover:text-primary">
                 Entrar
               </Link>
@@ -75,13 +72,14 @@ export default function Home() {
               data-ai-hint={heroImage.imageHint}
             />
           )}
+          <div className="absolute inset-0 bg-black/50" />
         </section>
         
         <section className="w-full py-8 md:py-12 bg-background">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center gap-4 text-center">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md">
-                <Button size="lg" asChild>
+                <Button size="lg" asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
                   <Link href="/login">Entrar</Link>
                 </Button>
                 <Button size="lg" asChild variant="secondary">
@@ -92,7 +90,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="benefits" className="w-full py-12 md:py-20 lg:py-24 bg-secondary">
+        <section id="benefits" className="w-full py-12 md:py-20 lg:py-24 bg-secondary/30">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
               <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Conectando Cargas e Transportadores com Eficiência</h2>
@@ -102,7 +100,7 @@ export default function Home() {
             </div>
             <div className="mx-auto grid max-w-5xl items-start gap-10 sm:grid-cols-1 md:gap-12 lg:grid-cols-3">
               {benefits.map((benefit, index) => (
-                <div key={index} className="flex flex-col items-center text-center gap-3">
+                <div key={index} className="flex flex-col items-center text-center gap-3 p-6 rounded-lg bg-background/50">
                   <div className="bg-primary/10 p-3 rounded-full">
                     {benefit.icon}
                   </div>
@@ -118,13 +116,13 @@ export default function Home() {
       <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t bg-background">
         <p className="text-xs text-muted-foreground">&copy; 2024 EMBARCA CARGAS. Todos os direitos reservados.</p>
         <nav className="sm:ml-auto flex gap-4 sm:gap-6">
-          <Link href="/admin/login" className="text-xs hover:underline underline-offset-4">
+          <Link href="/admin/login" className="text-xs hover:underline underline-offset-4 text-muted-foreground">
             Painel do Administrador
           </Link>
-          <Link href="/terms" className="text-xs hover:underline underline-offset-4">
+          <Link href="/terms" className="text-xs hover:underline underline-offset-4 text-muted-foreground">
             Termos de Serviço
           </Link>
-          <Link href="/privacy" className="text-xs hover:underline underline-offset-4">
+          <Link href="/privacy" className="text-xs hover:underline underline-offset-4 text-muted-foreground">
             Política de Privacidade
           </Link>
         </nav>
