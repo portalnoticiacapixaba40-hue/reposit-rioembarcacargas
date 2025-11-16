@@ -51,7 +51,7 @@ export default function AdminDashboardPage() {
       
       toast({
         title: "Upload bem-sucedido!",
-        description: `O arquivo ${file.name} foi enviado.`,
+        description: `O arquivo ${file.name} foi enviado. A alteração pode levar alguns instantes para aparecer no site.`,
       });
     } catch (error) {
       console.error("Upload error:", error);
