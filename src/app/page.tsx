@@ -29,10 +29,15 @@ export default function Home() {
         } catch (error: any) {
           if (error.code === 'storage/object-not-found') {
             console.log("Banner não encontrado no Firebase Storage, usando imagem de exemplo.");
-            setHeroImageUrl(placeholderHero?.imageUrl);
+            // Keep the placeholder if the banner is not found
+            if (placeholderHero?.imageUrl) {
+                setHeroImageUrl(placeholderHero.imageUrl);
+            }
           } else {
             console.error("Erro ao buscar banner do Firebase Storage:", error);
-            setHeroImageUrl(placeholderHero?.imageUrl);
+             if (placeholderHero?.imageUrl) {
+                setHeroImageUrl(placeholderHero.imageUrl);
+            }
           }
         }
       }
