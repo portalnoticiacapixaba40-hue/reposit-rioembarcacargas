@@ -10,10 +10,6 @@ import { Menu, Truck, User, Star } from 'lucide-react';
 import Logo from '@/components/Logo';
 
 export default function Home() {
-  // Directly use the URL to avoid any lookup failures.
-  const heroImageUrl = "https://images.unsplash.com/photo-1613796337863-1a29c13b19b6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx0cnVjayUyMG9uJTIwaGlnaHdheXxlbnwwfHx8fDE3MjE4MzYzNjd8MA&ixlib=rb-4.1.0&q=80&w=1080";
-  const placeholderHero = PlaceHolderImages.find((img) => img.id === 'truck-on-road');
-
   const benefits = [
     {
       icon: <Truck className="h-8 w-8 text-primary" />,
@@ -67,20 +63,7 @@ export default function Home() {
       </header>
 
       <main className="flex-1 pt-16">
-        <section className="relative w-full h-[40vh] sm:h-[50vh] md:h-[60vh]">
-          {/* Remove conditional rendering and use the hardcoded URL directly */}
-          <Image
-            src={heroImageUrl}
-            alt={placeholderHero?.description || 'Caminhão na estrada'}
-            fill
-            className="object-cover"
-            priority
-            data-ai-hint={placeholderHero?.imageHint}
-          />
-          <div className="absolute inset-0 bg-black/50" />
-        </section>
-        
-        <section className="w-full py-8 md:py-12 bg-background">
+        <section className="w-full py-16 md:py-24 bg-background">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center gap-4 text-center">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md">
