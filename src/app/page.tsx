@@ -66,8 +66,6 @@ export default function Home() {
         <section className="w-full py-16 md:py-24 bg-background">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center gap-4 text-center">
-                <h1 className="text-4xl md:text-6xl font-bold tracking-tighter">EMBARCA CARGAS</h1>
-                <p className="max-w-xl mx-auto mt-2 text-lg md:text-xl text-muted-foreground">A solução completa para o transporte de cargas no Espírito Santo.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md mt-6">
                 <Button size="lg" asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
                   <Link href="/login">Entrar</Link>
