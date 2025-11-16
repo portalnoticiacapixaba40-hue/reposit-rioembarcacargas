@@ -93,9 +93,6 @@ export default function Home() {
         <section className="w-full py-16 md:py-24 bg-background">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center gap-4 text-center">
-               <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl text-center mt-8 uppercase">
-                Conectando Cargas e Caminhoneiros
-              </h1>
               <p className="max-w-[700px] text-muted-foreground md:text-xl text-center">
                 A solução completa para embarcadores e transportadores. Encontre fretes, otimize rotas e gerencie suas operações com eficiência.
               </p>
