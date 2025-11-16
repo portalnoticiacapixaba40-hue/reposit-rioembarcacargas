@@ -37,8 +37,8 @@ export default function AdminDashboardPage() {
     if (!file || !firebaseApp) {
       toast({
         variant: "destructive",
-        title: "Nenhum arquivo selecionado",
-        description: "Por favor, escolha um arquivo para fazer o upload.",
+        title: "Nenhum arquivo selecionado ou serviço indisponível",
+        description: "Por favor, escolha um arquivo para fazer o upload e tente novamente.",
       });
       return;
     }
