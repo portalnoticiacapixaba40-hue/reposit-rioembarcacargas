@@ -61,12 +61,12 @@ export default function AdminDashboardPage() {
         title: "Upload do logo bem-sucedido!",
         description: `O arquivo ${logoFile.name} foi enviado.`,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Logo upload error:", error);
       toast({
         variant: "destructive",
         title: "Erro no Upload do Logo",
-        description: "Não foi possível enviar o arquivo. Tente novamente.",
+        description: error.message || "Não foi possível enviar o arquivo. Tente novamente.",
       });
     } finally {
       setIsLogoUploading(false);
@@ -93,12 +93,12 @@ export default function AdminDashboardPage() {
         title: "Upload do banner bem-sucedido!",
         description: `O arquivo ${bannerFile.name} foi enviado.`,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Banner upload error:", error);
       toast({
         variant: "destructive",
         title: "Erro no Upload do Banner",
-        description: "Não foi possível enviar o arquivo. Tente novamente.",
+        description: error.message || "Não foi possível enviar o arquivo. Tente novamente.",
       });
     } finally {
       setIsBannerUploading(false);
