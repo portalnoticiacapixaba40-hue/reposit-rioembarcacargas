@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -27,8 +28,6 @@ export default function Home() {
     },
   ];
   
-  const heroImage = PlaceHolderImages.find(img => img.id === 'hero-banner-trucker');
-
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <header className="fixed top-0 left-0 right-0 z-50 flex h-16 items-center justify-between bg-primary-foreground/5 backdrop-blur-sm px-4 shadow-md">
@@ -64,28 +63,12 @@ export default function Home() {
       </header>
 
       <main className="flex-1 pt-16">
-        <section className="relative w-full h-[50vh] min-h-[300px] md:h-[60vh] flex items-center justify-center text-center text-white overflow-hidden">
-            {heroImage && (
-              <Image
-                src={heroImage.imageUrl}
-                alt={heroImage.description}
-                fill
-                priority
-                className="object-cover"
-                data-ai-hint={heroImage.imageHint}
-              />
-            )}
-            <div className="absolute inset-0 bg-black/50" />
-            <div className="relative z-10 container px-4 md:px-6">
-                <h1 className="text-4xl md:text-6xl font-bold tracking-tighter">EMBARCA CARGAS</h1>
-                <p className="max-w-xl mx-auto mt-4 text-lg md:text-xl text-white/90">A solução completa para o transporte de cargas no Espírito Santo.</p>
-            </div>
-        </section>
-
         <section className="w-full py-16 md:py-24 bg-background">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center gap-4 text-center">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md">
+                <h1 className="text-4xl md:text-6xl font-bold tracking-tighter">EMBARCA CARGAS</h1>
+                <p className="max-w-xl mx-auto mt-2 text-lg md:text-xl text-muted-foreground">A solução completa para o transporte de cargas no Espírito Santo.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md mt-6">
                 <Button size="lg" asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
                   <Link href="/login">Entrar</Link>
                 </Button>
