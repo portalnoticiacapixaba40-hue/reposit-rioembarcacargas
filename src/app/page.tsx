@@ -7,37 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Truck, User, Star } from 'lucide-react';
 import Logo from '@/components/Logo';
-import { useEffect, useState } from 'react';
-import { getStorage, ref, getDownloadURL } from 'firebase/storage';
-import { useFirebaseApp } from '@/firebase';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function Home() {
-  const firebaseApp = useFirebaseApp();
-  const [heroImageUrl, setHeroImageUrl] = useState<string | null>(null);
-
   const bannerImage = PlaceHolderImages.find((img) => img.id === 'hero-banner-trucker');
-
-  useEffect(() => {
-    // Set a default placeholder immediately
-    if (bannerImage) {
-        setHeroImageUrl(bannerImage.imageUrl);
-    }
-
-    if (firebaseApp) {
-      const storage = getStorage(firebaseApp);
-      const bannerRef = ref(storage, 'site/banner');
-      
-      getDownloadURL(bannerRef)
-        .then((url) => {
-          setHeroImageUrl(url); // If banner exists, use it
-        })
-        .catch(() => {
-          // If banner doesn't exist, the placeholder is already set
-          console.log("Banner não encontrado. Usando imagem de placeholder.");
-        });
-    }
-  }, [firebaseApp, bannerImage]);
 
   const benefits = [
     {
@@ -94,14 +67,14 @@ export default function Home() {
       <main className="flex-1 pt-16">
         
         <section className="relative w-full h-64 md:h-80 bg-secondary/30">
-          {heroImageUrl && (
+          {bannerImage && (
             <Image
-                src={heroImageUrl}
-                alt="Banner principal da Embarca Cargas"
+                src={bannerImage.imageUrl}
+                alt={bannerImage.description}
                 fill
                 className="object-cover"
                 priority
-                data-ai-hint="truck driver"
+                data-ai-hint={bannerImage.imageHint}
             />
           )}
         </section>
