@@ -2,10 +2,9 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, Truck, User, Star, CheckCircle } from 'lucide-react';
+import { Menu, Truck, CheckCircle } from 'lucide-react';
 import Logo from '@/components/Logo';
 
 export default function Home() {
@@ -47,7 +46,7 @@ export default function Home() {
     },
      {
       title: 'FIDELIDADE EMBARCA+',
-      description: 'A cada duas cargas concluídas, o transportador ganha um banho gratuito em postos parceiros, incentivando recorrência.',
+      description: 'A cada duas cargas concluídas, o transportador ganha um banho gratuito em postos parceiros distribuídos pelo Brasil, incentivando recorrência e elevando a experiência do usuário.',
     },
     {
       title: 'MAIOR SEGURANÇA COMERCIAL',
@@ -97,7 +96,7 @@ export default function Home() {
                 <Button size="lg" asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
                   <Link href="/login">Entrar</Link>
                 </Button>
-                <Button size="lg" asChild variant="secondary">
+                <Button size="lg" asChild variant="outline" className="bg-white text-primary border-primary hover:bg-gray-200 hover:text-primary">
                   <Link href="/register">Cadastrar</Link>
                 </Button>
               </div>
@@ -105,7 +104,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="shipper-benefits" className="w-full py-12 md:py-20 lg:py-24 bg-secondary/30">
+        <section id="shipper-benefits" className="w-full py-12 md:py-20 lg:py-24 bg-card/30">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
               <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Para o Embarcador</h2>
