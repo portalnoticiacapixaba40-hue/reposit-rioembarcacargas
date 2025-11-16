@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Upload } from "lucide-react";
 import { useState, ChangeEvent } from 'react';
 import { useToast } from "@/hooks/use-toast";
-import { getStorage, ref, uploadBytesResumable, UploadTaskSnapshot } from "firebase/storage";
+import { getStorage, ref, uploadBytesResumable, UploadTaskSnapshot, getDownloadURL } from "firebase/storage";
 import { useFirebaseApp } from "@/firebase";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
@@ -38,7 +38,7 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleUpload = async (
+  const handleUpload = (
     file: File | null,
     storagePath: string,
     setProgress: React.Dispatch<React.SetStateAction<number | null>>,
@@ -53,45 +53,36 @@ export default function AdminDashboardPage() {
       return;
     }
 
-    setProgress(0); // Start progress
-    try {
-      const storage = getStorage(firebaseApp);
-      const storageRef = ref(storage, storagePath);
-      const uploadTask = uploadBytesResumable(storageRef, file);
+    setProgress(0);
+    const storage = getStorage(firebaseApp);
+    const storageRef = ref(storage, storagePath);
+    const uploadTask = uploadBytesResumable(storageRef, file);
 
-      uploadTask.on('state_changed',
-        (snapshot: UploadTaskSnapshot) => {
-          const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-          setProgress(progress);
-        },
-        (error) => {
-          console.error(`${itemName} upload error:`, error);
-          toast({
-            variant: "destructive",
-            title: `Erro no Upload de ${itemName}`,
-            description: error.message || "Não foi possível enviar o arquivo. Tente novamente.",
-          });
-          setProgress(null); // Reset progress on error
-        },
-        () => {
-          setProgress(100); // Mark as complete
+    uploadTask.on('state_changed',
+      (snapshot: UploadTaskSnapshot) => {
+        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        setProgress(progress);
+      },
+      (error) => {
+        console.error(`${itemName} upload error:`, error);
+        toast({
+          variant: "destructive",
+          title: `Erro no Upload de ${itemName}`,
+          description: error.message || "Não foi possível enviar o arquivo. Tente novamente.",
+        });
+        setProgress(null);
+      },
+      () => {
+        getDownloadURL(uploadTask.snapshot.ref).then(() => {
+          setProgress(100);
           toast({
             title: `Upload de ${itemName} concluído!`,
             description: `A imagem já se encontra no ${itemName === 'Logo' ? 'site' : 'banner'}.`,
           });
-          // Reset progress after a short delay to show completion
           setTimeout(() => setProgress(null), 2000);
-        }
-      );
-    } catch (error: any) {
-      console.error(`${itemName} upload setup error:`, error);
-      toast({
-        variant: "destructive",
-        title: `Erro ao iniciar o Upload de ${itemName}`,
-        description: error.message || "Não foi possível iniciar o envio. Tente novamente.",
-      });
-      setProgress(null);
-    }
+        });
+      }
+    );
   };
   
   const getButtonText = (progress: number | null, isUploading: boolean, defaultText: string) => {
@@ -127,7 +118,7 @@ export default function AdminDashboardPage() {
                             <Upload className="mr-2"/> {getButtonText(logoUploadProgress, isLogoUploading, 'Upload')}
                         </Button>
                     </div>
-                    {isLogoUploading && <Progress value={logoUploadProgress} className="w-full" />}
+                    {logoUploadProgress !== null && <Progress value={logoUploadProgress} className="w-full" />}
                     <p className="text-xs text-muted-foreground">Substitua a imagem do logo principal. (PNG, JPG, SVG)</p>
                 </div>
                 
@@ -141,7 +132,7 @@ export default function AdminDashboardPage() {
                             <Upload className="mr-2"/> {getButtonText(bannerUploadProgress, isBannerUploading, 'Upload')}
                         </Button>
                     </div>
-                     {isBannerUploading && <Progress value={bannerUploadProgress} className="w-full" />}
+                     {bannerUploadProgress !== null && <Progress value={bannerUploadProgress} className="w-full" />}
                     <p className="text-xs text-muted-foreground">Substitua a imagem do banner principal. (PNG, JPG, WEBP)</p>
                 </div>
             </CardContent>
