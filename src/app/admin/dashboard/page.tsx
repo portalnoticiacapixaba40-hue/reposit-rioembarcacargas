@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -41,16 +42,16 @@ export default function AdminDashboardPage() {
                 <div className="grid w-full max-w-sm items-center gap-2">
                     <Label htmlFor="logo">Logo do Site</Label>
                     <div className="flex items-center gap-2">
-                        <Input id="logo" type="file" disabled className="bg-background/30" />
-                        <Button onClick={handleLogoUpload} disabled><Upload className="mr-2"/> Upload</Button>
+                        <Input id="logo" type="file" className="bg-background/30" />
+                        <Button onClick={handleLogoUpload}><Upload className="mr-2"/> Upload</Button>
                     </div>
                     <p className="text-xs text-muted-foreground">Substitua a imagem do logo principal. (PNG, JPG, SVG)</p>
                 </div>
                  <div className="grid w-full max-w-sm items-center gap-2">
                     <Label htmlFor="banner">Banner da Página Inicial</Label>
                      <div className="flex items-center gap-2">
-                        <Input id="banner" type="file" disabled className="bg-background/30" />
-                        <Button onClick={handleBannerUpload} disabled><Upload className="mr-2"/> Upload</Button>
+                        <Input id="banner" type="file" className="bg-background/30" />
+                        <Button onClick={handleBannerUpload}><Upload className="mr-2"/> Upload</Button>
                     </div>
                     <p className="text-xs text-muted-foreground">Substitua a imagem de fundo do topo da página. (PNG, JPG)</p>
                 </div>
