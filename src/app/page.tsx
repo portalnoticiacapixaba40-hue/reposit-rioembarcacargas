@@ -6,8 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Truck, CheckCircle } from 'lucide-react';
 import Logo from '@/components/Logo';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import Image from 'next/image';
 
 export default function Home() {
+
+  const heroImage = PlaceHolderImages.find((img) => img.id === 'yellow-truck-banner');
+
   const shipperBenefits = [
     {
       title: 'PUBLICAÇÃO SIMPLIFICADA',
@@ -89,11 +94,26 @@ export default function Home() {
       </header>
 
       <main className="flex-1 pt-16">
+
+        {heroImage && (
+            <section className="relative w-full h-[40vh] md:h-[50vh] bg-black">
+                <Image
+                    src={heroImage.imageUrl}
+                    alt={heroImage.description}
+                    data-ai-hint={heroImage.imageHint}
+                    fill
+                    className="object-cover"
+                    priority
+                />
+                 <div className="absolute inset-0 bg-black/30" />
+            </section>
+        )}
+
         <section className="w-full py-16 md:py-24 bg-background">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center gap-4 text-center">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md mt-6">
-                <Button size="lg" asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
+                <Button size="lg" asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
                   <Link href="/login">Entrar</Link>
                 </Button>
                 <Button size="lg" asChild variant="outline" className="bg-white text-primary border-primary hover:bg-gray-200 hover:text-primary">
