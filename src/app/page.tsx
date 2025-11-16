@@ -6,11 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Truck, CheckCircle } from 'lucide-react';
 import Logo from '@/components/Logo';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
-import Image from 'next/image';
 
 export default function Home() {
-  const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-banner-trucker');
 
   const shipperBenefits = [
     {
@@ -93,23 +90,15 @@ export default function Home() {
       </header>
 
       <main className="flex-1 pt-16">
-        <section className="relative w-full h-[40vh] md:h-[50vh] bg-black">
-          {heroImage && (
-            <Image
-              src={heroImage.imageUrl}
-              alt={heroImage.description}
-              data-ai-hint={heroImage.imageHint}
-              fill
-              className="object-cover"
-              priority
-            />
-          )}
-          <div className="absolute inset-0 bg-black/30" />
-        </section>
-
         <section className="w-full py-16 md:py-24 bg-background">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center gap-4 text-center">
+               <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl text-center mt-8">
+                Conectando Cargas e Caminhoneiros
+              </h1>
+              <p className="max-w-[700px] text-muted-foreground md:text-xl text-center">
+                A solução completa para embarcadores e transportadores. Encontre fretes, otimize rotas e gerencie suas operações com eficiência.
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md mt-6">
                 <Button size="lg" asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
                   <Link href="/login">Entrar</Link>
@@ -184,3 +173,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
