@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -71,8 +70,8 @@ export default function Home() {
                 src={heroImage.imageUrl}
                 alt={heroImage.description}
                 fill
-                className="object-cover"
                 priority
+                className="object-cover"
                 data-ai-hint={heroImage.imageHint}
               />
             )}
