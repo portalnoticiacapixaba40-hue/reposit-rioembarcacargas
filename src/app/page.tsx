@@ -13,7 +13,7 @@ import { useFirebaseApp } from '@/firebase';
 import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 
 export default function Home() {
-  const defaultHeroImage = PlaceHolderImages.find((img) => img.id === 'yellow-truck-banner');
+  const defaultHeroImage = PlaceHolderImages.find((img) => img.id === 'hero-banner-trucker');
   const [heroImageUrl, setHeroImageUrl] = useState<string>(defaultHeroImage?.imageUrl || '');
   const firebaseApp = useFirebaseApp();
 
