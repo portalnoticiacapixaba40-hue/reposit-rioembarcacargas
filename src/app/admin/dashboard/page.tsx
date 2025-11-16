@@ -12,17 +12,58 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Upload } from "lucide-react";
-
+import { useState, ChangeEvent }from 'react';
+import { useToast } from "@/hooks/use-toast";
+import { getStorage, ref, uploadBytes } from "firebase/storage";
+import { useFirebaseApp } from "@/firebase";
 
 export default function AdminDashboardPage() {
+  const { toast } = useToast();
+  const firebaseApp = useFirebaseApp();
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [bannerFile, setBannerFile] = useState<File | null>(null);
+  const [isLogoUploading, setIsLogoUploading] = useState(false);
+  const [isBannerUploading, setIsBannerUploading] = useState(false);
 
-  const handleLogoUpload = () => {
-    alert("Funcionalidade de upload do logo a ser implementada.");
-  }
-  
-  const handleBannerUpload = () => {
-     alert("Funcionalidade de upload do banner a ser implementada.");
-  }
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>, setFile: (file: File | null) => void) => {
+    if (e.target.files && e.target.files[0]) {
+      setFile(e.target.files[0]);
+    } else {
+      setFile(null);
+    }
+  };
+
+  const handleUpload = async (file: File | null, path: string, setIsUploading: (is: boolean) => void) => {
+    if (!file || !firebaseApp) {
+      toast({
+        variant: "destructive",
+        title: "Nenhum arquivo selecionado",
+        description: "Por favor, escolha um arquivo para fazer o upload.",
+      });
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const storage = getStorage(firebaseApp);
+      const storageRef = ref(storage, path);
+      await uploadBytes(storageRef, file);
+      
+      toast({
+        title: "Upload bem-sucedido!",
+        description: `O arquivo ${file.name} foi enviado.`,
+      });
+    } catch (error) {
+      console.error("Upload error:", error);
+      toast({
+        variant: "destructive",
+        title: "Erro no Upload",
+        description: "Não foi possível enviar o arquivo. Tente novamente.",
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   return (
     <>
@@ -42,16 +83,20 @@ export default function AdminDashboardPage() {
                 <div className="grid w-full max-w-sm items-center gap-2">
                     <Label htmlFor="logo">Logo do Site</Label>
                     <div className="flex items-center gap-2">
-                        <Input id="logo" type="file" className="bg-background/30" />
-                        <Button onClick={handleLogoUpload}><Upload className="mr-2"/> Upload</Button>
+                        <Input id="logo" type="file" className="bg-background/30" onChange={(e) => handleFileChange(e, setLogoFile)} accept="image/png, image/jpeg, image/svg+xml" />
+                        <Button onClick={() => handleUpload(logoFile, 'site/logo', setIsLogoUploading)} disabled={isLogoUploading || !logoFile}>
+                            <Upload className="mr-2"/> {isLogoUploading ? 'Enviando...' : 'Upload'}
+                        </Button>
                     </div>
                     <p className="text-xs text-muted-foreground">Substitua a imagem do logo principal. (PNG, JPG, SVG)</p>
                 </div>
                  <div className="grid w-full max-w-sm items-center gap-2">
                     <Label htmlFor="banner">Banner da Página Inicial</Label>
                      <div className="flex items-center gap-2">
-                        <Input id="banner" type="file" className="bg-background/30" />
-                        <Button onClick={handleBannerUpload}><Upload className="mr-2"/> Upload</Button>
+                        <Input id="banner" type="file" className="bg-background/30" onChange={(e) => handleFileChange(e, setBannerFile)} accept="image/png, image/jpeg" />
+                        <Button onClick={() => handleUpload(bannerFile, 'site/banner', setIsBannerUploading)} disabled={isBannerUploading || !bannerFile}>
+                            <Upload className="mr-2"/> {isBannerUploading ? 'Enviando...' : 'Upload'}
+                        </Button>
                     </div>
                     <p className="text-xs text-muted-foreground">Substitua a imagem de fundo do topo da página. (PNG, JPG)</p>
                 </div>
