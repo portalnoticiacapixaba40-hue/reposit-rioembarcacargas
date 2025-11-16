@@ -5,26 +5,53 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, Truck, User, Star } from 'lucide-react';
+import { Menu, Truck, User, Star, CheckCircle } from 'lucide-react';
 import Logo from '@/components/Logo';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function Home() {
-  const benefits = [
+  const shipperBenefits = [
     {
-      icon: <Truck className="h-8 w-8 text-primary" />,
-      title: 'Gestão de Cargas Simplificada',
-      description: 'Facilita a gestão de cargas para empresas e embarcadores, otimizando todo o processo.',
+      title: 'PUBLICAÇÃO SIMPLIFICADA',
+      description: 'Interface direta que permite cadastrar cargas em poucos passos, reduzindo o ciclo operacional e eliminando gargalos na contratação de transporte.',
     },
     {
-      icon: <User className="h-8 w-8 text-primary" />,
-      title: 'Melhor Gerenciamento para Transportadores',
-      description: 'Oferece ferramentas para transportadores gerenciarem seus fretes com mais eficiência.',
+      title: 'MATCHING INTELIGENTE',
+      description: 'A plataforma conecta automaticamente a carga ao transportador ideal, gerando maior assertividade logística.',
     },
     {
-      icon: <Star className="h-8 w-8 text-primary" />,
-      title: 'Foco Regional no Espírito Santo',
-      description: 'Domínio total do transporte no Espírito Santo, com atuação especializada para o estado.',
+      title: 'VISIBILIDADE OPERACIONAL',
+      description: 'Acompanhamento em tempo real do status da carga, fortalecendo controle, previsibilidade e tomada de decisão.',
+    },
+     {
+      title: 'REDUÇÃO DE CUSTOS',
+      description: 'Com mais transportadores disponíveis, o embarcador tem melhor negociação e otimiza fretes.',
+    },
+    {
+      title: 'COMPLIANCE E SEGURANÇA',
+      description: 'Cadastro validado dos profissionais e veículos, garantindo contratação com menor risco jurídico e operacional.',
+    },
+  ];
+
+  const driverBenefits = [
+    {
+      title: 'MAIS ACESSO A CARGAS',
+      description: 'Aumento direto no fluxo de oportunidades de frete, reduzindo tempo ocioso e ampliando o giro operacional.',
+    },
+    {
+      title: 'CONTRATAÇÃO TRANSPARENTE',
+      description: 'Informações claras sobre rotas, valores e prazos, fortalecendo previsibilidade de receita.',
+    },
+    {
+      title: 'GESTÃO UNIFICADA',
+      description: 'Todos os fretes, histórico e documentação organizados em um único ambiente.',
+    },
+     {
+      title: 'FIDELIDADE EMBARCA+',
+      description: 'A cada duas cargas concluídas, o transportador ganha um banho gratuito em postos parceiros, incentivando recorrência.',
+    },
+    {
+      title: 'MAIOR SEGURANÇA COMERCIAL',
+      description: 'Embarcadores verificados reduzem riscos de calotes, divergências operacionais e cargas problemáticas.',
     },
   ];
   
@@ -78,22 +105,44 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="benefits" className="w-full py-12 md:py-20 lg:py-24 bg-secondary/30">
+        <section id="shipper-benefits" className="w-full py-12 md:py-20 lg:py-24 bg-secondary/30">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Conectando Cargas e Transportadores com Eficiência</h2>
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Para o Embarcador</h2>
               <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
-                Nossa plataforma moderna foi desenhada para otimizar a logística, com um forte domínio regional no Espírito Santo.
+                Empresas que precisam transportar cargas encontram a solução ideal para otimizar a logística e reduzir custos.
               </p>
             </div>
-            <div className="mx-auto grid max-w-5xl items-start gap-10 sm:grid-cols-1 md:gap-12 lg:grid-cols-3">
-              {benefits.map((benefit, index) => (
-                <div key={index} className="flex flex-col items-center text-center gap-3 p-6 rounded-lg bg-background/50">
-                  <div className="bg-primary/10 p-3 rounded-full">
-                    {benefit.icon}
+            <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+              {shipperBenefits.map((benefit, index) => (
+                <div key={index} className="flex flex-col items-start text-left gap-3 p-6 rounded-lg bg-background/50">
+                  <div className="bg-primary/10 p-3 rounded-full mb-2">
+                    <CheckCircle className="h-6 w-6 text-primary" />
                   </div>
-                  <h3 className="text-xl font-bold">{benefit.title}</h3>
-                  <p className="text-muted-foreground">{benefit.description}</p>
+                  <h3 className="text-lg font-bold">{benefit.title}</h3>
+                  <p className="text-sm text-muted-foreground">{benefit.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+         <section id="driver-benefits" className="w-full py-12 md:py-20 lg:py-24 bg-background">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Para o Transportador / Motorista</h2>
+              <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
+                Mais fretes, menos burocracia e mais segurança para você que está na estrada.
+              </p>
+            </div>
+            <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+              {driverBenefits.map((benefit, index) => (
+                <div key={index} className="flex flex-col items-start text-left gap-3 p-6 rounded-lg bg-card/50 border">
+                   <div className="bg-primary/10 p-3 rounded-full mb-2">
+                    <Truck className="h-6 w-6 text-primary" />
+                  </div>
+                  <h3 className="text-lg font-bold">{benefit.title}</h3>
+                  <p className="text-sm text-muted-foreground">{benefit.description}</p>
                 </div>
               ))}
             </div>
