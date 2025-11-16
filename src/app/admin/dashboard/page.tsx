@@ -16,7 +16,6 @@ import { useState, ChangeEvent } from 'react';
 import { useToast } from "@/hooks/use-toast";
 import { getStorage, ref, uploadBytesResumable, UploadTaskSnapshot, getDownloadURL } from "firebase/storage";
 import { useFirebaseApp } from "@/firebase";
-import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 
 export default function AdminDashboardPage() {

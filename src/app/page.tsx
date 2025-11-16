@@ -114,7 +114,7 @@ export default function Home() {
                 <Button size="lg" asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
                   <Link href="/login">Entrar</Link>
                 </Button>
-                <Button size="lg" asChild variant="outline" className="bg-white text-primary border-primary hover:bg-gray-200 hover:text-primary">
+                <Button size="lg" asChild variant="outline" className="border-primary text-primary hover:bg-primary/10">
                   <Link href="/register">Cadastrar</Link>
                 </Button>
               </div>
