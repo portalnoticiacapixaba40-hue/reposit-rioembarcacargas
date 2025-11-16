@@ -79,7 +79,6 @@ export default function AdminDashboardPage() {
             title: `Upload de ${itemName} concluído!`,
             description: `A imagem já se encontra no ${itemName === 'Logo' ? 'site' : 'banner'}.`,
           });
-          // Reset progress after a delay to show "Concluído!"
           setTimeout(() => setProgress(null), 2000); 
         });
       }
