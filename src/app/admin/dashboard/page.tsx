@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Upload } from "lucide-react";
-import { useState, ChangeEvent }from 'react';
+import { useState, ChangeEvent } from 'react';
 import { useToast } from "@/hooks/use-toast";
 import { getStorage, ref, uploadBytes } from "firebase/storage";
 import { useFirebaseApp } from "@/firebase";
@@ -25,45 +25,86 @@ export default function AdminDashboardPage() {
   const [isLogoUploading, setIsLogoUploading] = useState(false);
   const [isBannerUploading, setIsBannerUploading] = useState(false);
 
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>, setFile: (file: File | null) => void) => {
+  const handleLogoFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setFile(e.target.files[0]);
+      setLogoFile(e.target.files[0]);
     } else {
-      setFile(null);
+      setLogoFile(null);
+    }
+  };
+  
+  const handleBannerFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setBannerFile(e.target.files[0]);
+    } else {
+      setBannerFile(null);
     }
   };
 
-  const handleUpload = async (file: File | null, path: string, setIsUploading: (is: boolean) => void) => {
-    if (!file || !firebaseApp) {
+  const handleLogoUpload = async () => {
+    if (!logoFile || !firebaseApp) {
       toast({
         variant: "destructive",
-        title: "Nenhum arquivo selecionado ou serviço indisponível",
-        description: "Por favor, escolha um arquivo para fazer o upload e tente novamente.",
+        title: "Nenhum arquivo de logo selecionado",
+        description: "Por favor, escolha um arquivo para fazer o upload.",
       });
       return;
     }
 
-    setIsUploading(true);
+    setIsLogoUploading(true);
     try {
       const storage = getStorage(firebaseApp);
-      const storageRef = ref(storage, path);
-      await uploadBytes(storageRef, file);
+      const storageRef = ref(storage, 'site/logo');
+      await uploadBytes(storageRef, logoFile);
       
       toast({
-        title: "Upload bem-sucedido!",
-        description: `O arquivo ${file.name} foi enviado. A alteração pode levar alguns instantes para aparecer no site.`,
+        title: "Upload do logo bem-sucedido!",
+        description: `O arquivo ${logoFile.name} foi enviado.`,
       });
     } catch (error) {
-      console.error("Upload error:", error);
+      console.error("Logo upload error:", error);
       toast({
         variant: "destructive",
-        title: "Erro no Upload",
+        title: "Erro no Upload do Logo",
         description: "Não foi possível enviar o arquivo. Tente novamente.",
       });
     } finally {
-      setIsUploading(false);
+      setIsLogoUploading(false);
     }
   };
+
+  const handleBannerUpload = async () => {
+    if (!bannerFile || !firebaseApp) {
+      toast({
+        variant: "destructive",
+        title: "Nenhum arquivo de banner selecionado",
+        description: "Por favor, escolha um arquivo para fazer o upload.",
+      });
+      return;
+    }
+
+    setIsBannerUploading(true);
+    try {
+      const storage = getStorage(firebaseApp);
+      const storageRef = ref(storage, 'site/banner');
+      await uploadBytes(storageRef, bannerFile);
+      
+      toast({
+        title: "Upload do banner bem-sucedido!",
+        description: `O arquivo ${bannerFile.name} foi enviado.`,
+      });
+    } catch (error) {
+      console.error("Banner upload error:", error);
+      toast({
+        variant: "destructive",
+        title: "Erro no Upload do Banner",
+        description: "Não foi possível enviar o arquivo. Tente novamente.",
+      });
+    } finally {
+      setIsBannerUploading(false);
+    }
+  };
+
 
   return (
     <>
@@ -83,8 +124,8 @@ export default function AdminDashboardPage() {
                 <div className="grid w-full max-w-sm items-center gap-2">
                     <Label htmlFor="logo">Logo do Site</Label>
                     <div className="flex items-center gap-2">
-                        <Input id="logo" type="file" className="bg-background/30" onChange={(e) => handleFileChange(e, setLogoFile)} accept="image/png, image/jpeg, image/svg+xml" />
-                        <Button onClick={() => handleUpload(logoFile, 'site/logo', setIsLogoUploading)} disabled={isLogoUploading || !logoFile}>
+                        <Input id="logo" type="file" className="bg-background/30" onChange={handleLogoFileChange} accept="image/png, image/jpeg, image/svg+xml" />
+                        <Button onClick={handleLogoUpload} disabled={isLogoUploading || !logoFile}>
                             <Upload className="mr-2"/> {isLogoUploading ? 'Enviando...' : 'Upload'}
                         </Button>
                     </div>
@@ -93,8 +134,8 @@ export default function AdminDashboardPage() {
                  <div className="grid w-full max-w-sm items-center gap-2">
                     <Label htmlFor="banner">Banner da Página Inicial</Label>
                      <div className="flex items-center gap-2">
-                        <Input id="banner" type="file" className="bg-background/30" onChange={(e) => handleFileChange(e, setBannerFile)} accept="image/png, image/jpeg" />
-                        <Button onClick={() => handleUpload(bannerFile, 'site/banner', setIsBannerUploading)} disabled={isBannerUploading || !bannerFile}>
+                        <Input id="banner" type="file" className="bg-background/30" onChange={handleBannerFileChange} accept="image/png, image/jpeg" />
+                        <Button onClick={handleBannerUpload} disabled={isBannerUploading || !bannerFile}>
                             <Upload className="mr-2"/> {isBannerUploading ? 'Enviando...' : 'Upload'}
                         </Button>
                     </div>
