@@ -10,8 +10,6 @@ import Logo from '@/components/Logo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function Home() {
-  const bannerImage = PlaceHolderImages.find((img) => img.id === 'hero-banner-trucker');
-
   const benefits = [
     {
       icon: <Truck className="h-8 w-8 text-primary" />,
@@ -65,20 +63,6 @@ export default function Home() {
       </header>
 
       <main className="flex-1 pt-16">
-        
-        <section className="relative w-full h-64 md:h-80 bg-secondary/30">
-          {bannerImage && (
-            <Image
-                src={bannerImage.imageUrl}
-                alt={bannerImage.description}
-                fill
-                className="object-cover"
-                priority
-                data-ai-hint={bannerImage.imageHint}
-            />
-          )}
-        </section>
-
         <section className="w-full py-16 md:py-24 bg-background">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center gap-4 text-center">
