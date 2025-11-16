@@ -14,28 +14,46 @@ import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 
 export default function Home() {
   const defaultHeroImage = PlaceHolderImages.find((img) => img.id === 'yellow-truck-banner');
-  const [heroImageUrl, setHeroImageUrl] = useState<string | null>(defaultHeroImage?.imageUrl || null);
+  const [heroImageUrl, setHeroImageUrl] = useState<string>(defaultHeroImage?.imageUrl || '');
   const firebaseApp = useFirebaseApp();
 
   useEffect(() => {
     if (!firebaseApp) return;
 
-    const fetchBannerUrl = async () => {
-      try {
-        const storage = getStorage(firebaseApp);
-        const bannerRef = ref(storage, 'site/banner');
-        const url = await getDownloadURL(bannerRef);
-        setHeroImageUrl(url);
-      } catch (error) {
-        // Banner not found in storage, use default
-        console.log("Banner personalizado não encontrado, usando imagem padrão.");
-        if (defaultHeroImage) {
-          setHeroImageUrl(defaultHeroImage.imageUrl);
-        }
+    const storage = getStorage(firebaseApp);
+    const bannerRef = ref(storage, 'site/banner');
+
+    const fetchAndSetBanner = () => {
+      getDownloadURL(bannerRef)
+        .then((url) => {
+           // Adiciona um timestamp para quebrar o cache do navegador e forçar a atualização
+          setHeroImageUrl(`${url}?t=${new Date().getTime()}`);
+        })
+        .catch((error) => {
+          console.log("Banner personalizado não encontrado, usando imagem padrão.", error);
+          if (defaultHeroImage) {
+            setHeroImageUrl(defaultHeroImage.imageUrl);
+          }
+        });
+    };
+    
+    fetchAndSetBanner();
+
+    // Uma forma de verificar periodicamente por mudanças.
+    // O ideal seria usar listeners do storage, mas isso é mais complexo.
+    // Para o nosso caso, verificar quando a visibilidade da página muda é uma boa estratégia.
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchAndSetBanner();
       }
     };
 
-    fetchBannerUrl();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+
   }, [firebaseApp, defaultHeroImage]);
 
   const shipperBenefits = [
@@ -122,6 +140,7 @@ export default function Home() {
         <section className="relative w-full h-[40vh] md:h-[50vh] bg-black">
           {heroImageUrl && (
             <Image
+              key={heroImageUrl}
               src={heroImageUrl}
               alt="Caminhão em uma estrada"
               data-ai-hint="truck highway"
