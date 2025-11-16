@@ -4,12 +4,37 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Truck, User, Star } from 'lucide-react';
 import Logo from '@/components/Logo';
+import { useEffect, useState } from 'react';
+import { getStorage, ref, getDownloadURL } from 'firebase/storage';
+import { useFirebaseApp } from '@/firebase';
 
 export default function Home() {
+  const firebaseApp = useFirebaseApp();
+  const [heroImageUrl, setHeroImageUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Set a default placeholder immediately
+    const placeholderUrl = 'https://picsum.photos/seed/embarca-banner/1280/400';
+    setHeroImageUrl(placeholderUrl);
+
+    if (firebaseApp) {
+      const storage = getStorage(firebaseApp);
+      const bannerRef = ref(storage, 'site/banner');
+      
+      getDownloadURL(bannerRef)
+        .then((url) => {
+          setHeroImageUrl(url); // If banner exists, use it
+        })
+        .catch(() => {
+          // If banner doesn't exist, the placeholder is already set
+          console.log("Banner não encontrado. Usando imagem de placeholder.");
+        });
+    }
+  }, [firebaseApp]);
+
   const benefits = [
     {
       icon: <Truck className="h-8 w-8 text-primary" />,
@@ -63,6 +88,20 @@ export default function Home() {
       </header>
 
       <main className="flex-1 pt-16">
+        
+        <section className="relative w-full h-64 md:h-80 bg-secondary/30">
+          {heroImageUrl && (
+            <Image
+                src={heroImageUrl}
+                alt="Banner principal da Embarca Cargas"
+                fill
+                className="object-cover"
+                priority
+                data-ai-hint="truck highway"
+            />
+          )}
+        </section>
+
         <section className="w-full py-16 md:py-24 bg-background">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center gap-4 text-center">
