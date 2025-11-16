@@ -8,9 +8,38 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Truck, User, Star } from 'lucide-react';
 import Logo from '@/components/Logo';
+import { useEffect, useState } from 'react';
+import { useFirebaseApp } from '@/firebase';
+import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 
 export default function Home() {
-  const heroImage = PlaceHolderImages.find((img) => img.id === 'truck-on-road');
+  const placeholderHero = PlaceHolderImages.find((img) => img.id === 'truck-on-road');
+  const [heroImageUrl, setHeroImageUrl] = useState(placeholderHero?.imageUrl);
+  const firebaseApp = useFirebaseApp();
+
+
+  useEffect(() => {
+    const fetchBannerUrl = async () => {
+      if (firebaseApp) {
+        try {
+          const storage = getStorage(firebaseApp);
+          const bannerRef = ref(storage, 'site/banner');
+          const url = await getDownloadURL(bannerRef);
+          setHeroImageUrl(url);
+        } catch (error: any) {
+          if (error.code === 'storage/object-not-found') {
+            console.log("Banner não encontrado no Firebase Storage, usando imagem de exemplo.");
+            setHeroImageUrl(placeholderHero?.imageUrl);
+          } else {
+            console.error("Erro ao buscar banner do Firebase Storage:", error);
+            setHeroImageUrl(placeholderHero?.imageUrl);
+          }
+        }
+      }
+    };
+
+    fetchBannerUrl();
+  }, [firebaseApp, placeholderHero]);
 
   const benefits = [
     {
@@ -66,14 +95,14 @@ export default function Home() {
 
       <main className="flex-1 pt-16">
         <section className="relative w-full h-[40vh] sm:h-[50vh] md:h-[60vh]">
-          {heroImage && (
+          {heroImageUrl && (
             <Image
-              src={heroImage.imageUrl}
-              alt={heroImage.description}
+              src={heroImageUrl}
+              alt={placeholderHero?.description || 'Caminhão na estrada'}
               fill
               className="object-cover"
               priority
-              data-ai-hint={heroImage.imageHint}
+              data-ai-hint={placeholderHero?.imageHint}
             />
           )}
           <div className="absolute inset-0 bg-black/50" />
