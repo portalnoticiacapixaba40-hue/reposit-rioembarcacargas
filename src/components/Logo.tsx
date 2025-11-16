@@ -18,8 +18,9 @@ export default function Logo({ className }: LogoProps) {
   const firebaseApp = useFirebaseApp();
 
   useEffect(() => {
+    if (!firebaseApp) return;
+
     const fetchLogoUrl = async () => {
-      if (firebaseApp) {
         try {
           const storage = getStorage(firebaseApp);
           const logoRef = ref(storage, 'site/logo');
@@ -29,7 +30,6 @@ export default function Logo({ className }: LogoProps) {
           // Logo not found, use default icon
           setLogoUrl(null);
         }
-      }
     };
 
     fetchLogoUrl();
