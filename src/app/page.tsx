@@ -94,7 +94,7 @@ export default function Home() {
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center gap-4 text-center">
               <p className="max-w-[700px] text-muted-foreground md:text-xl text-center">
-                Agência de Cargas do Grupo Gabriel Gasparini
+                Uma Agência de Cargas do Grupo Gabriel Gasparini
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md mt-6">
                 <Button size="lg" asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
