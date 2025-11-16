@@ -10,15 +10,19 @@ import Logo from '@/components/Logo';
 import { useEffect, useState } from 'react';
 import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 import { useFirebaseApp } from '@/firebase';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function Home() {
   const firebaseApp = useFirebaseApp();
   const [heroImageUrl, setHeroImageUrl] = useState<string | null>(null);
 
+  const bannerImage = PlaceHolderImages.find((img) => img.id === 'hero-banner-trucker');
+
   useEffect(() => {
     // Set a default placeholder immediately
-    const placeholderUrl = 'https://picsum.photos/seed/embarca-banner/1280/400';
-    setHeroImageUrl(placeholderUrl);
+    if (bannerImage) {
+        setHeroImageUrl(bannerImage.imageUrl);
+    }
 
     if (firebaseApp) {
       const storage = getStorage(firebaseApp);
@@ -33,7 +37,7 @@ export default function Home() {
           console.log("Banner não encontrado. Usando imagem de placeholder.");
         });
     }
-  }, [firebaseApp]);
+  }, [firebaseApp, bannerImage]);
 
   const benefits = [
     {
@@ -97,7 +101,7 @@ export default function Home() {
                 fill
                 className="object-cover"
                 priority
-                data-ai-hint="truck highway"
+                data-ai-hint="truck driver"
             />
           )}
         </section>
