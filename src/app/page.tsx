@@ -8,10 +8,35 @@ import { Menu, Truck, CheckCircle } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
+import { useState, useEffect } from 'react';
+import { useFirebaseApp } from '@/firebase';
+import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 
 export default function Home() {
+  const defaultHeroImage = PlaceHolderImages.find((img) => img.id === 'yellow-truck-banner');
+  const [heroImageUrl, setHeroImageUrl] = useState<string | null>(defaultHeroImage?.imageUrl || null);
+  const firebaseApp = useFirebaseApp();
 
-  const heroImage = PlaceHolderImages.find((img) => img.id === 'yellow-truck-banner');
+  useEffect(() => {
+    if (!firebaseApp) return;
+
+    const fetchBannerUrl = async () => {
+      try {
+        const storage = getStorage(firebaseApp);
+        const bannerRef = ref(storage, 'site/banner');
+        const url = await getDownloadURL(bannerRef);
+        setHeroImageUrl(url);
+      } catch (error) {
+        // Banner not found in storage, use default
+        console.log("Banner personalizado não encontrado, usando imagem padrão.");
+        if (defaultHeroImage) {
+          setHeroImageUrl(defaultHeroImage.imageUrl);
+        }
+      }
+    };
+
+    fetchBannerUrl();
+  }, [firebaseApp, defaultHeroImage]);
 
   const shipperBenefits = [
     {
@@ -94,20 +119,19 @@ export default function Home() {
       </header>
 
       <main className="flex-1 pt-16">
-
-        {heroImage && (
-            <section className="relative w-full h-[40vh] md:h-[50vh] bg-black">
-                <Image
-                    src={heroImage.imageUrl}
-                    alt={heroImage.description}
-                    data-ai-hint={heroImage.imageHint}
-                    fill
-                    className="object-cover"
-                    priority
-                />
-                 <div className="absolute inset-0 bg-black/30" />
-            </section>
-        )}
+        <section className="relative w-full h-[40vh] md:h-[50vh] bg-black">
+          {heroImageUrl && (
+            <Image
+              src={heroImageUrl}
+              alt="Caminhão em uma estrada"
+              data-ai-hint="truck highway"
+              fill
+              className="object-cover"
+              priority
+            />
+          )}
+          <div className="absolute inset-0 bg-black/30" />
+        </section>
 
         <section className="w-full py-16 md:py-24 bg-background">
           <div className="container px-4 md:px-6">
@@ -127,7 +151,7 @@ export default function Home() {
         <section id="shipper-benefits" className="w-full py-12 md:py-20 lg:py-24 bg-card/30">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Para o Embarcador</h2>
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">PARA O EMBARCADOR</h2>
               <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
                 Empresas que precisam transportar cargas encontram a solução ideal para otimizar a logística e reduzir custos.
               </p>
@@ -149,7 +173,7 @@ export default function Home() {
          <section id="driver-benefits" className="w-full py-12 md:py-20 lg:py-24 bg-background">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Para o Transportador / Motorista</h2>
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">PARA O TRANSPORTADOR / MOTORISTA</h2>
               <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
                 Mais fretes, menos burocracia e mais segurança para você que está na estrada.
               </p>
