@@ -8,53 +8,9 @@ import { Menu, Truck, CheckCircle } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
-import { useState, useEffect } from 'react';
-import { useFirebaseApp } from '@/firebase';
-import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 
 export default function Home() {
-  const defaultHeroImage = PlaceHolderImages.find((img) => img.id === 'hero-banner-trucker');
-  const [heroImageUrl, setHeroImageUrl] = useState<string>(defaultHeroImage?.imageUrl || '');
-  const firebaseApp = useFirebaseApp();
-
-  useEffect(() => {
-    if (!firebaseApp) return;
-
-    const storage = getStorage(firebaseApp);
-    const bannerRef = ref(storage, 'site/banner');
-
-    const fetchAndSetBanner = () => {
-      getDownloadURL(bannerRef)
-        .then((url) => {
-           // Adiciona um timestamp para quebrar o cache do navegador e forçar a atualização
-          setHeroImageUrl(`${url}?t=${new Date().getTime()}`);
-        })
-        .catch((error) => {
-          console.log("Banner personalizado não encontrado, usando imagem padrão.", error);
-          if (defaultHeroImage) {
-            setHeroImageUrl(defaultHeroImage.imageUrl);
-          }
-        });
-    };
-    
-    fetchAndSetBanner();
-
-    // Uma forma de verificar periodicamente por mudanças.
-    // O ideal seria usar listeners do storage, mas isso é mais complexo.
-    // Para o nosso caso, verificar quando a visibilidade da página muda é uma boa estratégia.
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        fetchAndSetBanner();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-
-  }, [firebaseApp, defaultHeroImage]);
+  const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-banner-trucker');
 
   const shipperBenefits = [
     {
@@ -138,12 +94,11 @@ export default function Home() {
 
       <main className="flex-1 pt-16">
         <section className="relative w-full h-[40vh] md:h-[50vh] bg-black">
-          {heroImageUrl && (
+          {heroImage && (
             <Image
-              key={heroImageUrl}
-              src={heroImageUrl}
-              alt="Caminhão em uma estrada"
-              data-ai-hint="truck highway"
+              src={heroImage.imageUrl}
+              alt={heroImage.description}
+              data-ai-hint={heroImage.imageHint}
               fill
               className="object-cover"
               priority

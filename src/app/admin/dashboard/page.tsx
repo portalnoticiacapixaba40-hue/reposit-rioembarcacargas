@@ -23,12 +23,9 @@ export default function AdminDashboardPage() {
   const { toast } = useToast();
   const firebaseApp = useFirebaseApp();
   const [logoFile, setLogoFile] = useState<File | null>(null);
-  const [bannerFile, setBannerFile] = useState<File | null>(null);
   const [logoUploadProgress, setLogoUploadProgress] = useState<number | null>(null);
-  const [bannerUploadProgress, setBannerUploadProgress] = useState<number | null>(null);
-
+  
   const isLogoUploading = logoUploadProgress !== null && logoUploadProgress < 100;
-  const isBannerUploading = bannerUploadProgress !== null && bannerUploadProgress < 100;
 
   const handleFileChange = (setter: React.Dispatch<React.SetStateAction<File | null>>) => (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -77,7 +74,7 @@ export default function AdminDashboardPage() {
           setProgress(100);
           toast({
             title: `Upload de ${itemName} concluído!`,
-            description: `A imagem já se encontra no ${itemName === 'Logo' ? 'site' : 'banner'}.`,
+            description: `A imagem do ${itemName} foi atualizada com sucesso.`,
           });
           setTimeout(() => setProgress(null), 2000); 
         });
@@ -107,7 +104,7 @@ export default function AdminDashboardPage() {
           <Card className="bg-card/50">
             <CardHeader>
                 <CardTitle>Upload de Imagens</CardTitle>
-                <CardDescription>Atualize o logo e o banner da página inicial.</CardDescription>
+                <CardDescription>Atualize o logo da plataforma.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-8">
                 <div className="grid w-full max-w-sm items-center gap-3">
@@ -120,20 +117,6 @@ export default function AdminDashboardPage() {
                     </div>
                     {logoUploadProgress !== null && <Progress value={logoUploadProgress} className="w-full" />}
                     <p className="text-xs text-muted-foreground">Substitua a imagem do logo principal. (PNG, JPG, SVG)</p>
-                </div>
-                
-                <Separator />
-
-                <div className="grid w-full max-w-sm items-center gap-3">
-                    <Label htmlFor="banner">Banner da Página Inicial</Label>
-                    <div className="flex items-center gap-2">
-                        <Input id="banner" type="file" className="bg-background/30" onChange={handleFileChange(setBannerFile)} accept="image/png, image/jpeg, image/webp" disabled={isBannerUploading} />
-                        <Button onClick={() => handleUpload(bannerFile, 'site/banner', setBannerUploadProgress, 'Banner')} disabled={isBannerUploading || !bannerFile}>
-                            <Upload className="mr-2"/> {getButtonText(bannerUploadProgress, isBannerUploading, 'Upload')}
-                        </Button>
-                    </div>
-                     {bannerUploadProgress !== null && <Progress value={bannerUploadProgress} className="w-full" />}
-                    <p className="text-xs text-muted-foreground">Substitua a imagem do banner principal. (PNG, JPG, WEBP)</p>
                 </div>
             </CardContent>
           </Card>
