@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -31,6 +32,7 @@ import { doc, serverTimestamp } from 'firebase/firestore';
 const registerSchema = z.object({
   name: z.string().min(1, "O nome é obrigatório."),
   email: z.string().email("Formato de e-mail inválido."),
+  phone: z.string().min(10, "O número de telefone é obrigatório."),
   role: z.enum(['company', 'driver'], { required_error: "Selecione um perfil." }),
   password: z.string().min(6, "A senha deve ter no mínimo 6 caracteres."),
 });
@@ -48,6 +50,7 @@ export default function RegisterPage() {
     defaultValues: {
       name: '',
       email: '',
+      phone: '',
       password: '',
     },
   });
@@ -63,6 +66,7 @@ export default function RegisterPage() {
           id: user.uid,
           name: data.name,
           email: data.email,
+          phone: data.phone,
           role: data.role,
           createdAt: serverTimestamp(),
         };
@@ -123,6 +127,19 @@ export default function RegisterPage() {
                     <FormLabel>Email</FormLabel>
                     <FormControl>
                       <Input type="email" placeholder="m@exemplo.com" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>WhatsApp / Telefone</FormLabel>
+                    <FormControl>
+                      <Input type="tel" placeholder="(99) 99999-9999" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
