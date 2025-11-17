@@ -11,6 +11,7 @@ import {
   Truck,
   Menu,
   DollarSign,
+  User as UserIcon,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { Button } from '@/components/ui/button';
@@ -23,8 +24,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useAuth, useDoc, useFirestore, useUser, useMemoFirebase, } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
@@ -33,6 +33,13 @@ import { useEffect, useState } from 'react';
 
 const ADMIN_EMAIL = '15278089717@embarcacargas.com';
 
+const getInitials = (name: string | null | undefined): string => {
+  if (!name) return 'U';
+  const nameParts = name.split(' ');
+  const firstInitial = nameParts[0] ? nameParts[0][0] : '';
+  const lastInitial = nameParts.length > 1 && nameParts[nameParts.length - 1] ? nameParts[nameParts.length - 1][0] : '';
+  return `${firstInitial}${lastInitial}`.toUpperCase();
+}
 
 export default function DashboardLayout({
   children,
@@ -44,7 +51,6 @@ export default function DashboardLayout({
   const auth = useAuth();
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
-  const avatar = PlaceHolderImages.find((img) => img.id === 'avatar-2');
 
   const [userRole, setUserRole] = useState<string | null>(null);
 
@@ -116,7 +122,7 @@ export default function DashboardLayout({
       return; 
     }
     
-    if (userRole === 'driver' && pathname === '/dashboard/post-load') {
+    if (userRole === 'driver' && (pathname === '/dashboard/post-load')) {
       router.replace('/dashboard');
       return;
     }
@@ -234,8 +240,9 @@ export default function DashboardLayout({
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
                 <Avatar>
-                  {avatar && <AvatarImage src={user?.photoURL || avatar.imageUrl} alt="Avatar" />}
-                  <AvatarFallback>{userData?.name?.slice(0, 2).toUpperCase() || 'U'}</AvatarFallback>
+                  <AvatarFallback className="bg-primary text-primary-foreground">
+                    {getInitials(userData?.name)}
+                  </AvatarFallback>
                 </Avatar>
                 <span className="sr-only">Toggle user menu</span>
               </Button>
@@ -243,10 +250,13 @@ export default function DashboardLayout({
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>{userData?.name || 'Minha Conta'}</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Configurações</DropdownMenuItem>
-              <DropdownMenuItem>Suporte</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push('/dashboard/profile')}>
+                <UserIcon className="mr-2 h-4 w-4" />
+                <span>Perfil</span>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
                 Sair
               </DropdownMenuItem>
             </DropdownMenuContent>
