@@ -51,7 +51,7 @@ export default function PaymentPage() {
   const handleAcceptLoad = () => {
     if (!load || !id) return;
     const fee = load.value * 0.018;
-    const message = `Olá! Tenho interesse na carga ID ${displayId} (${load.origin} para ${load.destination}). Valor do frete: ${formatCurrency(load.value)}. Estou ciente que a taxa da plataforma é de 1.8% (${formatCurrency(fee)}).`;
+    const message = `Olá! Tenho interesse na carga ID ${id} (${load.origin} para ${load.destination}). Valor do frete: ${formatCurrency(load.value)}. Estou ciente que a taxa da plataforma é de 1.8% (${formatCurrency(fee)}).`;
     const whatsappUrl = `https://wa.me/5527998574010?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
   };
