@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useRouter, useParams } from "next/navigation";
@@ -26,6 +27,11 @@ const formatDate = (timestamp: any) => {
     return '...';
 }
 
+const generateDisplayId = (id: string | null) => {
+  if (!id) return '';
+  return `#5320${id.substring(0, 4).toUpperCase()}`;
+}
+
 export default function PaymentPage() {
   const router = useRouter();
   const params = useParams();
@@ -40,20 +46,17 @@ export default function PaymentPage() {
 
   const { data: load, isLoading } = useDoc(loadRef);
 
+  const displayId = generateDisplayId(id);
+
   const handleAcceptLoad = () => {
     if (!load || !id) return;
-    const displayId = `#5320${id.substring(0, 4).toUpperCase()}`;
     const fee = load.value * 0.018;
     const message = `Olá! Tenho interesse na carga ID ${displayId} (${load.origin} para ${load.destination}). Valor do frete: ${formatCurrency(load.value)}. Estou ciente que a taxa da plataforma é de 1.8% (${formatCurrency(fee)}).`;
     const whatsappUrl = `https://wa.me/5527998574010?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
   };
 
-  if (!id) {
-    return <PaymentPageSkeleton />;
-  }
-  
-  if (isLoading) {
+  if (isLoading || !id) {
     return <PaymentPageSkeleton />;
   }
 
@@ -74,7 +77,6 @@ export default function PaymentPage() {
 
   const fee = load.value * 0.018;
   const finalValue = load.value - fee;
-  const displayId = `#5320${id ? id.substring(0, 4).toUpperCase() : ''}`;
   
   return (
     <>

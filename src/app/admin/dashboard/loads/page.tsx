@@ -49,6 +49,11 @@ const statusVariantMap: Record<string, 'default' | 'secondary' | 'destructive' |
   cancelada: 'destructive',
 };
 
+const generateDisplayId = (id: string) => {
+  if (!id) return '';
+  return `#5320${id.substring(0, 4).toUpperCase()}`;
+}
+
 export default function AdminLoadsPage() {
   const firestore = useFirestore();
   const [searchTerm, setSearchTerm] = useState('');
@@ -60,9 +65,12 @@ export default function AdminLoadsPage() {
   
   const { data: loads, isLoading } = useCollection(loadsQuery);
 
-  const filteredLoads = loads?.filter(load => 
-    load.id.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredLoads = loads?.filter(load => {
+    const displayId = generateDisplayId(load.id);
+    const normalizedSearchTerm = searchTerm.startsWith('#') ? searchTerm : `#${searchTerm}`;
+    return displayId.toLowerCase().includes(searchTerm.toLowerCase()) || load.id.toLowerCase().includes(searchTerm.toLowerCase());
+  });
+
 
   return (
     <>
@@ -72,7 +80,7 @@ export default function AdminLoadsPage() {
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
             type="search"
-            placeholder="Buscar por ID da carga..."
+            placeholder="Buscar por ID da carga (ex: #5320ABCD)"
             className="pl-8"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -111,7 +119,7 @@ export default function AdminLoadsPage() {
                     ))}
                     {!isLoading && filteredLoads?.map((load) => (
                         <TableRow key={load.id}>
-                            <TableCell className="font-mono text-xs">{load.id}</TableCell>
+                            <TableCell className="font-mono text-xs">{generateDisplayId(load.id)}</TableCell>
                             <TableCell className="font-medium">{load.origin}</TableCell>
                             <TableCell>{load.destination}</TableCell>
                             <TableCell>{formatCurrency(load.value)}</TableCell>
