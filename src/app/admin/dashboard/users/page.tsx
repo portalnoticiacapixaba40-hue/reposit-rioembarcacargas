@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -21,6 +22,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import Link from "next/link";
 
 const formatDate = (timestamp: any) => {
     if (timestamp instanceof Timestamp) {
@@ -99,7 +101,9 @@ export default function AdminUsersPage() {
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
                                     <DropdownMenuLabel>Ações</DropdownMenuLabel>
-                                    <DropdownMenuItem>Ver Detalhes</DropdownMenuItem>
+                                    <DropdownMenuItem asChild>
+                                      <Link href={`/admin/dashboard/users/${user.id}`}>Ver Detalhes</Link>
+                                    </DropdownMenuItem>
                                     <DropdownMenuItem>Editar</DropdownMenuItem>
                                     <DropdownMenuItem className="text-destructive">Remover</DropdownMenuItem>
                                 </DropdownMenuContent>
@@ -119,5 +123,3 @@ export default function AdminUsersPage() {
     </>
   );
 }
-
-    
