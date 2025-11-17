@@ -34,13 +34,17 @@ service cloud.firestore {
         return isSignedIn() && request.auth.uid == userId;
       }
       
+      function isAdmin() {
+        return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      }
+      
       // Allow creating a user document if the role is 'admin'.
       // The client-side logic will prevent creation if an admin already exists.
       // Also allow any authenticated user to create their own user document.
       allow create: if (request.resource.data.role == 'admin') || (isOwner() && request.resource.data.id == userId);
       
-      // Users can only view their own profile.
-      allow get: if isOwner();
+      // Users can only view their own profile. Admins can view any profile.
+      allow get: if isOwner() || isAdmin();
       // Allow any signed in user to list users.
       allow list: if isSignedIn();
       // An owner can update their own profile.
