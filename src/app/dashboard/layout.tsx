@@ -31,8 +31,6 @@ import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect, useState } from 'react';
 
-const ADMIN_EMAIL = '15278089717@embarcacargas.com';
-
 const getInitials = (name: string | null | undefined): string => {
   if (!name) return 'U';
   const nameParts = name.split(' ');
@@ -52,8 +50,6 @@ export default function DashboardLayout({
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
 
-  const [userRole, setUserRole] = useState<string | null>(null);
-
   const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return doc(firestore, 'users', user.uid);
@@ -61,11 +57,36 @@ export default function DashboardLayout({
 
   const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
 
+  const userRole = userData?.role;
+  const isUserAdmin = userRole === 'admin';
+  const isLoading = isUserLoading || isUserDataLoading;
+  
   useEffect(() => {
-    if (userData) {
-      setUserRole(userData.role);
+    if (isLoading) return; // Wait until all user data is loaded
+
+    if (!user) {
+      // If no user, redirect to home
+      router.replace('/');
+      return;
     }
-  }, [userData]);
+    
+    // If the user is an admin, this layout should not be active.
+    // The admin layout will handle redirection. This prevents loops.
+    if (isUserAdmin) {
+      return;
+    }
+
+    if (userRole === 'company' && pathname === '/dashboard') {
+      router.replace('/dashboard/my-loads');
+      return; 
+    }
+    
+    if (userRole === 'driver' && (pathname === '/dashboard/post-load')) {
+      router.replace('/dashboard');
+      return;
+    }
+  }, [user, userRole, isLoading, isUserAdmin, pathname, router]);
+
   
   const handleLogout = async () => {
     if (auth) {
@@ -85,9 +106,6 @@ export default function DashboardLayout({
     { href: '/dashboard/fretecash', icon: DollarSign, label: 'FRETECASH' },
   ];
   
-  const isLoading = isUserLoading || isUserDataLoading;
-  const isUserAdmin = user?.email === ADMIN_EMAIL;
-  
   let navItems = [];
   if (!isLoading) {
     if (userRole === 'company') {
@@ -103,31 +121,6 @@ export default function DashboardLayout({
     }
     return href !== '/dashboard' && pathname.startsWith(href);
   }
-  
-  useEffect(() => {
-    if (isLoading) return; // Wait until all user data is loaded
-
-    if (!user) {
-      // If no user, redirect to home
-      router.replace('/');
-      return;
-    }
-
-    // IMPORTANT: Do not run redirection logic if the user is the admin.
-    // This prevents this layout from interfering with the admin layout.
-    if (isUserAdmin) return;
-
-    if (userRole === 'company' && pathname === '/dashboard') {
-      router.replace('/dashboard/my-loads');
-      return; 
-    }
-    
-    if (userRole === 'driver' && (pathname === '/dashboard/post-load')) {
-      router.replace('/dashboard');
-      return;
-    }
-  }, [user, userRole, isLoading, isUserAdmin, pathname, router]);
-
 
   if (isLoading || !user) {
     return (
