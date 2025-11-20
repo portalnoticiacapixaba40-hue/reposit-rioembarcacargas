@@ -40,10 +40,26 @@ export default function Logo({ className }: LogoProps) {
          {logoUrl ? (
            <Image src={logoUrl} alt="Logo" width={32} height={32} className="h-8 w-8" />
          ) : (
-           <span className="text-xl font-black text-primary-foreground">EC</span>
+            <svg
+              width="32"
+              height="32"
+              viewBox="0 0 32 32"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="text-primary-foreground"
+            >
+              <path
+                d="M4 4H13.3333V10.6667H6.66667V13.3333H12V20H6.66667V22.6667H13.3333V28H4V4Z"
+                fill="currentColor"
+              />
+              <path
+                d="M18.6667 4H28V10.6667H21.3333V13.3333H26.6667V20H21.3333V22.6667H28V28H18.6667V4Z"
+                fill="currentColor"
+              />
+            </svg>
          )}
        </div>
-       <span>EMBARCA<span className="text-primary">CARGAS</span></span>
+       <span className="uppercase font-extrabold tracking-wider">Embarca<span className="text-primary">Cargas</span></span>
     </Link>
   );
 }
