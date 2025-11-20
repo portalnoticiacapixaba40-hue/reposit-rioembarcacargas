@@ -47,10 +47,8 @@ export default function Logo({ className }: LogoProps) {
                 fill="none" 
                 xmlns="http://www.w3.org/2000/svg">
                 <rect width="40" height="40" rx="6" fill="hsl(var(--primary))"/>
-                <path d="M5 5V35H32.1133C31.4239 30.2933 27.6835 26.5 22.951 26.5C18.2184 26.5 14.478 30.2933 13.7887 35H5Z" fill="black"/>
-                <path d="M35 5V23.5H13V10C13 7.23858 15.2386 5 18 5H35Z" fill="black"/>
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M10 10H8V15H10V10ZM8 20H10V25H8V20Z" fill="hsl(var(--primary))"/>
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M22.951 27.5C27.0931 27.5 30.451 30.8579 30.451 35H15.451C15.451 30.8579 18.8089 27.5 22.951 27.5Z" fill="hsl(var(--primary))"/>
+                <path fillRule="evenodd" clipRule="evenodd" d="M10 10H8V15H10V10ZM8 20H10V25H8V20Z" fill="hsl(var(--primary))"/>
+                <path d="M5 5V35H35V5H5ZM14.5 27C13.6716 27 13 27.6716 13 28.5V31.5C13 32.3284 13.6716 33 14.5 33H17.5C18.3284 33 19 32.3284 19 31.5V28.5C19 27.6716 18.3284 27 17.5 27H14.5ZM23 10H32V22H18C18 15.3726 23 10 23 10Z" fill="black"/>
             </svg>
          )}
        </div>
