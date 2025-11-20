@@ -8,10 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Upload } from "lucide-react";
 import { useState, ChangeEvent } from 'react';
 import { useToast } from "@/hooks/use-toast";
 import { getStorage, ref, uploadBytesResumable, UploadTaskSnapshot, getDownloadURL } from "firebase/storage";
@@ -22,19 +20,10 @@ import { useLogoUrl } from "@/hooks/useLogoUrl";
 export default function AdminDashboardPage() {
   const { toast } = useToast();
   const firebaseApp = useFirebaseApp();
-  const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoUploadProgress, setLogoUploadProgress] = useState<number | null>(null);
   const { setLogoUrl } = useLogoUrl();
   
   const isLogoUploading = logoUploadProgress !== null && logoUploadProgress < 100;
-
-  const handleFileChange = (setter: React.Dispatch<React.SetStateAction<File | null>>) => (e: ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setter(e.target.files[0]);
-    } else {
-      setter(null);
-    }
-  };
 
   const handleUpload = (
     file: File | null,
@@ -43,11 +32,13 @@ export default function AdminDashboardPage() {
     itemName: string
   ) => {
     if (!file || !firebaseApp) {
-      toast({
-        variant: "destructive",
-        title: `Nenhum arquivo de ${itemName} selecionado`,
-        description: "Por favor, escolha um arquivo para fazer o upload.",
-      });
+      if (!file) {
+        toast({
+          variant: "destructive",
+          title: `Nenhum arquivo de ${itemName} selecionado`,
+          description: "Por favor, escolha um arquivo para fazer o upload.",
+        });
+      }
       return;
     }
 
@@ -83,16 +74,13 @@ export default function AdminDashboardPage() {
       }
     );
   };
-  
-  const getButtonText = (progress: number | null, isUploading: boolean, defaultText: string) => {
-    if (isUploading) {
-      return `Enviando... ${Math.round(progress || 0)}%`;
+
+  const handleFileChangeAndUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      handleUpload(file, 'site/logo', setLogoUploadProgress, 'Logo');
     }
-    if (progress === 100) {
-      return "Concluído!";
-    }
-    return defaultText;
-  }
+  };
 
   return (
     <>
@@ -111,14 +99,23 @@ export default function AdminDashboardPage() {
             <CardContent className="space-y-8">
                 <div className="grid w-full max-w-sm items-center gap-3">
                     <Label htmlFor="logo">Logo do Site</Label>
-                    <div className="flex items-center gap-2">
-                        <Input id="logo" type="file" className="bg-background/30" onChange={handleFileChange(setLogoFile)} accept="image/png, image/jpeg, image/svg+xml" disabled={isLogoUploading} />
-                        <Button onClick={() => handleUpload(logoFile, 'site/logo', setLogoUploadProgress, 'Logo')} disabled={isLogoUploading || !logoFile}>
-                            <Upload className="mr-2"/> {getButtonText(logoUploadProgress, isLogoUploading, 'Upload')}
-                        </Button>
-                    </div>
-                    {logoUploadProgress !== null && <Progress value={logoUploadProgress} className="w-full" />}
-                    <p className="text-xs text-muted-foreground">Substitua a imagem do logo principal. (PNG, JPG, SVG)</p>
+                    <Input 
+                      id="logo" 
+                      type="file" 
+                      className="bg-background/30 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 cursor-pointer" 
+                      onChange={handleFileChangeAndUpload} 
+                      accept="image/png, image/jpeg, image/svg+xml" 
+                      disabled={isLogoUploading} 
+                    />
+                    {logoUploadProgress !== null && (
+                      <div className="space-y-2">
+                        <Progress value={logoUploadProgress} className="w-full" />
+                        <p className="text-xs text-muted-foreground text-center">
+                          {isLogoUploading ? `Enviando... ${Math.round(logoUploadProgress)}%` : 'Concluído!'}
+                        </p>
+                      </div>
+                    )}
+                    <p className="text-xs text-muted-foreground">Escolha um arquivo para iniciar o upload automático. (PNG, JPG, SVG)</p>
                 </div>
             </CardContent>
           </Card>
