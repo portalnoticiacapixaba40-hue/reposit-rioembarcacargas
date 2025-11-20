@@ -73,6 +73,7 @@ export default function DashboardLayout({
     // If the user is an admin, this layout should not be active.
     // The admin layout will handle redirection. This prevents loops.
     if (isUserAdmin) {
+      router.replace('/admin/dashboard');
       return;
     }
 
@@ -103,7 +104,7 @@ export default function DashboardLayout({
   const navItemsDriver = [
     { href: '/dashboard', icon: Home, label: 'Cargas Disponíveis' },
     { href: '/dashboard/my-loads', icon: Truck, label: 'Meus Fretes' },
-    { href: '/dashboard/fretecash', icon: DollarSign, label: 'FRETECASH' },
+    { href: '/dashboard/fretecash', icon: DollarSign, label: 'Fretecash' },
   ];
   
   let navItems = [];
