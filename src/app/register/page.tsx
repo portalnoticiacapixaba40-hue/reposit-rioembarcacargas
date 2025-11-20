@@ -56,11 +56,15 @@ export default function RegisterPage() {
   });
 
   const onSubmit = async (data: RegisterFormValues) => {
+    if (!auth || !firestore) {
+        toast({ variant: "destructive", title: "Erro de autenticação", description: "Serviço de autenticação não disponível." });
+        return;
+    }
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
       const user = userCredential.user;
 
-      if (user && firestore) {
+      if (user) {
         const userDocRef = doc(firestore, 'users', user.uid);
         const userData = {
           id: user.uid,
@@ -69,15 +73,17 @@ export default function RegisterPage() {
           phone: data.phone,
           role: data.role,
           createdAt: serverTimestamp(),
+          freteCashBalance: 0,
         };
         // Use the non-blocking fire-and-forget method
-        setDocumentNonBlocking(userDocRef, userData, { merge: true });
+        setDocumentNonBlocking(userDocRef, userData);
       }
       
       toast({
         title: "Conta criada com sucesso!",
         description: "Você será redirecionado para o painel.",
       });
+      // Do not await the non-blocking call. Redirect immediately.
       router.push('/dashboard');
 
     } catch (error: any) {

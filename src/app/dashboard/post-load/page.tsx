@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from "@/components/ui/button";
@@ -67,19 +68,22 @@ export default function PostLoadPage() {
     const loadsCollection = collection(firestore, 'loads');
     const newLoad = {
       ...data,
-      // The value is stored in cents, so we divide by 100 before saving
-      value: data.value / 100,
+      // The value from NumericInput for currency is already in cents. No need to multiply.
+      value: data.value / 100, // Just ensure it's divided by 100 to get the correct monetary value.
       companyId: user.uid,
       status: 'disponível',
       createdAt: serverTimestamp(),
     };
     
+    // Non-blocking write operation
     addDocumentNonBlocking(loadsCollection, newLoad);
     
     toast({
         title: "Carga publicada com sucesso!",
         description: "Sua carga já está visível para milhares de motoristas."
     });
+
+    // Immediately navigate away, don't wait for the DB write to complete.
     router.push('/dashboard/my-loads');
   }
 
@@ -247,7 +251,9 @@ export default function PostLoadPage() {
                 )}
               />
               <div className="flex justify-end">
-                  <Button type="submit">Publicar Carga</Button>
+                  <Button type="submit" disabled={form.formState.isSubmitting}>
+                    {form.formState.isSubmitting ? 'Publicando...' : 'Publicar Carga'}
+                  </Button>
               </div>
             </form>
           </Form>

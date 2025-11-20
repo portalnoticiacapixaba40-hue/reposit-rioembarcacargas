@@ -19,7 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Coins } from "lucide-react";
 
 // Component for each driver row to manage its own state
-function DriverRow({ driver, onSave }: { driver: any, onSave: (userId: string, newBalance: number) => void }) {
+function DriverRow({ driver, onSave, isSaving }: { driver: any, onSave: (userId: string, newBalance: number) => void, isSaving: boolean }) {
   const [newBalance, setNewBalance] = useState<number | null>(null);
 
   const currentBalance = useMemo(() => driver.freteCashBalance || 0, [driver.freteCashBalance]);
@@ -68,8 +68,8 @@ function DriverRow({ driver, onSave }: { driver: any, onSave: (userId: string, n
         />
       </TableCell>
       <TableCell>
-        <Button size="sm" onClick={handleSave} disabled={newBalance === currentBalance}>
-          Salvar
+        <Button size="sm" onClick={handleSave} disabled={newBalance === currentBalance || isSaving}>
+          {isSaving ? 'Salvando...' : 'Salvar'}
         </Button>
       </TableCell>
     </TableRow>
@@ -80,6 +80,7 @@ function DriverRow({ driver, onSave }: { driver: any, onSave: (userId: string, n
 export default function AdminFretecashPage() {
   const firestore = useFirestore();
   const { toast } = useToast();
+  const [savingId, setSavingId] = useState<string | null>(null);
   
   const driversQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -90,6 +91,7 @@ export default function AdminFretecashPage() {
 
   const handleSaveBalance = (userId: string, newBalance: number) => {
     if (!firestore) return;
+    setSavingId(userId);
 
     const userDocRef = doc(firestore, 'users', userId);
     updateDocumentNonBlocking(userDocRef, { freteCashBalance: newBalance });
@@ -98,6 +100,9 @@ export default function AdminFretecashPage() {
       title: "Saldo atualizado!",
       description: `O saldo Fretecash do usuário foi salvo com sucesso.`,
     });
+    // The UI will update automatically via the real-time listener.
+    // We can remove the saving indicator after a short delay for visual feedback.
+    setTimeout(() => setSavingId(null), 1000);
   };
 
   return (
@@ -132,7 +137,7 @@ export default function AdminFretecashPage() {
                         </TableRow>
                     ))}
                     {!isLoading && drivers?.map((driver) => (
-                        <DriverRow key={driver.id} driver={driver} onSave={handleSaveBalance} />
+                        <DriverRow key={driver.id} driver={driver} onSave={handleSaveBalance} isSaving={savingId === driver.id} />
                     ))}
                 </TableBody>
             </Table>

@@ -64,6 +64,7 @@ export default function AdminRegisterPage() {
           title: 'Registro Bloqueado',
           description: 'Já existe uma conta de administrador. Apenas uma é permitida.',
         });
+        form.reset(); // Clear form
         return;
       }
 
@@ -81,8 +82,8 @@ export default function AdminRegisterPage() {
           role: 'admin', // Assign admin role
           createdAt: serverTimestamp(),
         };
-        // Use the non-blocking fire-and-forget method but ensure it's called correctly
-        setDocumentNonBlocking(userDocRef, userData, { merge: true });
+        // Use the non-blocking fire-and-forget method
+        setDocumentNonBlocking(userDocRef, userData);
       }
       
       toast({
@@ -90,6 +91,7 @@ export default function AdminRegisterPage() {
         description: "Você será redirecionado para o painel.",
       });
       // On success, redirect to the dashboard. The layout will handle the auth state.
+      // No need to await for setDocumentNonBlocking
       router.push('/admin/dashboard');
 
     } catch (error: any) {
