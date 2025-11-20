@@ -19,10 +19,10 @@ const CustomTruckIcon = ({ className }: { className?: string }) => (
       strokeLinejoin="round"
       className={className}
     >
-        <path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11" />
-        <path d="M14 9h4l4 4v4h-8" />
-        <circle cx="7" cy="18" r="2" />
-        <circle cx="17" cy="18" r="2" />
+      <path d="M10 17.5V14H3V7c0-.6.4-1 1-1h9l4 4" />
+      <path d="M21 17.5H14V9.5h4.5l2.5 4v4" />
+      <circle cx="7" cy="17.5" r="2.5" fill="black"/>
+      <circle cx="17" cy="17.5" r="2.5" fill="black"/>
     </svg>
 );
 
