@@ -48,8 +48,8 @@ export default function Logo({ className }: LogoProps) {
                 xmlns="http://www.w3.org/2000/svg"
               >
                 <rect width="32" height="32" rx="6" fill="hsl(var(--primary))" />
-                <path d="M12 6H24V18H12V6Z" fill="black" />
-                <path d="M22 32C22 27.5817 18.4183 24 14 24C9.58172 24 6 27.5817 6 32H22Z" fill="black"/>
+                <rect x="20" y="6" width="12" height="12" fill="black" />
+                <path d="M16 32C16 27.5817 19.5817 24 24 24C28.4183 24 32 27.5817 32 32H16Z" fill="black"/>
             </svg>
          )}
        </div>
