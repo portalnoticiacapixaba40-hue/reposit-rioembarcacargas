@@ -40,20 +40,21 @@ export default function Logo({ className }: LogoProps) {
          {logoUrl ? (
            <Image src={logoUrl} alt="Logo" width={32} height={32} className="h-8 w-8" />
          ) : (
-            <svg 
-              width="32" 
-              height="32" 
-              viewBox="0 0 32 32" 
-              fill="none" 
-              xmlns="http://www.w3.org/2000/svg"
-              className="text-primary-foreground"
-            >
-              <path 
-                d="M4 10C4 8.89543 4.89543 8 6 8H17L23 14V24C23 25.1046 22.1046 26 21 26H6C4.89543 26 4 25.1046 4 24V10Z" 
-                stroke="currentColor" 
-                strokeWidth="2.5"
-              />
-              <path d="M16 14H22.5" stroke="currentColor" strokeWidth="2.5"/>
+            <svg
+                width="32"
+                height="32"
+                viewBox="0 0 32 32"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect width="32" height="32" rx="6" fill="hsl(var(--primary))" />
+                <path d="M12 8H24V18H12V8Z" fill="black" />
+                <path
+                  fillRule="evenodd"
+                  clipRule="evenodd"
+                  d="M0 24C0 20.6863 2.68629 18 6 18H14C17.3137 18 20 20.6863 20 24V32H6C2.68629 32 0 29.3137 0 26V24Z"
+                  fill="hsl(var(--primary))"
+                />
             </svg>
          )}
        </div>
