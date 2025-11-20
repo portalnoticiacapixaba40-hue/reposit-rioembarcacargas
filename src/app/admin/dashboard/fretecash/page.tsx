@@ -16,7 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Coin } from "lucide-react";
+import { Coins } from "lucide-react";
 
 export default function AdminFretecashPage() {
   const firestore = useFirestore();
@@ -101,7 +101,7 @@ export default function AdminFretecashPage() {
                             <TableCell>{driver.email}</TableCell>
                             <TableCell>
                                 <div className="flex items-center gap-2 font-mono text-base">
-                                    <Coin className="w-4 h-4 text-primary" />
+                                    <Coins className="w-4 h-4 text-primary" />
                                     {(driver.freteCashBalance || 0).toLocaleString('pt-BR')}
                                 </div>
                             </TableCell>

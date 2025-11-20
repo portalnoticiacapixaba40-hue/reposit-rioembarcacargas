@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useDoc, useFirestore, useUser, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
-import { Coin, Gift, Info, MessageCircle, PiggyBank } from "lucide-react";
+import { Coins, Gift, Info, MessageCircle, PiggyBank } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 
@@ -68,7 +68,7 @@ export default function FretecashPage() {
                 <div className="text-center p-6 bg-muted/50 rounded-lg">
                     <p className="text-sm text-muted-foreground">Seu saldo atual</p>
                     <div className="flex items-center justify-center gap-2 mt-2">
-                        <Coin className="w-8 h-8 text-primary" />
+                        <Coins className="w-8 h-8 text-primary" />
                         <p className="text-4xl font-bold">{freteCashBalance.toLocaleString('pt-BR')}</p>
                     </div>
                      <p className="text-lg font-semibold text-muted-foreground mt-1">= {formatCurrency(realBalance)}</p>

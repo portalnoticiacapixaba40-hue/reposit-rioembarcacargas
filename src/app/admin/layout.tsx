@@ -11,7 +11,7 @@ import {
   Settings,
   Image as ImageIcon,
   DollarSign,
-  Coin,
+  Coins,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { Button } from '@/components/ui/button';
@@ -36,7 +36,7 @@ const navItems = [
   { href: '/admin/dashboard/users', icon: Users, label: 'Usuários' },
   { href: '/admin/dashboard/loads', icon: Package, label: 'Cargas' },
   { href: '/admin/dashboard/transactions', icon: DollarSign, label: 'Transações' },
-  { href: '/admin/dashboard/fretecash', icon: Coin, label: 'Fretecash' },
+  { href: '/admin/dashboard/fretecash', icon: Coins, label: 'Fretecash' },
   { href: '/admin/dashboard/settings', icon: Settings, label: 'Configurações' },
 ];
 

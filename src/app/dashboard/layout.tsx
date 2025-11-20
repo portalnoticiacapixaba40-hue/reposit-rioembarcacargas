@@ -10,7 +10,7 @@ import {
   PlusCircle,
   Truck,
   Menu,
-  DollarSign,
+  Coins,
   User as UserIcon,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
@@ -104,7 +104,7 @@ export default function DashboardLayout({
   const navItemsDriver = [
     { href: '/dashboard', icon: Home, label: 'Cargas Disponíveis' },
     { href: '/dashboard/my-loads', icon: Truck, label: 'Meus Fretes' },
-    { href: '/dashboard/fretecash', icon: DollarSign, label: 'Fretecash' },
+    { href: '/dashboard/fretecash', icon: Coins, label: 'Fretecash' },
   ];
   
   let navItems = [];
