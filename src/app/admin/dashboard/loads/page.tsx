@@ -66,9 +66,7 @@ export default function AdminLoadsPage() {
   const { data: loads, isLoading } = useCollection(loadsQuery);
 
   const filteredLoads = loads?.filter(load => {
-    const displayId = generateDisplayId(load.id);
-    const normalizedSearchTerm = searchTerm.startsWith('#') ? searchTerm : `#${searchTerm}`;
-    return displayId.toLowerCase().includes(searchTerm.toLowerCase()) || load.id.toLowerCase().includes(searchTerm.toLowerCase());
+    return load.id.toLowerCase().includes(searchTerm.toLowerCase());
   });
 
 
@@ -80,7 +78,7 @@ export default function AdminLoadsPage() {
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
             type="search"
-            placeholder="Buscar por ID da carga (ex: #5320ABCD)"
+            placeholder="Buscar por ID da carga"
             className="pl-8"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -119,7 +117,7 @@ export default function AdminLoadsPage() {
                     ))}
                     {!isLoading && filteredLoads?.map((load) => (
                         <TableRow key={load.id}>
-                            <TableCell className="font-mono text-xs">{generateDisplayId(load.id)}</TableCell>
+                            <TableCell className="font-mono text-xs">{load.id}</TableCell>
                             <TableCell className="font-medium">{load.origin}</TableCell>
                             <TableCell>{load.destination}</TableCell>
                             <TableCell>{formatCurrency(load.value)}</TableCell>
@@ -144,7 +142,9 @@ export default function AdminLoadsPage() {
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
                                     <DropdownMenuLabel>Ações</DropdownMenuLabel>
-                                    <DropdownMenuItem>Editar Carga</DropdownMenuItem>
+                                    <DropdownMenuItem asChild>
+                                        <Link href={`/admin/dashboard/loads/${load.id}/edit`}>Editar Carga</Link>
+                                    </DropdownMenuItem>
                                     <DropdownMenuItem className="text-destructive">Remover</DropdownMenuItem>
                                 </DropdownMenuContent>
                                 </DropdownMenu>

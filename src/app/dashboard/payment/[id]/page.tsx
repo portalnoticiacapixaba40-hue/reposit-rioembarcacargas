@@ -91,7 +91,7 @@ export default function PaymentPage() {
                     <CardTitle>Resumo do Frete</CardTitle>
                     <CardDescription>Publicado na plataforma</CardDescription>
                 </div>
-                <span className="font-mono text-sm text-muted-foreground">{displayId}</span>
+                <span className="font-mono text-sm text-muted-foreground">{id}</span>
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
