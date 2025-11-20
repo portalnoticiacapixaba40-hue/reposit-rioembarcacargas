@@ -11,23 +11,22 @@ import Image from 'next/image';
 const CustomTruckIcon = ({ className }: { className?: string }) => (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 512 512"
+      viewBox="0 0 24 24"
       fill="none"
       stroke="white"
-      strokeWidth="20"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
     >
-        <path d="M416 320V128H192v192" />
-        <path d="M192 224h-16v-32h16m-16-64l-48-32h-32v128h80" />
-        <path d="M96 128h32" />
-        <path d="M464 320h32v32h-32z" />
-        <path d="M144 352a32 32 0 10-64 0 32 32 0 1064 0z" />
-        <path d="M256 352a32 32 0 10-64 0 32 32 0 1064 0z" />
-        <path d="M368 352a32 32 0 10-64 0 32 32 0 1064 0z" />
-        <path d="M480 352a32 32 0 10-64 0 32 32 0 1064 0z" />
-        <path d="M160 320H64v0a32 32 0 00-32 32v0a32 32 0 0032 32v0h352" />
+      <path d="M10 17.5a1.5 1.5 0 0 1-3 0" />
+      <path d="M18 17.5a1.5 1.5 0 0 1-3 0" />
+      <path d="M2 12h3" />
+      <path d="M12 17.5h3" />
+      <path d="M5 12V7h7v10.5" />
+      <path d="M12 7H20" />
+      <path d="M22 12h-4" />
+      <path d="M20 12V7" />
     </svg>
 );
 
