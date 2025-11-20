@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -18,6 +18,65 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Coins } from "lucide-react";
 
+// Component for each driver row to manage its own state
+function DriverRow({ driver, onSave }: { driver: any, onSave: (userId: string, newBalance: number) => void }) {
+  const [newBalance, setNewBalance] = useState<number | null>(null);
+
+  const currentBalance = useMemo(() => driver.freteCashBalance || 0, [driver.freteCashBalance]);
+  
+  useEffect(() => {
+    // Reset local state if the driver data changes from upstream
+    setNewBalance(currentBalance);
+  }, [currentBalance]);
+
+  const handleBalanceChange = (value: string) => {
+    const parsedValue = parseInt(value.replace(/\./g, ''), 10);
+    if (!isNaN(parsedValue)) {
+      setNewBalance(parsedValue);
+    } else {
+      setNewBalance(0);
+    }
+  };
+  
+  const handleSave = () => {
+    if (newBalance !== null) {
+      onSave(driver.id, newBalance);
+    }
+  };
+  
+  const displayValue = useMemo(() => {
+    if (newBalance === null) return '';
+    return newBalance.toLocaleString('pt-BR');
+  }, [newBalance]);
+
+  return (
+    <TableRow>
+      <TableCell className="font-medium">{driver.name}</TableCell>
+      <TableCell>{driver.email}</TableCell>
+      <TableCell>
+        <div className="flex items-center gap-2 font-mono text-base">
+          <Coins className="w-4 h-4 text-primary" />
+          {currentBalance.toLocaleString('pt-BR')}
+        </div>
+      </TableCell>
+      <TableCell>
+        <Input 
+          type="text"
+          placeholder="Digite o novo saldo" 
+          value={displayValue}
+          onChange={(e) => handleBalanceChange(e.target.value)}
+        />
+      </TableCell>
+      <TableCell>
+        <Button size="sm" onClick={handleSave} disabled={newBalance === currentBalance}>
+          Salvar
+        </Button>
+      </TableCell>
+    </TableRow>
+  );
+}
+
+
 export default function AdminFretecashPage() {
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -28,35 +87,12 @@ export default function AdminFretecashPage() {
   }, [firestore]);
   
   const { data: drivers, isLoading } = useCollection(driversQuery);
-  
-  const [balances, setBalances] = useState<Record<string, number>>({});
 
-  // Memoize to prevent re-rendering issues
-  const driverBalances = useMemo(() => {
-    const initialBalances: Record<string, number> = {};
-    if (drivers) {
-      drivers.forEach(driver => {
-        initialBalances[driver.id] = driver.freteCashBalance || 0;
-      });
-    }
-    return initialBalances;
-  }, [drivers]);
-
-  // Handle local state for input changes
-  const handleBalanceChange = (userId: string, value: string) => {
-    const newBalance = parseInt(value, 10) || 0;
-    setBalances(prev => ({ ...prev, [userId]: newBalance }));
-  };
-
-  const handleSaveBalance = (userId: string) => {
+  const handleSaveBalance = (userId: string, newBalance: number) => {
     if (!firestore) return;
-    const newBalance = balances[userId];
-
-    // If no new balance is set in local state, use the one from the database
-    const balanceToSave = newBalance === undefined ? (driverBalances[userId] || 0) : newBalance;
 
     const userDocRef = doc(firestore, 'users', userId);
-    updateDocumentNonBlocking(userDocRef, { freteCashBalance: balanceToSave });
+    updateDocumentNonBlocking(userDocRef, { freteCashBalance: newBalance });
     
     toast({
       title: "Saldo atualizado!",
@@ -96,27 +132,7 @@ export default function AdminFretecashPage() {
                         </TableRow>
                     ))}
                     {!isLoading && drivers?.map((driver) => (
-                        <TableRow key={driver.id}>
-                            <TableCell className="font-medium">{driver.name}</TableCell>
-                            <TableCell>{driver.email}</TableCell>
-                            <TableCell>
-                                <div className="flex items-center gap-2 font-mono text-base">
-                                    <Coins className="w-4 h-4 text-primary" />
-                                    {(driver.freteCashBalance || 0).toLocaleString('pt-BR')}
-                                </div>
-                            </TableCell>
-                            <TableCell>
-                                <Input 
-                                    type="number" 
-                                    placeholder="Digite o novo saldo" 
-                                    defaultValue={driver.freteCashBalance || 0}
-                                    onChange={(e) => handleBalanceChange(driver.id, e.target.value)}
-                                />
-                            </TableCell>
-                            <TableCell>
-                               <Button size="sm" onClick={() => handleSaveBalance(driver.id)}>Salvar</Button>
-                            </TableCell>
-                        </TableRow>
+                        <DriverRow key={driver.id} driver={driver} onSave={handleSaveBalance} />
                     ))}
                 </TableBody>
             </Table>
