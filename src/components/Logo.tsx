@@ -1,42 +1,16 @@
-
 'use client';
 
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { useEffect, useState } from 'react';
-import { useFirebaseApp } from '@/firebase';
-import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 import Image from 'next/image';
+import { useLogoUrl } from '@/hooks/useLogoUrl';
 
 type LogoProps = {
   className?: string;
 };
 
 export default function Logo({ className }: LogoProps) {
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const firebaseApp = useFirebaseApp();
-
-  useEffect(() => {
-    if (!firebaseApp) return;
-
-    const fetchLogoUrl = async () => {
-        setIsLoading(true);
-        try {
-          const storage = getStorage(firebaseApp);
-          const logoRef = ref(storage, 'site/logo');
-          const url = await getDownloadURL(logoRef);
-          setLogoUrl(url);
-        } catch (error) {
-          // Logo not found, use default icon
-          setLogoUrl(null);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    fetchLogoUrl();
-  }, [firebaseApp]);
+  const { logoUrl, isLoading } = useLogoUrl();
 
   return (
     <Link href="/" className={cn("flex items-center gap-3 font-bold text-lg text-foreground", className)} prefetch={false}>
@@ -47,21 +21,9 @@ export default function Logo({ className }: LogoProps) {
            <Image src={logoUrl} alt="Logo" layout="fill" objectFit="cover" />
          ) : (
             <div className="p-2 bg-primary h-full w-full flex items-center justify-center">
-                <svg width="100%" height="100%" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <g clipPath="url(#clip0_805_2)">
-                        <path d="M25 8H8V29H13.7594C14.4937 30.0453 15 31.4283 15 33C15 35.7614 12.7614 38 10 38C7.23858 38 5 35.7614 5 33C5 31.4283 5.50632 30.0453 6.24058 29H6V7C6 6.44772 6.44772 6 7 6H25C25.5523 6 26 6.44772 26 7V19H34C34.5523 19 35 19.4477 35 20V28C35 28.5523 34.5523 29 34 29H31.7594C32.4937 30.0453 33 31.4283 33 33C33 35.7614 30.7614 38 28 38C25.2386 38 23 35.7614 23 33C23 31.4283 23.5063 30.0453 24.2406 29H25V8Z" fill="black"/>
-                        <path d="M14 9V29" stroke="#FEC500" strokeWidth="1.5"/>
-                        <path d="M25 20H27V29H25V20Z" fill="#FEC500"/>
-                        <path d="M21.5 12C21.5 11.4477 21.0523 11 20.5 11H16C15.4477 11 15 11.4477 15 12V16C15 16.5523 15.4477 17 16 17H20.5C21.0523 17 21.5 16.5523 21.5 16V12Z" fill="#FEC500"/>
-                        <path d="M11 10H10V11H11V10Z" fill="black"/>
-                        <path d="M10 10V11H11V10H10ZM10 10H9V11H10V10Z" fill="#FEC500"/>
-                        <path fillRule="evenodd" clipRule="evenodd" d="M10 21L7 21L7 24L10 21Z" fill="black"/>
-                    </g>
-                    <defs>
-                        <clipPath id="clip0_805_2">
-                            <rect width="40" height="40" rx="6" fill="white"/>
-                        </clipPath>
-                    </defs>
+                <svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M20 8.35V4.5A1.5 1.5 0 0 0 18.5 3H3.5A1.5 1.5 0 0 0 2 4.5V16.5A1.5 1.5 0 0 0 3.5 18H8.5V19.5C8.5 20.3284 9.17157 21 10 21H11.5C12.3284 21 13 20.3284 13 19.5V18H14.5V19.5C14.5 20.3284 15.1716 21 16 21H17.5C18.3284 21 19 20.3284 19 19.5V18H20.5C21.3284 18 22 17.3284 22 16.5V11.5C22 9.87665 21.125 8.61376 20 8.35Z" fill="black"/>
+                    <path d="M4 8H11V14H4V8Z" fill="#FEC500"/>
                 </svg>
             </div>
          )}

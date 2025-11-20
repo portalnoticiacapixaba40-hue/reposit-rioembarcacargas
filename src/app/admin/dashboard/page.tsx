@@ -17,12 +17,14 @@ import { useToast } from "@/hooks/use-toast";
 import { getStorage, ref, uploadBytesResumable, UploadTaskSnapshot, getDownloadURL } from "firebase/storage";
 import { useFirebaseApp } from "@/firebase";
 import { Progress } from "@/components/ui/progress";
+import { useLogoUrl } from "@/hooks/useLogoUrl";
 
 export default function AdminDashboardPage() {
   const { toast } = useToast();
   const firebaseApp = useFirebaseApp();
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoUploadProgress, setLogoUploadProgress] = useState<number | null>(null);
+  const { setLogoUrl } = useLogoUrl();
   
   const isLogoUploading = logoUploadProgress !== null && logoUploadProgress < 100;
 
@@ -69,7 +71,8 @@ export default function AdminDashboardPage() {
         setProgress(null);
       },
       () => {
-        getDownloadURL(uploadTask.snapshot.ref).then(() => {
+        getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
+          setLogoUrl(downloadURL); // Update the global state with the new URL
           setProgress(100);
           toast({
             title: `Upload de ${itemName} concluído!`,
