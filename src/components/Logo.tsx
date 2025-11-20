@@ -36,12 +36,12 @@ export default function Logo({ className }: LogoProps) {
   }, [firebaseApp]);
 
   return (
-    <Link href="/" className={cn("flex items-center gap-2 font-bold text-lg text-foreground", className)} prefetch={false}>
+    <Link href="/" className={cn("flex items-center gap-3 font-bold text-lg text-foreground", className)} prefetch={false}>
        <div className="p-2 bg-primary rounded-md">
          {logoUrl ? (
-           <Image src={logoUrl} alt="Logo" width={20} height={20} className="h-5 w-5" />
+           <Image src={logoUrl} alt="Logo" width={24} height={24} className="h-6 w-6" />
          ) : (
-           <Truck className="h-5 w-5 text-primary-foreground" />
+           <Truck className="h-6 w-6 text-background" />
          )}
        </div>
        <span>EMBARCA<span className="text-primary">CARGAS</span></span>
