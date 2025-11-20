@@ -41,6 +41,10 @@
           "type": "string",
           "description": "Timestamp indicating when the user was created.",
           "format": "date-time"
+        },
+        "freteCashBalance": {
+            "type": "number",
+            "description": "The user's loyalty points balance for the Fretecash program."
         }
       },
       "required": [

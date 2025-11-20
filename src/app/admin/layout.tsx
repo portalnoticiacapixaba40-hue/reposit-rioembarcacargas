@@ -11,6 +11,7 @@ import {
   Settings,
   Image as ImageIcon,
   DollarSign,
+  Coin,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { Button } from '@/components/ui/button';
@@ -35,7 +36,7 @@ const navItems = [
   { href: '/admin/dashboard/users', icon: Users, label: 'Usuários' },
   { href: '/admin/dashboard/loads', icon: Package, label: 'Cargas' },
   { href: '/admin/dashboard/transactions', icon: DollarSign, label: 'Transações' },
-  { href: '/admin/dashboard/financial', icon: DollarSign, label: 'Financeiro' },
+  { href: '/admin/dashboard/fretecash', icon: Coin, label: 'Fretecash' },
   { href: '/admin/dashboard/settings', icon: Settings, label: 'Configurações' },
 ];
 
@@ -93,8 +94,8 @@ export default function AdminLayout({
     if (href === '/admin/dashboard/transactions' && pathname.startsWith('/admin/dashboard/transactions')) {
       return true;
     }
-     // Make financial link active for sub-routes
-    if (href === '/admin/dashboard/financial' && pathname.startsWith('/admin/dashboard/financial')) {
+     // Make fretecash link active for sub-routes
+    if (href === '/admin/dashboard/fretecash' && pathname.startsWith('/admin/dashboard/fretecash')) {
       return true;
     }
     return pathname.startsWith(href) && href !== '/admin/dashboard';
