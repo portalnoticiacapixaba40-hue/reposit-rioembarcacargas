@@ -14,16 +14,22 @@ const CustomTruckIcon = ({ className }: { className?: string }) => (
       viewBox="0 0 24 24"
       fill="none"
       stroke="black"
-      strokeWidth="1.5"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
     >
-        <path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11" />
-        <path d="M14 9h7l3 5v4h-3" />
-        <circle cx="7" cy="18" r="2" />
-        <circle cx="17" cy="18" r="2" />
-        <path d="M14 18h1" />
+      <path d="M10 18h1" />
+      <path d="M21 18h1" />
+      <path d="M1 3h15v11h-2" />
+      <path d="M16 14h3l3 4v-3" />
+      <path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11" />
+      <path d="M14 9h7l3 5v4h-3" />
+      <circle cx="7" cy="18" r="2" />
+      <circle cx="17" cy="18" r="2" />
+      <path d="M14 18h1" />
+      <path d="M1 8h-4" />
+      <path d="M1 11h-2" />
     </svg>
 );
 
