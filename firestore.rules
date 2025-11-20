@@ -47,8 +47,8 @@ service cloud.firestore {
       allow get: if isOwner() || isAdmin();
       // Allow any signed in user to list users.
       allow list: if isSignedIn();
-      // An owner can update their own profile.
-      allow update: if isOwner();
+      // An owner can update their own profile. Admins can also update any profile.
+      allow update: if isOwner() || isAdmin();
       // An owner can delete their own profile.
       allow delete: if isOwner();
     }
