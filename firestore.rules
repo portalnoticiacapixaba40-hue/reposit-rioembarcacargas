@@ -44,8 +44,10 @@ service cloud.firestore {
       // Also allow any authenticated user to create their own user document.
       allow create: if (request.resource.data.role == 'admin') || (isOwner() && request.resource.data.id == userId);
       
-      // Users can only view their own profile. Admins can view any profile.
-      allow get: if isOwner() || isAdmin();
+      // An owner or admin can get a user profile. Any signed-in user can also get a profile.
+      // This is necessary for companies to see driver profiles and vice-versa.
+      allow get: if isSignedIn();
+      
       // Allow any signed in user to list users.
       allow list: if isSignedIn();
       // An owner can update their own profile. Admins can also update any profile.
@@ -67,8 +69,8 @@ service cloud.firestore {
           return isSignedIn() && resource.data.driverId != null && request.auth.uid == resource.data.driverId;
       }
 
-      // Any authenticated user can view load details.
-      allow get, list: if isSignedIn();
+      // Any authenticated user can view load details. Admins can also read.
+      allow get, list: if isSignedIn() || isAdmin();
       // Only authenticated users who are the designated company can create a load.
       allow create: if isSignedIn() && request.resource.data.companyId == request.auth.uid;
       // The company owner, an admin, or the assigned driver can update a load.
