@@ -46,10 +46,8 @@ service cloud.firestore {
       
       // An owner or admin can get a user profile. Any signed-in user can also get a profile.
       // This is necessary for companies to see driver profiles and vice-versa.
-      allow get: if isSignedIn();
+      allow get, list: if isSignedIn();
       
-      // Allow any signed in user to list users.
-      allow list: if isSignedIn();
       // An owner can update their own profile. Admins can also update any profile.
       allow update: if isOwner() || isAdmin();
       // An owner can delete their own profile.
