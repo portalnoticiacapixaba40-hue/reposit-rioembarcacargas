@@ -92,7 +92,7 @@ export default function AdminRegisterPage() {
       });
       // On success, redirect to the dashboard. The layout will handle the auth state.
       // No need to await for setDocumentNonBlocking
-      router.push('/admin/dashboard');
+      router.push('/admin/dashboard/chat-transportadores');
 
     } catch (error: any) {
        let description = "Ocorreu um erro, tente novamente.";

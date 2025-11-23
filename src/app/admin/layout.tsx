@@ -9,9 +9,9 @@ import {
   Users,
   Package,
   Settings,
-  ImageIcon,
   DollarSign,
   Coins,
+  MessageSquare,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { Button } from '@/components/ui/button';
@@ -32,7 +32,8 @@ import { useEffect, useState } from 'react';
 
 
 const navItems = [
-  { href: '/admin/dashboard', icon: ImageIcon, label: 'Identidade Visual' },
+  { href: '/admin/dashboard/chat-transportadores', icon: MessageSquare, label: 'Chat Transportadores' },
+  { href: '/admin/dashboard/chat-fretecash', icon: MessageSquare, label: 'Chat Fretecash' },
   { href: '/admin/dashboard/users', icon: Users, label: 'Usuários' },
   { href: '/admin/dashboard/loads', icon: Package, label: 'Cargas' },
   { href: '/admin/dashboard/transactions', icon: DollarSign, label: 'Transações' },
@@ -75,7 +76,7 @@ export default function AdminLayout({
     
     // If an admin is on the login/register page, redirect to the dashboard
     if (isAdmin && (pathname === '/admin/login' || pathname === '/admin/register')) {
-      router.replace('/admin/dashboard');
+      router.replace('/admin/dashboard/chat-transportadores');
     }
 
   }, [isLoading, isAdmin, pathname, router]);
@@ -88,18 +89,12 @@ export default function AdminLayout({
   };
   
   const isActive = (href: string) => {
-    if (href === '/admin/dashboard') {
-        return pathname === href;
+    // Exact match for the base dashboard route
+    if (href === '/admin/dashboard/chat-transportadores' && pathname === '/admin/dashboard') {
+        return true;
     }
-    // Make transactions link active for sub-routes
-    if (href === '/admin/dashboard/transactions' && pathname.startsWith('/admin/dashboard/transactions')) {
-      return true;
-    }
-     // Make fretecash link active for sub-routes
-    if (href === '/admin/dashboard/fretecash' && pathname.startsWith('/admin/dashboard/fretecash')) {
-      return true;
-    }
-    return pathname.startsWith(href) && href !== '/admin/dashboard';
+    // Check for other routes starting with the href
+    return pathname.startsWith(href);
   }
   
   // If the route is public (login/register), just render the children without the layout
@@ -136,7 +131,9 @@ export default function AdminLayout({
       <div className="hidden border-r bg-card md:block">
         <div className="flex h-full max-h-screen flex-col gap-2">
           <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
-            <Logo />
+             <Link href="/" className="flex items-center gap-2 font-semibold">
+                <Logo />
+            </Link>
           </div>
           <div className="flex-1">
              <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
@@ -166,8 +163,7 @@ export default function AdminLayout({
       </div>
       <div className="flex flex-col">
         <header className="flex h-14 items-center justify-between gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
-          <div className="flex-1">
-            <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+          <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
               <SheetTrigger asChild>
                 <Button
                   variant="outline"
@@ -208,9 +204,8 @@ export default function AdminLayout({
                 </div>
               </SheetContent>
             </Sheet>
-          </div>
-          <div className="flex-1 flex justify-end">
-            <Logo />
+          <div className="w-full flex-1 md:hidden">
+             <Logo />
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

@@ -70,7 +70,7 @@ export default function AdminLoginPage() {
       <Card className="mx-auto max-w-sm w-full bg-card/80 backdrop-blur-sm">
         <CardHeader className="space-y-2 text-center">
           <div className="flex justify-center">
-            <Logo />
+             <Logo />
           </div>
           <CardTitle className="text-2xl">Login do Administrador</CardTitle>
           <CardDescription>
