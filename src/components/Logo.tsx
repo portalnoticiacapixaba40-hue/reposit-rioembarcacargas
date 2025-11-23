@@ -13,18 +13,17 @@ export default function Logo({ className }: LogoProps) {
   const customLogoUrl = 'https://i.ibb.co/k3r01bB/logo-amarelo-1.png';
 
   return (
-    <Link href="/" className={cn("flex items-center gap-3 font-bold text-lg text-foreground", className)} prefetch={false}>
-       <div className="relative p-0 bg-primary rounded-md flex items-center justify-center h-12 w-12 overflow-hidden">
+    <Link href="/" className={cn("flex items-center", className)} prefetch={false}>
+       <div className="relative h-10 w-48">
             <Image
                 src={customLogoUrl}
                 alt="Embarca Cargas Logo"
                 fill
-                sizes="48px"
+                sizes="(max-width: 768px) 100vw, 192px"
                 className="object-contain"
                 priority
             />
        </div>
-       <span className="uppercase font-extrabold tracking-wider">Embarca<span className="text-primary">Cargas</span></span>
     </Link>
   );
 }
