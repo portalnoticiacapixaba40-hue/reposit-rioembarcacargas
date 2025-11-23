@@ -57,7 +57,7 @@ export default function EditLoadPage() {
     
     useEffect(() => {
         if (load) {
-            form.reset({ status: load.status, driverId: load.driverId || '' });
+            form.reset({ status: load.status, driverId: load.driverId || 'none' });
         }
     }, [load, form]);
 
@@ -78,8 +78,10 @@ export default function EditLoadPage() {
             };
 
             // If a driverId is provided (and it's different), update it.
-            if (data.driverId) {
+            if (data.driverId && data.driverId !== 'none') {
                 updatePayload.driverId = data.driverId;
+            } else {
+                updatePayload.driverId = null; // Remove driver if 'none' is selected
             }
 
             // If status changed to 'entregue' and it wasn't 'entregue' before, credit Fretecash
@@ -206,7 +208,7 @@ export default function EditLoadPage() {
                                     </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
-                                    <SelectItem value="">Nenhum</SelectItem>
+                                    <SelectItem value="none">Nenhum</SelectItem>
                                     {drivers?.map(driver => (
                                         <SelectItem key={driver.id} value={driver.id}>{driver.name}</SelectItem>
                                     ))}
