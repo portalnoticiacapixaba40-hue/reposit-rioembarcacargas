@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Truck, CheckCircle } from 'lucide-react';
 import Logo from '@/components/Logo';
+import Image from 'next/image';
 
 export default function Home() {
 
@@ -85,9 +86,9 @@ export default function Home() {
             </nav>
           </SheetContent>
         </Sheet>
-        <div className="flex-1" />
-        <Logo />
-        <div className="flex-1" />
+        <div className="flex-1 flex justify-end">
+             <Logo />
+        </div>
         <div className="w-10"></div>
       </header>
 
@@ -95,9 +96,13 @@ export default function Home() {
         <section className="w-full py-16 md:py-24 bg-background">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center gap-4 text-center">
-              <p className="max-w-[700px] text-muted-foreground md:text-xl text-center">
-                Uma Agência de Cargas do Grupo Gabriel Gasparini.
-              </p>
+              <Image
+                src="https://i.ibb.co/S7G5y1bn/n-a-1.png"
+                alt="Nós somos a conexão que o seu negócio precisa."
+                width={600}
+                height={102}
+                priority
+              />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md mt-6">
                 <Button size="lg" asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
                   <Link href="/login">Entrar</Link>
