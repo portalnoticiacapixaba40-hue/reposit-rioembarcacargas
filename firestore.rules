@@ -114,12 +114,12 @@ service cloud.firestore {
 
       // Any authenticated user can read transactions.
       allow get, list: if isSignedIn();
-      // A user can create a transaction if they are either the company or the driver.
-      allow create: if isSignedIn() && (request.resource.data.companyId == request.auth.uid || request.resource.data.driverId == request.auth.uid);
-      // Only involved participants can update a transaction.
-      allow update: if isParticipant();
-       // Only involved participants can delete a transaction.
-      allow delete: if isParticipant();
+      // A user can create a transaction if they are either the company, the driver, or an admin.
+      allow create: if (isSignedIn() && (request.resource.data.companyId == request.auth.uid || request.resource.data.driverId == request.auth.uid)) || isAdmin();
+      // Only involved participants or an admin can update a transaction.
+      allow update: if isParticipant() || isAdmin();
+       // Only involved participants or an admin can delete a transaction.
+      allow delete: if isParticipant() || isAdmin();
     }
 
     /**
