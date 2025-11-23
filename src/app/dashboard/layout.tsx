@@ -184,7 +184,7 @@ export default function DashboardLayout({
         </div>
       </div>
       <div className="flex flex-col">
-        <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
+        <header className="flex h-14 items-center justify-between gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
           <Sheet>
             <SheetTrigger asChild>
               <Button
@@ -230,8 +230,8 @@ export default function DashboardLayout({
               </div>
             </SheetContent>
           </Sheet>
-          <div className="w-full flex-1">
-            {/* Can add search bar here if needed */}
+          <div className="w-full flex-1 md:hidden">
+            <Logo />
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -266,5 +266,4 @@ export default function DashboardLayout({
     </div>
   );
 }
-
     
