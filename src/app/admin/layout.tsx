@@ -9,7 +9,7 @@ import {
   Users,
   Package,
   Settings,
-  Image as ImageIcon,
+  ImageIcon,
   DollarSign,
   Coins,
 } from 'lucide-react';
@@ -50,6 +50,7 @@ export default function AdminLayout({
   const auth = useAuth();
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -164,48 +165,53 @@ export default function AdminLayout({
         </div>
       </div>
       <div className="flex flex-col">
-        <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                className="shrink-0 md:hidden"
-              >
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle navigation menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="flex flex-col">
-                <SheetHeader>
-                  <SheetTitle className="sr-only">Menu de Navegação</SheetTitle>
-                </SheetHeader>
-              <nav className="grid gap-2 text-lg font-medium">
-                <Logo />
-                {navItems.map((item) => (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    className={`mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 hover:text-foreground ${
-                        isActive(item.href)
-                        ? 'bg-muted text-foreground'
-                        : 'text-muted-foreground'
-                    }`}
-                  >
-                    <item.icon className="h-5 w-5" />
-                    {item.label}
-                  </Link>
-                ))}
-              </nav>
-              <div className="mt-auto">
-                <Button variant="ghost" className="w-full justify-start" onClick={handleLogout}>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Sair
+        <header className="flex h-14 items-center justify-between gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
+          <div className="flex-1">
+            <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="shrink-0 md:hidden"
+                >
+                  <Menu className="h-5 w-5" />
+                  <span className="sr-only">Toggle navigation menu</span>
                 </Button>
-              </div>
-            </SheetContent>
-          </Sheet>
-          <div className="w-full flex-1" />
+              </SheetTrigger>
+              <SheetContent side="left" className="flex flex-col">
+                  <SheetHeader>
+                    <SheetTitle className="sr-only">Menu de Navegação</SheetTitle>
+                  </SheetHeader>
+                <nav className="grid gap-2 text-lg font-medium">
+                  <Logo />
+                  {navItems.map((item) => (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      onClick={() => setIsSheetOpen(false)}
+                      className={`mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 hover:text-foreground ${
+                          isActive(item.href)
+                          ? 'bg-muted text-foreground'
+                          : 'text-muted-foreground'
+                      }`}
+                    >
+                      <item.icon className="h-5 w-5" />
+                      {item.label}
+                    </Link>
+                  ))}
+                </nav>
+                <div className="mt-auto">
+                  <Button variant="ghost" className="w-full justify-start" onClick={handleLogout}>
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Sair
+                  </Button>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+          <div className="flex-1 flex justify-end">
+            <Logo />
+          </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
