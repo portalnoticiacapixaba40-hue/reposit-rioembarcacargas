@@ -3,24 +3,15 @@
 
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import Image from 'next/image';
-import { useLogoUrl } from '@/hooks/useLogoUrl';
 
 type LogoProps = {
   className?: string;
 };
 
 export default function Logo({ className }: LogoProps) {
-  const { logoUrl, isLoading } = useLogoUrl();
-
   return (
     <Link href="/" className={cn("flex items-center gap-3 font-bold text-lg text-foreground", className)} prefetch={false}>
        <div className="relative p-0 bg-primary rounded-md flex items-center justify-center h-12 w-12 overflow-hidden">
-         {isLoading ? (
-            <div className="bg-primary h-full w-full"></div>
-         ) : logoUrl ? (
-           <Image src={logoUrl} alt="Logo" layout="fill" objectFit="cover" />
-         ) : (
             <div className="p-2 bg-primary h-full w-full flex items-center justify-center">
                 {/* Fallback SVG truck icon */}
                 <svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -28,7 +19,6 @@ export default function Logo({ className }: LogoProps) {
                   <rect x="4" y="8" width="7" height="6" fill="#FEC500"/>
                 </svg>
             </div>
-         )}
        </div>
        <span className="uppercase font-extrabold tracking-wider">Embarca<span className="text-primary">Cargas</span></span>
     </Link>
