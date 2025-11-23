@@ -117,10 +117,13 @@ export default function DashboardLayout({
   }
   
   const isActive = (href: string) => {
-     if (pathname === '/dashboard' && href === '/dashboard') {
-      return true;
-    }
-    return href !== '/dashboard' && pathname.startsWith(href);
+     if (href === '/dashboard' && (pathname === '/dashboard' || pathname.startsWith('/dashboard/payment'))) {
+        return true;
+     }
+     if (href !== '/dashboard' && pathname.startsWith(href)) {
+        return true;
+     }
+    return false;
   }
 
   if (isLoading || !user) {
@@ -263,3 +266,5 @@ export default function DashboardLayout({
     </div>
   );
 }
+
+    

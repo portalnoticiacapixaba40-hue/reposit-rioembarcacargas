@@ -13,6 +13,7 @@
  * Data Structure:
  * - /users/{userId}: Stores user profiles. Each user can only access their own profile.
  * - /loads/{loadId}: Stores load information. Access is restricted based on user roles.
+ * - /loads/{loadId}/updates/{updateId}: Stores status updates for a load.
  * - /transactions/{transactionId}: Stores transaction data. Access is restricted to involved parties.
  * - /chats/{chatId}: Stores chat metadata, including the two user IDs involved in the chat.
  * - /chats/{chatId}/messages/{messageId}: Stores messages within a chat. Only chat participants can access messages.
@@ -54,12 +55,16 @@ service cloud.firestore {
     }
     
     /**
-     * @description Controls access to load data based on company ownership.
+     * @description Controls access to load data based on company ownership or driver assignment.
      * @path /loads/{loadId}
      */
     match /loads/{loadId} {
       function isCompanyOwner() {
         return isSignedIn() && request.auth.uid == resource.data.companyId;
+      }
+
+      function isAssignedDriver() {
+          return isSignedIn() && resource.data.driverId != null && request.auth.uid == resource.data.driverId;
       }
 
       // Any authenticated user can view load details.
@@ -70,6 +75,32 @@ service cloud.firestore {
       allow update: if isCompanyOwner();
       // Only the company owner can delete a load.
       allow delete: if isCompanyOwner();
+
+      /**
+       * @description Controls access to load status updates.
+       * @path /loads/{loadId}/updates/{updateId}
+       */
+       match /updates/{updateId} {
+         function isLoadCompanyOwner() {
+           // This get() is necessary to check the parent document's ownership
+           let load = get(/databases/$(database)/documents/loads/$(loadId));
+           return isSignedIn() && request.auth.uid == load.data.companyId;
+         }
+
+         function isLoadAssignedDriver() {
+           let load = get(/databases/$(database)/documents/loads/$(loadId));
+           return isSignedIn() && load.data.driverId != null && request.auth.uid == load.data.driverId;
+         }
+
+         // The assigned driver, the company owner, and admins can read updates.
+         allow get, list: if isLoadAssignedDriver() || isLoadCompanyOwner() || isAdmin();
+
+         // Only the assigned driver can create an update.
+         allow create: if isLoadAssignedDriver() && request.resource.data.driverId == request.auth.uid;
+
+         // Updates are immutable.
+         allow update, delete: if false;
+       }
     }
 
     /**
@@ -130,3 +161,5 @@ service cloud.firestore {
     }
   }
 }
+
+    

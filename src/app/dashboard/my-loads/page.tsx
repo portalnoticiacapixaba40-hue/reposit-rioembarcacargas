@@ -1,24 +1,73 @@
+
 'use client';
 
+import { useState } from 'react';
 import LoadCard from "@/components/LoadCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useCollection, useFirestore, useUser, useMemoFirebase } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
+import { useCollection, useFirestore, useUser, useDoc, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
+import { collection, query, where, doc } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Truck } from "lucide-react";
+import type { LoadData } from "@/components/LoadCard";
+import { UpdateStatusModal } from '@/components/UpdateStatusModal';
 
 export default function MyLoadsPage() {
   const firestore = useFirestore();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
 
-  const myLoadsQuery = useMemoFirebase(() => {
+  const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    // This query will fetch loads where the current user is the company that posted it.
-    return query(collection(firestore, 'loads'), where('companyId', '==', user.uid));
+    return doc(firestore, 'users', user.uid);
   }, [firestore, user]);
 
-  const { data: myLoads, isLoading } = useCollection(myLoadsQuery);
+  const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
+  const userRole = userData?.role;
+
+  const [selectedLoad, setSelectedLoad] = useState<LoadData | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Determine which field to query on based on user role
+  const queryField = userRole === 'driver' ? 'driverId' : 'companyId';
   
+  const myLoadsQuery = useMemoFirebase(() => {
+    if (!firestore || !user || !userRole) return null;
+    return query(collection(firestore, 'loads'), where(queryField, '==', user.uid));
+  }, [firestore, user, userRole]);
+
+  const { data: myLoads, isLoading: areLoadsLoading } = useCollection(myLoadsQuery);
+  
+  const handleUpdateStatusClick = (load: LoadData) => {
+    setSelectedLoad(load);
+    setIsModalOpen(true);
+  };
+
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+    setSelectedLoad(null);
+  };
+
+  const handleModalSubmit = (updateData: { location: string, situation: string }) => {
+    if (!firestore || !user || !selectedLoad) return;
+    
+    // 1. Create the new update document in the subcollection
+    const updateCollectionRef = collection(firestore, 'loads', selectedLoad.id, 'updates');
+    const newUpdate = {
+      ...updateData,
+      driverId: user.uid,
+      loadId: selectedLoad.id,
+      timestamp: new Date(),
+    };
+    addDocumentNonBlocking(updateCollectionRef, newUpdate);
+
+    // 2. Denormalize and update the `latestUpdate` field on the parent load document
+    const loadDocRef = doc(firestore, 'loads', selectedLoad.id);
+    updateDocumentNonBlocking(loadDocRef, { latestUpdate: newUpdate });
+
+    handleModalClose();
+  };
+
+  const isLoading = isUserLoading || isUserDataLoading || areLoadsLoading;
+
   const available = myLoads?.filter(l => l.status === 'disponível') || [];
   const inTransit = myLoads?.filter(l => l.status === 'em_transito') || [];
   const delivered = myLoads?.filter(l => l.status === 'entregue') || [];
@@ -28,7 +77,7 @@ export default function MyLoadsPage() {
     if (isLoading) {
       return (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {[...Array(2)].map((_, i) => <Skeleton key={i} className="h-80 w-full" />)}
+          {[...Array(2)].map((_, i) => <Skeleton key={i} className="h-96 w-full" />)}
         </div>
       );
     }
@@ -37,7 +86,14 @@ export default function MyLoadsPage() {
     }
     return (
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {loads.map(load => <LoadCard key={load.id} load={load} />)}
+        {loads.map(load => (
+          <LoadCard 
+            key={load.id} 
+            load={load} 
+            userRole={userRole} 
+            onUpdateStatusClick={userRole === 'driver' ? handleUpdateStatusClick : undefined}
+          />
+        ))}
       </div>
     );
   };
@@ -45,7 +101,7 @@ export default function MyLoadsPage() {
   return (
     <>
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold md:text-2xl">Minhas Cargas</h1>
+        <h1 className="text-lg font-semibold md:text-2xl">{userRole === 'driver' ? 'Meus Fretes' : 'Minhas Cargas'}</h1>
       </div>
       <Tabs defaultValue="available">
         <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
@@ -67,6 +123,15 @@ export default function MyLoadsPage() {
              {renderLoadList(canceled)}
         </TabsContent>
       </Tabs>
+
+      {selectedLoad && (
+        <UpdateStatusModal 
+          isOpen={isModalOpen}
+          onClose={handleModalClose}
+          onSubmit={handleModalSubmit}
+          load={selectedLoad}
+        />
+      )}
     </>
   );
 }
@@ -82,3 +147,5 @@ function EmptyState() {
          </div>
     )
 }
+
+    
