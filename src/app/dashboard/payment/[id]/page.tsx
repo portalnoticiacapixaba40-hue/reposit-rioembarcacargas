@@ -9,11 +9,9 @@ import { AlertCircle, ArrowRight, List, Weight, CheckCircle, CalendarDays, Messa
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { useDoc, useFirestore, useMemoFirebase, useUser } from "@/firebase";
-import { doc, Timestamp, collection, where, query, getDocs, serverTimestamp, writeBatch } from "firebase/firestore";
+import { doc, Timestamp } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { FirestorePermissionError, type SecurityRuleContext } from "@/firebase/errors";
-import { errorEmitter } from "@/firebase/error-emitter";
 
 const formatCurrency = (value: number) => {
     if (typeof value !== 'number') return '';
@@ -35,7 +33,7 @@ const generateDisplayId = (id: string | null) => {
   return `#5320${id.substring(0, 4).toUpperCase()}`;
 }
 
-const ADMIN_UID = 'iO15twpfWJhm6XjhEm783qMg6fJ2'; // Hardcoded Admin UID
+const ADMIN_PHONE_NUMBER = '5527998574010';
 
 export default function PaymentPage() {
   const router = useRouter();
@@ -77,77 +75,14 @@ Olá! Tenho interesse na carga.
 Estou ciente das condições e aguardo os próximos passos.
     `.trim();
 
-    const chatsRef = collection(firestore, 'chats');
-    const q1 = query(chatsRef, where('user1Id', '==', user.uid), where('user2Id', '==', ADMIN_UID));
-    const q2 = query(chatsRef, where('user1Id', '==', ADMIN_UID), where('user2Id', '==', user.uid));
-
-    const [querySnapshot1, querySnapshot2] = await Promise.all([getDocs(q1), getDocs(q2)]);
+    const whatsappUrl = `https://wa.me/${ADMIN_PHONE_NUMBER}?text=${encodeURIComponent(interestMessage)}`;
     
-    let existingChatId: string | null = null;
-    if (!querySnapshot1.empty) {
-        existingChatId = querySnapshot1.docs[0].id;
-    } else if (!querySnapshot2.empty) {
-        existingChatId = querySnapshot2.docs[0].id;
-    }
-
-    let chatId = existingChatId;
-    const batch = writeBatch(firestore);
-    
-    let newChatData: any | null = null;
-    let newChatDocRef: any | null = null;
-
-    if (!chatId) {
-        newChatDocRef = doc(collection(firestore, 'chats'));
-        chatId = newChatDocRef.id;
-        newChatData = {
-            id: chatId,
-            user1Id: user.uid,
-            user2Id: ADMIN_UID,
-            createdAt: serverTimestamp(),
-            lastMessage: interestMessage.substring(0, 100)
-        };
-        batch.set(newChatDocRef, newChatData);
-    }
-    
-    if (!chatId) {
-         toast({ variant: "destructive", title: "Erro", description: "Falha ao obter o ID do chat." });
-         return;
-    }
-
-    const newMessageDocRef = doc(collection(firestore, 'chats', chatId, 'messages'));
-    const newMessageData = {
-        id: newMessageDocRef.id,
-        chatId: chatId,
-        senderId: user.uid,
-        content: interestMessage,
-        createdAt: serverTimestamp(),
-    };
-    batch.set(newMessageDocRef, newMessageData);
-
-    // No try/catch. Chain a .catch() to the batch commit promise.
-    batch.commit().then(() => {
-        toast({
-            title: "Interesse enviado!",
-            description: "Sua mensagem foi enviada para nossa equipe. Acompanhe a resposta no chat.",
-        });
-        if(chatId) {
-            router.push(`/dashboard/chat/${chatId}`);
-        }
-    }).catch(serverError => {
-        // This is the critical part: build and emit the detailed error.
-        const context: SecurityRuleContext = newChatData 
-            ? { path: newChatDocRef.path, operation: 'create', requestResourceData: newChatData }
-            : { path: newMessageDocRef.path, operation: 'create', requestResourceData: newMessageData };
-
-        const permissionError = new FirestorePermissionError(context);
-        
-        // This will be caught by the FirebaseErrorListener and shown in the dev overlay.
-        errorEmitter.emit('permission-error', permissionError);
-
-        // We re-throw it so the application knows an error occurred.
-        // This is important because the global error boundary will catch it.
-        throw permissionError;
+    toast({
+        title: "Interesse enviado!",
+        description: "Você será redirecionado para o WhatsApp para conversar com nossa equipe.",
     });
+
+    window.open(whatsappUrl, '_blank');
   };
 
   if (isLoading || !id) {
@@ -332,5 +267,3 @@ function PaymentPageSkeleton() {
     </>
   );
 }
-
-    

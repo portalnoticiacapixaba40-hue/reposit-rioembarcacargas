@@ -9,7 +9,7 @@ export default function AdminDashboardPage() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/admin/dashboard/chat-transportadores');
+    router.replace('/admin/dashboard/users');
   }, [router]);
 
   return (

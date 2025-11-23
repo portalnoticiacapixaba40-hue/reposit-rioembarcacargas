@@ -11,7 +11,6 @@ import {
   Settings,
   DollarSign,
   Coins,
-  MessageSquare,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { Button } from '@/components/ui/button';
@@ -32,8 +31,6 @@ import { useEffect, useState } from 'react';
 
 
 const navItems = [
-  { href: '/admin/dashboard/chat-transportadores', icon: MessageSquare, label: 'Chat Transportadores' },
-  { href: '/admin/dashboard/chat-fretecash', icon: MessageSquare, label: 'Chat Fretecash' },
   { href: '/admin/dashboard/users', icon: Users, label: 'Usuários' },
   { href: '/admin/dashboard/loads', icon: Package, label: 'Cargas' },
   { href: '/admin/dashboard/transactions', icon: DollarSign, label: 'Transações' },
@@ -76,7 +73,7 @@ export default function AdminLayout({
     
     // If an admin is on the login/register page, redirect to the dashboard
     if (isAdmin && (pathname === '/admin/login' || pathname === '/admin/register')) {
-      router.replace('/admin/dashboard/chat-transportadores');
+      router.replace('/admin/dashboard/users');
     }
 
   }, [isLoading, isAdmin, pathname, router]);
@@ -90,7 +87,7 @@ export default function AdminLayout({
   
   const isActive = (href: string) => {
     // Exact match for the base dashboard route
-    if (href === '/admin/dashboard/chat-transportadores' && pathname === '/admin/dashboard') {
+    if (href === '/admin/dashboard/users' && pathname === '/admin/dashboard') {
         return true;
     }
     // Check for other routes starting with the href
