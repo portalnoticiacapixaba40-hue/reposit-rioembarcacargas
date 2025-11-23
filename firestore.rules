@@ -83,22 +83,16 @@ service cloud.firestore {
        * @path /loads/{loadId}/updates/{updateId}
        */
        match /updates/{updateId} {
-         function isLoadCompanyOwner() {
-           // This get() is necessary to check the parent document's ownership
+         function isLoadParticipant() {
            let load = get(/databases/$(database)/documents/loads/$(loadId));
-           return isSignedIn() && request.auth.uid == load.data.companyId;
-         }
-
-         function isLoadAssignedDriver() {
-           let load = get(/databases/$(database)/documents/loads/$(loadId));
-           return isSignedIn() && load.data.driverId != null && request.auth.uid == load.data.driverId;
+           return isSignedIn() && (request.auth.uid == load.data.companyId || request.auth.uid == load.data.driverId);
          }
 
          // The assigned driver, the company owner, and admins can read updates.
-         allow get, list: if isLoadAssignedDriver() || isLoadCompanyOwner() || isAdmin();
+         allow get, list: if isLoadParticipant() || isAdmin();
 
          // Only the assigned driver can create an update.
-         allow create: if isLoadAssignedDriver() && request.resource.data.driverId == request.auth.uid;
+         allow create: if get(/databases/$(database)/documents/loads/$(loadId)).data.driverId == request.auth.uid && request.resource.data.driverId == request.auth.uid;
 
          // Updates are immutable.
          allow update, delete: if false;
