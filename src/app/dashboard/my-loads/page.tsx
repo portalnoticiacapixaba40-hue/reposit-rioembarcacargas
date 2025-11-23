@@ -68,10 +68,8 @@ export default function MyLoadsPage() {
 
   const isLoading = isUserLoading || isUserDataLoading || areLoadsLoading;
 
-  const available = myLoads?.filter(l => l.status === 'disponível') || [];
   const inTransit = myLoads?.filter(l => l.status === 'em_transito') || [];
   const delivered = myLoads?.filter(l => l.status === 'entregue') || [];
-  const canceled = myLoads?.filter(l => l.status === 'cancelada') || [];
 
   const renderLoadList = (loads: any[]) => {
     if (isLoading) {
@@ -97,30 +95,55 @@ export default function MyLoadsPage() {
       </div>
     );
   };
+  
+  if (userRole === 'company') {
+      const available = myLoads?.filter(l => l.status === 'disponível') || [];
+      const canceled = myLoads?.filter(l => l.status === 'cancelada') || [];
+      return (
+         <>
+          <div className="flex items-center justify-between">
+            <h1 className="text-lg font-semibold md:text-2xl">Minhas Cargas</h1>
+          </div>
+          <Tabs defaultValue="available">
+            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
+              <TabsTrigger value="available">Disponíveis ({isLoading ? '...' : available.length})</TabsTrigger>
+              <TabsTrigger value="inTransit">Em Trânsito ({isLoading ? '...' : inTransit.length})</TabsTrigger>
+              <TabsTrigger value="delivered">Entregues ({isLoading ? '...' : delivered.length})</TabsTrigger>
+              <TabsTrigger value="canceled">Canceladas ({isLoading ? '...' : canceled.length})</TabsTrigger>
+            </TabsList>
+            <TabsContent value="available" className="mt-4">
+                {renderLoadList(available)}
+            </TabsContent>
+            <TabsContent value="inTransit" className="mt-4">
+                {renderLoadList(inTransit)}
+            </TabsContent>
+            <TabsContent value="delivered" className="mt-4">
+                {renderLoadList(delivered)}
+            </TabsContent>
+            <TabsContent value="canceled" className="mt-4">
+                {renderLoadList(canceled)}
+            </TabsContent>
+          </Tabs>
+        </>
+      )
+  }
+
 
   return (
     <>
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold md:text-2xl">{userRole === 'driver' ? 'Meus Fretes' : 'Minhas Cargas'}</h1>
+        <h1 className="text-lg font-semibold md:text-2xl">Meus Fretes</h1>
       </div>
-      <Tabs defaultValue="available">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
-          <TabsTrigger value="available">Disponíveis ({isLoading ? '...' : available.length})</TabsTrigger>
+      <Tabs defaultValue="inTransit">
+        <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="inTransit">Em Trânsito ({isLoading ? '...' : inTransit.length})</TabsTrigger>
           <TabsTrigger value="delivered">Entregues ({isLoading ? '...' : delivered.length})</TabsTrigger>
-          <TabsTrigger value="canceled">Canceladas ({isLoading ? '...' : canceled.length})</TabsTrigger>
         </TabsList>
-        <TabsContent value="available" className="mt-4">
-            {renderLoadList(available)}
-        </TabsContent>
         <TabsContent value="inTransit" className="mt-4">
             {renderLoadList(inTransit)}
         </TabsContent>
         <TabsContent value="delivered" className="mt-4">
              {renderLoadList(delivered)}
-        </TabsContent>
-        <TabsContent value="canceled" className="mt-4">
-             {renderLoadList(canceled)}
         </TabsContent>
       </Tabs>
 
@@ -147,5 +170,3 @@ function EmptyState() {
          </div>
     )
 }
-
-    
