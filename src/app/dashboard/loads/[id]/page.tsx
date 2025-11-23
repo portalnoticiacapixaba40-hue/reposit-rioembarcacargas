@@ -192,7 +192,6 @@ function LoadTrackingSkeleton() {
                               <Skeleton className="h-8 w-8 rounded-full" />
                             <div className="space-y-2">
                                  <Skeleton className="h-5 w-40" />
-                                 <Skeleton className="h-4 w-48" />
                             </div>
                          </CardContent>
                     </Card>
