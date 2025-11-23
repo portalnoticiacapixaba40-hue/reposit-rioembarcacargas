@@ -8,9 +8,10 @@ import { Separator } from "@/components/ui/separator";
 import { AlertCircle, ArrowRight, List, Weight, CheckCircle, CalendarDays, MessageSquare, Coins } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { useDoc, useFirestore, useMemoFirebase, useUser } from "@/firebase";
-import { doc, Timestamp } from "firebase/firestore";
+import { useDoc, useFirestore, useMemoFirebase, useUser, addDocumentNonBlocking } from "@/firebase";
+import { doc, Timestamp, collection, where, query, getDocs, serverTimestamp } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
 
 const formatCurrency = (value: number) => {
     if (typeof value !== 'number') return '';
@@ -32,11 +33,14 @@ const generateDisplayId = (id: string | null) => {
   return `#5320${id.substring(0, 4).toUpperCase()}`;
 }
 
+const ADMIN_UID = 'iO15twpfWJhm6XjhEm783qMg6fJ2'; // Hardcoded Admin UID
+
 export default function PaymentPage() {
   const router = useRouter();
   const params = useParams();
   const firestore = useFirestore();
   const { user } = useUser();
+  const { toast } = useToast();
   
   const id = typeof params.id === 'string' ? params.id : null;
 
@@ -49,12 +53,12 @@ export default function PaymentPage() {
 
   const displayId = generateDisplayId(id);
 
-  const handleAcceptLoad = () => {
-    if (!load || !id || !user) return;
+  const handleAcceptLoad = async () => {
+    if (!load || !id || !user || !firestore) return;
     const fee = load.value * 0.018;
     const fretecashEarned = Math.floor(load.value / 1000) * 1250;
 
-    const message = `
+    const interestMessage = `
 Olá! Tenho interesse na carga.
 
 *ID da Carga:* ${id}
@@ -69,9 +73,62 @@ Olá! Tenho interesse na carga.
 
 Estou ciente das condições e aguardo os próximos passos.
     `.trim();
-    
-    const whatsappUrl = `https://wa.me/5527998574010?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
+
+    try {
+        // Check if a chat already exists between this user and the admin
+        const chatsRef = collection(firestore, 'chats');
+        const q1 = query(chatsRef, where('user1Id', '==', user.uid), where('user2Id', '==', ADMIN_UID));
+        const q2 = query(chatsRef, where('user1Id', '==', ADMIN_UID), where('user2Id', '==', user.uid));
+
+        const [querySnapshot1, querySnapshot2] = await Promise.all([getDocs(q1), getDocs(q2)]);
+        
+        let existingChatId: string | null = null;
+        if (!querySnapshot1.empty) {
+            existingChatId = querySnapshot1.docs[0].id;
+        } else if (!querySnapshot2.empty) {
+            existingChatId = querySnapshot2.docs[0].id;
+        }
+
+        let chatId = existingChatId;
+
+        // If no chat exists, create a new one
+        if (!chatId) {
+            const newChatRef = await addDocumentNonBlocking(chatsRef, {
+                user1Id: user.uid,
+                user2Id: ADMIN_UID,
+                createdAt: serverTimestamp(),
+                lastMessage: interestMessage.substring(0, 100) // snippet for chat list
+            });
+            chatId = newChatRef.id;
+        }
+
+        // Add the message to the chat
+        if (chatId) {
+            const messagesRef = collection(firestore, 'chats', chatId, 'messages');
+            await addDocumentNonBlocking(messagesRef, {
+                chatId: chatId,
+                senderId: user.uid,
+                content: interestMessage,
+                createdAt: serverTimestamp(),
+            });
+            
+             toast({
+                title: "Interesse enviado!",
+                description: "Sua mensagem foi enviada para nossa equipe. Acompanhe a resposta no chat.",
+            });
+
+            // Redirect the user to their chat page (to be created)
+            router.push(`/dashboard/chat/${chatId}`);
+        }
+
+    } catch (error) {
+        console.error("Error creating chat or sending message:", error);
+        toast({
+            variant: "destructive",
+            title: "Erro ao enviar mensagem",
+            description: "Não foi possível iniciar o chat. Tente novamente.",
+        });
+    }
   };
 
   if (isLoading || !id) {
@@ -152,7 +209,7 @@ Estou ciente das condições e aguardo os próximos passos.
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle>Atenção</AlertTitle>
                 <AlertDescription>
-                    Ao manifestar interesse, você concorda com os termos de serviço da EMBARCA CARGAS. A negociação final e o aceite são feitos via WhatsApp.
+                    Ao manifestar interesse, você concorda com os termos de serviço da EMBARCA CARGAS. A negociação e aceite serão feitos pelo chat da plataforma.
                 </AlertDescription>
             </Alert>
           </CardContent>
@@ -186,7 +243,7 @@ Estou ciente das condições e aguardo os próximos passos.
                     <MessageSquare className="mr-2 h-4 w-4" />
                     Tenho Interesse
                 </Button>
-                <p className="text-xs text-muted-foreground text-center">Você será redirecionado para o WhatsApp para negociar com a agência.</p>
+                <p className="text-xs text-muted-foreground text-center">Uma conversa com nossa equipe será iniciada no chat.</p>
             </CardFooter>
         </Card>
       </div>

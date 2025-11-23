@@ -11,12 +11,21 @@ import {
 import { Button } from '@/components/ui/button';
 import { Search, Truck } from 'lucide-react';
 import LoadCard from '@/components/LoadCard';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { useCollection, useFirestore, useMemoFirebase, useUser, useDoc } from '@/firebase';
+import { collection, query, where, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DashboardPage() {
   const firestore = useFirestore();
+  const { user } = useUser();
+
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+
+  const { data: userData } = useDoc(userDocRef);
+  const userRole = userData?.role;
 
   const loadsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -62,7 +71,7 @@ export default function DashboardPage() {
       {!isLoading && availableLoads && availableLoads.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {availableLoads.map((load) => (
-            <LoadCard key={load.id} load={load} />
+            <LoadCard key={load.id} load={load} userRole={userRole} />
           ))}
         </div>
       )}

@@ -34,7 +34,7 @@ export interface LoadData {
 
 interface LoadCardProps {
   load: LoadData;
-  userRole: 'driver' | 'company';
+  userRole?: 'driver' | 'company';
   onUpdateStatusClick?: (load: LoadData) => void;
 }
 
@@ -61,6 +61,8 @@ const formatDate = (timestamp: any) => {
 
 export default function LoadCard({ load, userRole, onUpdateStatusClick }: LoadCardProps) {
   const isDriver = userRole === 'driver';
+  const isAvailable = load.status === 'disponível';
+
 
   const handleUpdateClick = () => {
     if (onUpdateStatusClick) {
@@ -121,7 +123,7 @@ export default function LoadCard({ load, userRole, onUpdateStatusClick }: LoadCa
       </CardContent>
       <CardFooter className="grid grid-cols-1 gap-2">
         <Button asChild className="w-full" variant="secondary">
-            { isDriver ? (
+            { isAvailable ? (
                  <Link href={`/dashboard/payment/${load.id}`}>Ver Detalhes</Link>
             ) : (
                  <Link href={`/dashboard/loads/${load.id}`}>Acompanhar Carga</Link>
@@ -137,5 +139,3 @@ export default function LoadCard({ load, userRole, onUpdateStatusClick }: LoadCa
     </Card>
   );
 }
-
-    
