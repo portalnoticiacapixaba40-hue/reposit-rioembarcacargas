@@ -8,11 +8,11 @@ import { Separator } from "@/components/ui/separator";
 import { AlertCircle, ArrowRight, List, Weight, CheckCircle, CalendarDays, MessageSquare, Coins } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { useDoc, useFirestore, useMemoFirebase, useUser, addDocumentNonBlocking } from "@/firebase";
+import { useDoc, useFirestore, useMemoFirebase, useUser } from "@/firebase";
 import { doc, Timestamp, collection, where, query, getDocs, serverTimestamp, writeBatch } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { FirestorePermissionError } from "@/firebase/errors";
+import { FirestorePermissionError, type SecurityRuleContext } from "@/firebase/errors";
 import { errorEmitter } from "@/firebase/error-emitter";
 
 const formatCurrency = (value: number) => {
@@ -57,6 +57,7 @@ export default function PaymentPage() {
 
   const handleAcceptLoad = async () => {
     if (!load || !id || !user || !firestore) return;
+    
     const fee = load.value * 0.018;
     const fretecashEarned = Math.floor(load.value / 1000) * 1250;
 
@@ -76,79 +77,77 @@ Olá! Tenho interesse na carga.
 Estou ciente das condições e aguardo os próximos passos.
     `.trim();
 
-    try {
-        const chatsRef = collection(firestore, 'chats');
-        const q1 = query(chatsRef, where('user1Id', '==', user.uid), where('user2Id', '==', ADMIN_UID));
-        const q2 = query(chatsRef, where('user1Id', '==', ADMIN_UID), where('user2Id', '==', user.uid));
+    const chatsRef = collection(firestore, 'chats');
+    const q1 = query(chatsRef, where('user1Id', '==', user.uid), where('user2Id', '==', ADMIN_UID));
+    const q2 = query(chatsRef, where('user1Id', '==', ADMIN_UID), where('user2Id', '==', user.uid));
 
-        const [querySnapshot1, querySnapshot2] = await Promise.all([getDocs(q1), getDocs(q2)]);
-        
-        let existingChatId: string | null = null;
-        if (!querySnapshot1.empty) {
-            existingChatId = querySnapshot1.docs[0].id;
-        } else if (!querySnapshot2.empty) {
-            existingChatId = querySnapshot2.docs[0].id;
-        }
+    const [querySnapshot1, querySnapshot2] = await Promise.all([getDocs(q1), getDocs(q2)]);
+    
+    let existingChatId: string | null = null;
+    if (!querySnapshot1.empty) {
+        existingChatId = querySnapshot1.docs[0].id;
+    } else if (!querySnapshot2.empty) {
+        existingChatId = querySnapshot2.docs[0].id;
+    }
 
-        let chatId = existingChatId;
-        const batch = writeBatch(firestore);
-        
-        let newChatData: any = null;
+    let chatId = existingChatId;
+    const batch = writeBatch(firestore);
+    
+    let newChatData: any | null = null;
+    let newChatDocRef: any | null = null;
 
-        if (!chatId) {
-            const newChatDocRef = doc(collection(firestore, 'chats'));
-            chatId = newChatDocRef.id;
-            newChatData = {
-                id: chatId,
-                user1Id: user.uid,
-                user2Id: ADMIN_UID,
-                createdAt: serverTimestamp(),
-                lastMessage: interestMessage.substring(0, 100)
-            };
-            batch.set(newChatDocRef, newChatData);
-        }
-        
-        if (!chatId) {
-             throw new Error("Falha ao obter o ID do chat.");
-        }
-
-        const newMessageDocRef = doc(collection(firestore, 'chats', chatId, 'messages'));
-        const newMessageData = {
-            id: newMessageDocRef.id,
-            chatId: chatId,
-            senderId: user.uid,
-            content: interestMessage,
+    if (!chatId) {
+        newChatDocRef = doc(collection(firestore, 'chats'));
+        chatId = newChatDocRef.id;
+        newChatData = {
+            id: chatId,
+            user1Id: user.uid,
+            user2Id: ADMIN_UID,
             createdAt: serverTimestamp(),
+            lastMessage: interestMessage.substring(0, 100)
         };
-        batch.set(newMessageDocRef, newMessageData);
+        batch.set(newChatDocRef, newChatData);
+    }
+    
+    if (!chatId) {
+         toast({ variant: "destructive", title: "Erro", description: "Falha ao obter o ID do chat." });
+         return;
+    }
 
-        await batch.commit().catch(error => {
-            const permissionError = new FirestorePermissionError({
-                path: newChatData ? `chats/${chatId}` : `chats/${chatId}/messages`,
-                operation: 'create',
-                requestResourceData: newChatData || newMessageData,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-            throw permissionError; // Re-throw the detailed error
-        });
-        
+    const newMessageDocRef = doc(collection(firestore, 'chats', chatId, 'messages'));
+    const newMessageData = {
+        id: newMessageDocRef.id,
+        chatId: chatId,
+        senderId: user.uid,
+        content: interestMessage,
+        createdAt: serverTimestamp(),
+    };
+    batch.set(newMessageDocRef, newMessageData);
+
+    // No try/catch. Chain a .catch() to the batch commit promise.
+    batch.commit().then(() => {
         toast({
             title: "Interesse enviado!",
             description: "Sua mensagem foi enviada para nossa equipe. Acompanhe a resposta no chat.",
         });
-        router.push(`/dashboard/chat/${chatId}`);
-
-    } catch (error) {
-        if (!(error instanceof FirestorePermissionError)) {
-             console.error("Erro ao criar chat ou enviar mensagem:", error);
-             toast({
-                variant: "destructive",
-                title: "Erro ao enviar mensagem",
-                description: "Não foi possível iniciar o chat devido a um problema inesperado.",
-             });
+        if(chatId) {
+            router.push(`/dashboard/chat/${chatId}`);
         }
-        // If it is a FirestorePermissionError, it will be thrown and caught by the global error boundary.
-    }
+    }).catch(serverError => {
+        // This is the critical part: build and emit the detailed error.
+        const context: SecurityRuleContext = newChatData 
+            ? { path: newChatDocRef.path, operation: 'create', requestResourceData: newChatData }
+            : { path: newMessageDocRef.path, operation: 'create', requestResourceData: newMessageData };
+
+        const permissionError = new FirestorePermissionError(context);
+        
+        // This will be caught by the FirebaseErrorListener and shown in the dev overlay.
+        errorEmitter.emit('permission-error', permissionError);
+
+        // We re-throw it so the application knows an error occurred.
+        // This is important because the global error boundary will catch it.
+        throw permissionError;
+    });
   };
 
   if (isLoading || !id) {
