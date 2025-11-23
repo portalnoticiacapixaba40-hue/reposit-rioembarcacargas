@@ -92,8 +92,8 @@ export default function Home() {
         <div className="w-10"></div>
       </header>
 
-      <main className="flex-1 pt-16">
-        <section className="w-full py-16 md:py-24 bg-background">
+      <main className="flex-1">
+        <section className="w-full pt-16 md:pt-24 pb-16 md:pb-24 bg-background">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center gap-4 text-center">
               <Image
