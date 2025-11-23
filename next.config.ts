@@ -46,6 +46,12 @@ const nextConfig: NextConfig = {
         hostname: 's.studio.dev',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'i.ibb.co',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
