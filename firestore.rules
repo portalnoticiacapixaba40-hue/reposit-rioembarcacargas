@@ -71,8 +71,8 @@ service cloud.firestore {
       allow get, list: if isSignedIn();
       // Only authenticated users who are the designated company can create a load.
       allow create: if isSignedIn() && request.resource.data.companyId == request.auth.uid;
-      // The company owner or an admin can update a load.
-      allow update: if isCompanyOwner() || isAdmin();
+      // The company owner, an admin, or the assigned driver can update a load.
+      allow update: if isCompanyOwner() || isAdmin() || isAssignedDriver();
       // Only the company owner or an admin can delete a load.
       allow delete: if isCompanyOwner() || isAdmin();
 
