@@ -133,7 +133,6 @@ export default function LoadTrackingPage() {
                                 <User className="h-8 w-8 text-muted-foreground" />
                                 <div>
                                     <p className="font-semibold">{driver.name}</p>
-                                    <p className="text-sm text-muted-foreground">{driver.email}</p>
                                 </div>
                             </CardContent>
                         </Card>
@@ -213,5 +212,7 @@ function LoadTrackingSkeleton() {
         </>
     )
 }
+
+    
 
     
