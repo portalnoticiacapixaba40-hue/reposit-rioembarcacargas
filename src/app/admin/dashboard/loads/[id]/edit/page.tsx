@@ -2,11 +2,11 @@
 'use client';
 
 import { useParams, useRouter } from "next/navigation";
-import { useDoc, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from "@/firebase";
-import { doc, getDoc, runTransaction } from "firebase/firestore";
+import { useDoc, useFirestore, useMemoFirebase, updateDocumentNonBlocking, useCollection } from "@/firebase";
+import { doc, getDoc, runTransaction, collection, query, where } from "firebase/firestore";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Package } from "lucide-react";
+import { ArrowLeft, Package, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,6 +24,7 @@ import { useEffect } from "react";
 
 const editLoadSchema = z.object({
     status: z.enum(['disponível', 'em_transito', 'entregue', 'cancelada'], { required_error: "Selecione um status." }),
+    driverId: z.string().optional(),
 });
 
 type EditLoadFormValues = z.infer<typeof editLoadSchema>;
@@ -41,7 +42,13 @@ export default function EditLoadPage() {
         return doc(firestore, 'loads', id);
     }, [firestore, id]);
 
-    const { data: load, isLoading } = useDoc(loadDocRef);
+    const driversQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return query(collection(firestore, 'users'), where('role', '==', 'driver'));
+    }, [firestore]);
+
+    const { data: load, isLoading: isLoadLoading } = useDoc(loadDocRef);
+    const { data: drivers, isLoading: areDriversLoading } = useCollection(driversQuery);
 
     const form = useForm<EditLoadFormValues>({
         resolver: zodResolver(editLoadSchema),
@@ -49,7 +56,7 @@ export default function EditLoadPage() {
     
     useEffect(() => {
         if (load) {
-            form.reset({ status: load.status });
+            form.reset({ status: load.status, driverId: load.driverId || '' });
         }
     }, [load, form]);
 
@@ -66,8 +73,14 @@ export default function EditLoadPage() {
                 const currentLoadData = currentLoadDoc.data();
                 const previousStatus = currentLoadData.status;
 
-                // Update the load status
-                transaction.update(loadDocRef, { status: data.status });
+                const updatePayload: any = {
+                    status: data.status,
+                };
+
+                // If a driverId is provided (and it's different), update it.
+                if (data.driverId) {
+                    updatePayload.driverId = data.driverId;
+                }
 
                 // If status changed to 'entregue' and it wasn't 'entregue' before, credit Fretecash
                 if (data.status === 'entregue' && previousStatus !== 'entregue' && currentLoadData.driverId) {
@@ -78,7 +91,6 @@ export default function EditLoadPage() {
                         const driverData = driverDoc.data();
                         const currentBalance = driverData.freteCashBalance || 0;
                         
-                        // Rule: 200 Fretecash for every R$1000 of freight value
                         const fretecashEarned = Math.floor(currentLoadData.value / 1000) * 200;
 
                         if (fretecashEarned > 0) {
@@ -87,11 +99,14 @@ export default function EditLoadPage() {
                         }
                     }
                 }
+                
+                // Update the load document
+                transaction.update(loadDocRef, updatePayload);
             });
 
             toast({
                 title: "Carga atualizada!",
-                description: `O status da carga foi alterado para: ${data.status}.`,
+                description: `As informações da carga foram salvas com sucesso.`,
             });
             router.push('/admin/dashboard/loads');
         } catch (e) {
@@ -103,6 +118,8 @@ export default function EditLoadPage() {
             });
         }
     };
+
+    const isLoading = isLoadLoading || areDriversLoading;
 
     if (isLoading) {
         return <EditLoadSkeleton />;
@@ -136,11 +153,11 @@ export default function EditLoadPage() {
                         <Package className="w-8 h-8 text-primary" />
                         <span>Editar Carga</span>
                     </CardTitle>
-                    <CardDescription>Altere o status da carga ID: {id}</CardDescription>
+                    <CardDescription>Altere o status e atribua um motorista para a carga ID: {id}</CardDescription>
                 </CardHeader>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)}>
-                        <CardContent className="space-y-4">
+                        <CardContent className="space-y-6">
                            <FormField
                             control={form.control}
                             name="status"
@@ -164,6 +181,29 @@ export default function EditLoadPage() {
                             </FormItem>
                             )}
                         />
+                        <FormField
+                            control={form.control}
+                            name="driverId"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Atribuir Motorista (Opcional)</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Selecione um motorista" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    <SelectItem value="">Nenhum</SelectItem>
+                                    {drivers?.map(driver => (
+                                        <SelectItem key={driver.id} value={driver.id}>{driver.name}</SelectItem>
+                                    ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                         />
                         </CardContent>
                         <CardFooter>
                             <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
@@ -191,7 +231,8 @@ function EditLoadSkeleton() {
                     </div>
                      <Skeleton className="h-4 w-64 mt-2" />
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-6">
+                     <Skeleton className="h-10 w-full" />
                      <Skeleton className="h-10 w-full" />
                 </CardContent>
                 <CardFooter>

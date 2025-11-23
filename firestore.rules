@@ -26,6 +26,10 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
     /**
      * @description Enforces user-ownership for user profiles.
      * @path /users/{userId}
@@ -33,10 +37,6 @@ service cloud.firestore {
     match /users/{userId} {
       function isOwner() {
         return isSignedIn() && request.auth.uid == userId;
-      }
-      
-      function isAdmin() {
-        return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
       }
       
       // Allow creating a user document if the role is 'admin'.
@@ -71,10 +71,10 @@ service cloud.firestore {
       allow get, list: if isSignedIn();
       // Only authenticated users who are the designated company can create a load.
       allow create: if isSignedIn() && request.resource.data.companyId == request.auth.uid;
-      // Only the company owner can update a load.
-      allow update: if isCompanyOwner();
-      // Only the company owner can delete a load.
-      allow delete: if isCompanyOwner();
+      // The company owner or an admin can update a load.
+      allow update: if isCompanyOwner() || isAdmin();
+      // Only the company owner or an admin can delete a load.
+      allow delete: if isCompanyOwner() || isAdmin();
 
       /**
        * @description Controls access to load status updates.
@@ -161,5 +161,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
