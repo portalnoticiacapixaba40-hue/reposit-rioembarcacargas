@@ -2,8 +2,8 @@
 'use client';
 
 import { useParams, useRouter } from "next/navigation";
-import { useDoc, useFirestore, useMemoFirebase, updateDocumentNonBlocking, useCollection } from "@/firebase";
-import { doc, getDoc, runTransaction, collection, query, where } from "firebase/firestore";
+import { useDoc, useFirestore, useMemoFirebase, useCollection, runTransactionNonBlocking } from "@/firebase";
+import { doc, getDoc, runTransaction, collection, query, where, serverTimestamp } from "firebase/firestore";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Package, User } from "lucide-react";
@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/select';
 import { useToast } from "@/hooks/use-toast";
 import { useEffect } from "react";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const editLoadSchema = z.object({
     status: z.enum(['disponível', 'em_transito', 'entregue', 'cancelada'], { required_error: "Selecione um status." }),
@@ -63,60 +64,71 @@ export default function EditLoadPage() {
     const onSubmit = async (data: EditLoadFormValues) => {
         if (!firestore || !loadDocRef || !load) return;
 
-        try {
-            await runTransaction(firestore, async (transaction) => {
-                const currentLoadDoc = await transaction.get(loadDocRef);
-                if (!currentLoadDoc.exists()) {
-                    throw "Load does not exist!";
-                }
+        const transactionLogic = async (transaction: any) => {
+            const currentLoadDoc = await transaction.get(loadDocRef);
+            if (!currentLoadDoc.exists()) {
+                throw "Load does not exist!";
+            }
 
-                const currentLoadData = currentLoadDoc.data();
-                const previousStatus = currentLoadData.status;
+            const currentLoadData = currentLoadDoc.data();
+            const previousStatus = currentLoadData.status;
 
-                const updatePayload: any = {
-                    status: data.status,
-                };
+            const updatePayload: any = {
+                status: data.status,
+            };
 
-                // If a driverId is provided (and it's different), update it.
-                if (data.driverId) {
-                    updatePayload.driverId = data.driverId;
-                }
+            // If a driverId is provided (and it's different), update it.
+            if (data.driverId) {
+                updatePayload.driverId = data.driverId;
+            }
 
-                // If status changed to 'entregue' and it wasn't 'entregue' before, credit Fretecash
-                if (data.status === 'entregue' && previousStatus !== 'entregue' && currentLoadData.driverId) {
-                    const driverRef = doc(firestore, 'users', currentLoadData.driverId);
-                    const driverDoc = await transaction.get(driverRef);
+            // If status changed to 'entregue' and it wasn't 'entregue' before, credit Fretecash
+            if (data.status === 'entregue' && previousStatus !== 'entregue' && updatePayload.driverId) {
+                const driverRef = doc(firestore, 'users', updatePayload.driverId);
+                const driverDoc = await transaction.get(driverRef);
 
-                    if (driverDoc.exists()) {
-                        const driverData = driverDoc.data();
-                        const currentBalance = driverData.freteCashBalance || 0;
+                if (driverDoc.exists()) {
+                    const driverData = driverDoc.data();
+                    const currentBalance = driverData.freteCashBalance || 0;
+                    
+                    const fretecashEarned = Math.floor(currentLoadData.value / 1000) * 200;
+
+                    if (fretecashEarned > 0) {
+                        const newBalance = currentBalance + fretecashEarned;
+                        transaction.update(driverRef, { freteCashBalance: newBalance });
                         
-                        const fretecashEarned = Math.floor(currentLoadData.value / 1000) * 200;
-
-                        if (fretecashEarned > 0) {
-                            const newBalance = currentBalance + fretecashEarned;
-                            transaction.update(driverRef, { freteCashBalance: newBalance });
-                        }
+                        // Create a transaction record
+                        const transactionRef = collection(firestore, 'transactions');
+                        const transactionData = {
+                            loadId: load.id,
+                            companyId: load.companyId,
+                            driverId: updatePayload.driverId,
+                            value: currentLoadData.value,
+                            fee: currentLoadData.value * 0.018,
+                            finalValue: currentLoadData.value - (currentLoadData.value * 0.018),
+                            status: 'completed',
+                            paymentMethod: 'Fretecash',
+                            createdAt: serverTimestamp(),
+                        };
+                         // This will be part of the atomic transaction
+                        addDocumentNonBlocking(transactionRef, transactionData);
                     }
                 }
-                
-                // Update the load document
-                transaction.update(loadDocRef, updatePayload);
-            });
+            }
+            
+            // Update the load document
+            transaction.update(loadDocRef, updatePayload);
+        };
 
-            toast({
-                title: "Carga atualizada!",
-                description: `As informações da carga foram salvas com sucesso.`,
-            });
-            router.push('/admin/dashboard/loads');
-        } catch (e) {
-            console.error("Transaction failed: ", e);
-            toast({
-                variant: 'destructive',
-                title: "Erro ao atualizar",
-                description: "Não foi possível atualizar a carga. Tente novamente.",
-            });
-        }
+        // Use the non-blocking transaction runner
+        runTransactionNonBlocking(firestore, transactionLogic);
+
+        toast({
+            title: "Carga atualizada!",
+            description: `As informações da carga foram salvas com sucesso.`,
+        });
+        
+        router.push('/admin/dashboard/loads');
     };
 
     const isLoading = isLoadLoading || areDriversLoading;

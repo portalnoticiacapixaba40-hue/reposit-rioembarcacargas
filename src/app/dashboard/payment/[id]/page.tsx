@@ -5,10 +5,10 @@ import { useRouter, useParams } from "next/navigation";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { AlertCircle, ArrowRight, List, Weight, CheckCircle, CalendarDays, MessageSquare } from "lucide-react";
+import { AlertCircle, ArrowRight, List, Weight, CheckCircle, CalendarDays, MessageSquare, Coins } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { useDoc, useFirestore, useMemoFirebase } from "@/firebase";
+import { useDoc, useFirestore, useMemoFirebase, useUser } from "@/firebase";
 import { doc, Timestamp } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -36,6 +36,7 @@ export default function PaymentPage() {
   const router = useRouter();
   const params = useParams();
   const firestore = useFirestore();
+  const { user } = useUser();
   
   const id = typeof params.id === 'string' ? params.id : null;
 
@@ -49,9 +50,26 @@ export default function PaymentPage() {
   const displayId = generateDisplayId(id);
 
   const handleAcceptLoad = () => {
-    if (!load || !id) return;
+    if (!load || !id || !user) return;
     const fee = load.value * 0.018;
-    const message = `Olá! Tenho interesse na carga ID ${id} (${load.origin} para ${load.destination}). Valor do frete: ${formatCurrency(load.value)}. Estou ciente que a taxa da plataforma é de 1.8% (${formatCurrency(fee)}).`;
+    const fretecashEarned = Math.floor(load.value / 1000) * 1250;
+
+    const message = `
+Olá! Tenho interesse na carga.
+
+*ID da Carga:* ${id}
+*ID do Motorista:* ${user.uid}
+
+*Origem:* ${load.origin}
+*Destino:* ${load.destination}
+
+*Valor do Frete:* ${formatCurrency(load.value)}
+*Taxa da Plataforma (1.8%):* -${formatCurrency(fee)}
+*Potencial de Fretecash:* ${fretecashEarned.toLocaleString('pt-BR')} FC
+
+Estou ciente das condições e aguardo os próximos passos.
+    `.trim();
+    
     const whatsappUrl = `https://wa.me/5527998574010?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
   };
@@ -77,6 +95,7 @@ export default function PaymentPage() {
 
   const fee = load.value * 0.018;
   const finalValue = load.value - fee;
+  const fretecashEarned = Math.floor(load.value / 1000) * 1250;
   
   return (
     <>
@@ -151,6 +170,10 @@ export default function PaymentPage() {
                  <div className="flex justify-between">
                     <span className="text-muted-foreground">Taxa EMBARCA CARGAS (1.8%)</span>
                     <span className="text-destructive">-{formatCurrency(fee)}</span>
+                </div>
+                 <div className="flex justify-between">
+                    <span className="text-muted-foreground">Bônus Fretecash</span>
+                    <span className="text-primary flex items-center gap-1"><Coins className="size-4"/> {fretecashEarned.toLocaleString('pt-BR')}</span>
                 </div>
                 <Separator />
                  <div className="flex justify-between font-bold text-lg">

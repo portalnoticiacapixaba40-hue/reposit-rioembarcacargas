@@ -9,6 +9,8 @@ import {
   CollectionReference,
   DocumentReference,
   SetOptions,
+  runTransaction,
+  Firestore,
 } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import {FirestorePermissionError} from '@/firebase/errors';
@@ -87,5 +89,29 @@ export function deleteDocumentNonBlocking(docRef: DocumentReference) {
           operation: 'delete',
         })
       )
+    });
+}
+
+/**
+ * Initiates a runTransaction operation.
+ * Does NOT await the transaction to complete.
+ * Handles errors by emitting a generic permission error.
+ */
+export function runTransactionNonBlocking(
+  firestore: Firestore,
+  updateFunction: (transaction: any) => Promise<unknown>
+) {
+  runTransaction(firestore, updateFunction)
+    .catch(error => {
+      console.error("Transaction failed:", error);
+      // Emitting a generic error as transaction context is complex
+      errorEmitter.emit(
+        'permission-error',
+        new FirestorePermissionError({
+          path: 'transaction',
+          operation: 'write',
+          requestResourceData: { details: 'A transaction failed. Check security rules for all involved operations.' },
+        })
+      );
     });
 }
