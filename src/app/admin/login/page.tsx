@@ -114,12 +114,6 @@ export default function AdminLoginPage() {
               </Button>
             </form>
           </Form>
-          <div className="mt-4 text-center text-sm">
-            Não tem uma conta?{' '}
-            <Link href="/admin/register" className="underline">
-              Crie a conta de administrador
-            </Link>
-          </div>
         </CardContent>
       </Card>
     </div>
