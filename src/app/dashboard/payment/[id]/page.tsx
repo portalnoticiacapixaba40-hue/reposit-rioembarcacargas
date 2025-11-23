@@ -9,9 +9,11 @@ import { AlertCircle, ArrowRight, List, Weight, CheckCircle, CalendarDays, Messa
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { useDoc, useFirestore, useMemoFirebase, useUser, addDocumentNonBlocking } from "@/firebase";
-import { doc, Timestamp, collection, where, query, getDocs, serverTimestamp } from "firebase/firestore";
+import { doc, Timestamp, collection, where, query, getDocs, serverTimestamp, writeBatch } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
+import { FirestorePermissionError } from "@/firebase/errors";
+import { errorEmitter } from "@/firebase/error-emitter";
 
 const formatCurrency = (value: number) => {
     if (typeof value !== 'number') return '';
@@ -75,7 +77,6 @@ Estou ciente das condições e aguardo os próximos passos.
     `.trim();
 
     try {
-        // Check if a chat already exists between this user and the admin
         const chatsRef = collection(firestore, 'chats');
         const q1 = query(chatsRef, where('user1Id', '==', user.uid), where('user2Id', '==', ADMIN_UID));
         const q2 = query(chatsRef, where('user1Id', '==', ADMIN_UID), where('user2Id', '==', user.uid));
@@ -90,43 +91,59 @@ Estou ciente das condições e aguardo os próximos passos.
         }
 
         let chatId = existingChatId;
+        const batch = writeBatch(firestore);
 
-        // If no chat exists, create a new one
         if (!chatId) {
-            const newChatRef = await addDocumentNonBlocking(chatsRef, {
+            const newChatDocRef = doc(collection(firestore, 'chats'));
+            chatId = newChatDocRef.id;
+            const newChatData = {
+                id: chatId,
                 user1Id: user.uid,
                 user2Id: ADMIN_UID,
                 createdAt: serverTimestamp(),
-                lastMessage: interestMessage.substring(0, 100) // snippet for chat list
-            });
-            chatId = newChatRef.id;
+                lastMessage: interestMessage.substring(0, 100)
+            };
+            batch.set(newChatDocRef, newChatData);
         }
-
-        // Add the message to the chat
+        
         if (chatId) {
-            const messagesRef = collection(firestore, 'chats', chatId, 'messages');
-            await addDocumentNonBlocking(messagesRef, {
+            const newMessageDocRef = doc(collection(firestore, 'chats', chatId, 'messages'));
+            const newMessageData = {
+                id: newMessageDocRef.id,
                 chatId: chatId,
                 senderId: user.uid,
                 content: interestMessage,
                 createdAt: serverTimestamp(),
+            };
+            batch.set(newMessageDocRef, newMessageData);
+
+            await batch.commit().catch(error => {
+                 errorEmitter.emit('permission-error', new FirestorePermissionError({
+                    path: `chats/${chatId}/messages`,
+                    operation: 'create',
+                    requestResourceData: { chatData: '...', messageData: newMessageData }
+                }));
+                 throw error; // Re-throw to be caught by outer catch
             });
             
              toast({
                 title: "Interesse enviado!",
                 description: "Sua mensagem foi enviada para nossa equipe. Acompanhe a resposta no chat.",
             });
-
-            // Redirect the user to their chat page (to be created)
             router.push(`/dashboard/chat/${chatId}`);
         }
 
     } catch (error) {
-        console.error("Error creating chat or sending message:", error);
+        if (error instanceof FirestorePermissionError) {
+             // Error already emitted, just show a toast
+        } else {
+             console.error("Error creating chat or sending message:", error);
+        }
+       
         toast({
             variant: "destructive",
             title: "Erro ao enviar mensagem",
-            description: "Não foi possível iniciar o chat. Tente novamente.",
+            description: "Não foi possível iniciar o chat devido a um problema de permissão. Verifique as regras de segurança.",
         });
     }
   };
@@ -313,3 +330,5 @@ function PaymentPageSkeleton() {
     </>
   );
 }
+
+    
