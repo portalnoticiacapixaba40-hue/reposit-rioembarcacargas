@@ -92,11 +92,13 @@ Estou ciente das condições e aguardo os próximos passos.
 
         let chatId = existingChatId;
         const batch = writeBatch(firestore);
+        
+        let newChatData: any = null;
 
         if (!chatId) {
             const newChatDocRef = doc(collection(firestore, 'chats'));
             chatId = newChatDocRef.id;
-            const newChatData = {
+            newChatData = {
                 id: chatId,
                 user1Id: user.uid,
                 user2Id: ADMIN_UID,
@@ -106,45 +108,46 @@ Estou ciente das condições e aguardo os próximos passos.
             batch.set(newChatDocRef, newChatData);
         }
         
-        if (chatId) {
-            const newMessageDocRef = doc(collection(firestore, 'chats', chatId, 'messages'));
-            const newMessageData = {
-                id: newMessageDocRef.id,
-                chatId: chatId,
-                senderId: user.uid,
-                content: interestMessage,
-                createdAt: serverTimestamp(),
-            };
-            batch.set(newMessageDocRef, newMessageData);
-
-            await batch.commit().catch(error => {
-                 errorEmitter.emit('permission-error', new FirestorePermissionError({
-                    path: `chats/${chatId}/messages`,
-                    operation: 'create',
-                    requestResourceData: { chatData: '...', messageData: newMessageData }
-                }));
-                 throw error; // Re-throw to be caught by outer catch
-            });
-            
-             toast({
-                title: "Interesse enviado!",
-                description: "Sua mensagem foi enviada para nossa equipe. Acompanhe a resposta no chat.",
-            });
-            router.push(`/dashboard/chat/${chatId}`);
+        if (!chatId) {
+             throw new Error("Falha ao obter o ID do chat.");
         }
+
+        const newMessageDocRef = doc(collection(firestore, 'chats', chatId, 'messages'));
+        const newMessageData = {
+            id: newMessageDocRef.id,
+            chatId: chatId,
+            senderId: user.uid,
+            content: interestMessage,
+            createdAt: serverTimestamp(),
+        };
+        batch.set(newMessageDocRef, newMessageData);
+
+        await batch.commit().catch(error => {
+            const permissionError = new FirestorePermissionError({
+                path: newChatData ? `chats/${chatId}` : `chats/${chatId}/messages`,
+                operation: 'create',
+                requestResourceData: newChatData || newMessageData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            throw permissionError; // Re-throw the detailed error
+        });
+        
+        toast({
+            title: "Interesse enviado!",
+            description: "Sua mensagem foi enviada para nossa equipe. Acompanhe a resposta no chat.",
+        });
+        router.push(`/dashboard/chat/${chatId}`);
 
     } catch (error) {
-        if (error instanceof FirestorePermissionError) {
-             // Error already emitted, just show a toast
-        } else {
-             console.error("Error creating chat or sending message:", error);
+        if (!(error instanceof FirestorePermissionError)) {
+             console.error("Erro ao criar chat ou enviar mensagem:", error);
+             toast({
+                variant: "destructive",
+                title: "Erro ao enviar mensagem",
+                description: "Não foi possível iniciar o chat devido a um problema inesperado.",
+             });
         }
-       
-        toast({
-            variant: "destructive",
-            title: "Erro ao enviar mensagem",
-            description: "Não foi possível iniciar o chat devido a um problema de permissão. Verifique as regras de segurança.",
-        });
+        // If it is a FirestorePermissionError, it will be thrown and caught by the global error boundary.
     }
   };
 
