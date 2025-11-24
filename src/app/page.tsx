@@ -12,7 +12,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
-      <header className="grid grid-cols-3 h-16 items-center bg-primary px-4 shadow-md">
+      <header className="grid grid-cols-2 h-16 items-center bg-primary px-4 shadow-md">
         <div className="flex justify-start">
             <Sheet>
             <SheetTrigger asChild>
@@ -43,12 +43,8 @@ export default function Home() {
             </Sheet>
         </div>
 
-        <div className="flex justify-center">
-            <Logo />
-        </div>
-
         <div className="flex justify-end">
-          {/* Espaço reservado para manter o alinhamento */}
+            <Logo />
         </div>
       </header>
 
