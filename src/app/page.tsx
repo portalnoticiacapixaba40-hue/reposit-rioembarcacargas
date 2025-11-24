@@ -87,7 +87,7 @@ export default function Home() {
           </SheetContent>
         </Sheet>
          <div className="text-center">
-            <p className="text-xs sm:text-sm text-black font-medium">Porque dele, e por ele, e para ele são todas as coisas. Romanos 11:36</p>
+            <p className="text-[10px] sm:text-xs text-black font-medium">Porque dele, e por ele, e para ele são todas as coisas. Romanos 11:36</p>
         </div>
       </header>
 
@@ -182,5 +182,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
