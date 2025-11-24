@@ -66,6 +66,7 @@ export default function LoadCard({ load, userRole, onUpdateStatusClick }: LoadCa
   const isCompany = userRole === 'company';
   const isAdmin = userRole === 'admin';
   const isAvailable = load.status === 'disponível';
+  const isInTransit = load.status === 'em_transito';
 
 
   const handleUpdateClick = () => {
@@ -75,6 +76,7 @@ export default function LoadCard({ load, userRole, onUpdateStatusClick }: LoadCa
   }
 
   const renderPrimaryAction = () => {
+    // For anyone, if the load is available, show details link.
     if (isAvailable) {
       return (
         <Button asChild className="w-full" variant="secondary">
@@ -83,8 +85,8 @@ export default function LoadCard({ load, userRole, onUpdateStatusClick }: LoadCa
       );
     }
     
-    // For Company and Driver, link to tracking page
-    if (isCompany || isDriver) {
+    // For Company, show tracking link for their non-available loads.
+    if (isCompany && !isAvailable) {
       return (
         <Button asChild className="w-full" variant="secondary">
           <Link href={`/dashboard/loads/${load.id}`}>Acompanhar Carga</Link>
@@ -92,13 +94,22 @@ export default function LoadCard({ load, userRole, onUpdateStatusClick }: LoadCa
       );
     }
     
-    // For Admin, link to admin tracking page
+    // For Admin, link to admin tracking page for any load.
     if (isAdmin) {
        return (
         <Button asChild className="w-full" variant="secondary">
           <Link href={`/admin/dashboard/loads/${load.id}/track`}><Map className="mr-2"/>Rastrear Carga</Link>
         </Button>
       );
+    }
+    
+    // For Driver, only show tracking for delivered/canceled. "In transit" has its own button.
+    if (isDriver && !isAvailable && !isInTransit) {
+        return (
+            <Button asChild className="w-full" variant="secondary">
+                <Link href={`/dashboard/loads/${load.id}`}>Ver Resumo</Link>
+            </Button>
+        );
     }
 
     return null;
@@ -157,7 +168,7 @@ export default function LoadCard({ load, userRole, onUpdateStatusClick }: LoadCa
       </CardContent>
       <CardFooter className="grid grid-cols-1 gap-2">
         {renderPrimaryAction()}
-        {isDriver && (load.status === 'em_transito') && (
+        {isDriver && isInTransit && (
             <Button className="w-full" onClick={handleUpdateClick}>
                 <Info className="mr-2 h-4 w-4" />
                 Atualizar Status
