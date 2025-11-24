@@ -62,7 +62,7 @@ export default function Home() {
         <Sheet>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground">
-              <Menu className="h-8 w-8" />
+              <Menu className="h-8 w-8 text-black" />
               <span className="sr-only">Abrir menu</span>
             </Button>
           </SheetTrigger>
@@ -86,6 +86,9 @@ export default function Home() {
             </nav>
           </SheetContent>
         </Sheet>
+         <div className="text-center">
+            <p className="text-xs sm:text-sm text-black font-medium">Porque dele, e por ele, e para ele são todas as coisas. Romanos 11:36</p>
+        </div>
       </header>
 
       <main className="flex-1">
@@ -100,7 +103,7 @@ export default function Home() {
                 />
             </div>
         </section>
-
+        
         <section id="actions-and-benefits" className="w-full py-12 md:py-16 lg:py-20 bg-card/30">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-8 text-center">
@@ -179,3 +182,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
