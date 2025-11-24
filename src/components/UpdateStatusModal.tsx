@@ -20,6 +20,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import type { LoadData } from "./LoadCard";
 
 const updateStatusSchema = z.object({
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
   location: z.string().min(3, "A localização é obrigatória."),
   situation: z.string().min(3, "A situação é obrigatória."),
 });
@@ -39,11 +41,19 @@ export function UpdateStatusModal({ isOpen, onClose, onSubmit, load }: UpdateSta
     defaultValues: {
       location: "",
       situation: "",
+      latitude: undefined,
+      longitude: undefined,
     },
   });
   
   const handleFormSubmit = (data: UpdateStatusFormValues) => {
-    onSubmit(data);
+    // Here you would get the real lat/lon from the device
+    const mockData = {
+      ...data,
+      latitude: -20.2848, // Mock Latitude for Serra, ES
+      longitude: -40.3089, // Mock Longitude for Serra, ES
+    };
+    onSubmit(mockData);
     form.reset(); // Reset form after submission
   }
 
@@ -100,5 +110,3 @@ export function UpdateStatusModal({ isOpen, onClose, onSubmit, load }: UpdateSta
     </Dialog>
   );
 }
-
-    

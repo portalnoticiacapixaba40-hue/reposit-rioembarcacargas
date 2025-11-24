@@ -108,6 +108,8 @@
           "type": "object",
           "description": "Denormalized latest status update for quick display.",
           "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" },
             "location": { "type": "string" },
             "situation": { "type": "string" },
             "timestamp": { "type": "string", "format": "date-time" }
@@ -144,6 +146,14 @@
           "type": "string",
           "description": "The ID of the driver providing the update."
         },
+        "latitude": {
+            "type": "number",
+            "description": "The current latitude of the cargo."
+        },
+        "longitude": {
+            "type": "number",
+            "description": "The current longitude of the cargo."
+        },
         "location": {
           "type": "string",
           "description": "The current location of the cargo (e.g., city, highway km)."
@@ -158,7 +168,7 @@
           "format": "date-time"
         }
       },
-      "required": ["id", "loadId", "driverId", "location", "situation", "timestamp"]
+      "required": ["id", "loadId", "driverId", "latitude", "longitude", "location", "situation", "timestamp"]
     },
     "Transaction": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -408,5 +418,3 @@
     "reasoning": "The Firestore structure is designed to persist user data (drivers, companies, and admins), load information, transaction details, and chat messages as per the application's requirements. This design emphasizes clear data ownership and facilitates straightforward security rules. The data is structured to avoid complex authorization logic and ensure data integrity.\n\n**Authorization Independence & QAPs:**\n\n*   **Users:** User data is stored at `/users/{userId}`, providing path-based ownership. This is critical for authorization independence, eliminating the need for `get()` calls in security rules to validate user identity. Access control is managed directly through the path, ensuring that only the authenticated user (`request.auth.uid === userId`) can read or write their data.\n*   **Loads:** Loads are stored at `/loads/{loadId}` and include the `companyId` who posted the load. This denormalization is essential. Without it, listing loads visible to a specific company or driver requires complex queries and rules. By including `companyId` within each load document, security rules can efficiently filter loads based on the user's company affiliation or specific driver assignments.\n*   **Transactions:** Transactions are stored at `/transactions/{transactionId}` and include both `companyId` and `driverId`. This denormalization ensures transaction data can be efficiently filtered and secured based on the involved company or driver, preventing unauthorized access.\n*   **Chats & Messages:** Chats are stored at `/chats/{chatId}` and include `user1Id` and `user2Id`. Messages are stored in a subcollection `/chats/{chatId}/messages/{messageId}`. The message documents include the `senderId`. The presence of senderId and the chat participants in the parent chat collection allow simple rules to secure read and write operations.\n* **Load Updates:** A new subcollection `/loads/{loadId}/updates/{updateId}` is added to store the timeline of status updates for each load. The load document itself will contain a denormalized `latestUpdate` field for quick access and display on list views, avoiding the need to query the subcollection just to show the latest status."
   }
 }
-
-    

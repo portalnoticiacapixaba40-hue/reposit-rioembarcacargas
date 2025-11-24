@@ -6,12 +6,14 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Truck, Package, DollarSign, ListChecks, MapPin, Info } from 'lucide-react';
+import { Truck, Package, DollarSign, ListChecks, MapPin, Info, Map } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { Timestamp } from 'firebase/firestore';
 
 export interface LoadUpdate {
+  latitude?: number;
+  longitude?: number;
   location: string;
   situation: string;
   timestamp: Timestamp | Date;
@@ -34,7 +36,7 @@ export interface LoadData {
 
 interface LoadCardProps {
   load: LoadData;
-  userRole?: 'driver' | 'company';
+  userRole?: 'driver' | 'company' | 'admin';
   onUpdateStatusClick?: (load: LoadData) => void;
 }
 
@@ -61,6 +63,8 @@ const formatDate = (timestamp: any) => {
 
 export default function LoadCard({ load, userRole, onUpdateStatusClick }: LoadCardProps) {
   const isDriver = userRole === 'driver';
+  const isCompany = userRole === 'company';
+  const isAdmin = userRole === 'admin';
   const isAvailable = load.status === 'disponível';
 
 
@@ -68,6 +72,36 @@ export default function LoadCard({ load, userRole, onUpdateStatusClick }: LoadCa
     if (onUpdateStatusClick) {
       onUpdateStatusClick(load);
     }
+  }
+
+  const renderPrimaryAction = () => {
+    if (isAvailable) {
+      return (
+        <Button asChild className="w-full" variant="secondary">
+          <Link href={`/dashboard/payment/${load.id}`}>Ver Detalhes</Link>
+        </Button>
+      );
+    }
+    
+    // For Company and Driver, link to tracking page
+    if (isCompany || isDriver) {
+      return (
+        <Button asChild className="w-full" variant="secondary">
+          <Link href={`/dashboard/loads/${load.id}`}>Acompanhar Carga</Link>
+        </Button>
+      );
+    }
+    
+    // For Admin, link to admin tracking page
+    if (isAdmin) {
+       return (
+        <Button asChild className="w-full" variant="secondary">
+          <Link href={`/admin/dashboard/loads/${load.id}/track`}><Map className="mr-2"/>Rastrear Carga</Link>
+        </Button>
+      );
+    }
+
+    return null;
   }
 
   return (
@@ -122,13 +156,7 @@ export default function LoadCard({ load, userRole, onUpdateStatusClick }: LoadCa
         )}
       </CardContent>
       <CardFooter className="grid grid-cols-1 gap-2">
-        <Button asChild className="w-full" variant="secondary">
-            { isAvailable ? (
-                 <Link href={`/dashboard/payment/${load.id}`}>Ver Detalhes</Link>
-            ) : (
-                 <Link href={`/dashboard/loads/${load.id}`}>Acompanhar Carga</Link>
-            )}
-        </Button>
+        {renderPrimaryAction()}
         {isDriver && (load.status === 'em_transito') && (
             <Button className="w-full" onClick={handleUpdateClick}>
                 <Info className="mr-2 h-4 w-4" />

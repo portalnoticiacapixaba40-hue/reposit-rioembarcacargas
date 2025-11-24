@@ -15,13 +15,14 @@ import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection, query, Timestamp } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Search, User } from "lucide-react";
+import { MoreHorizontal, Search, User, Map } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
@@ -143,8 +144,15 @@ export default function AdminLoadsPage() {
                                 <DropdownMenuContent align="end">
                                     <DropdownMenuLabel>Ações</DropdownMenuLabel>
                                     <DropdownMenuItem asChild>
+                                        <Link href={`/admin/dashboard/loads/${load.id}/track`}>
+                                            <Map className="mr-2 h-4 w-4"/>
+                                            Rastrear Carga
+                                        </Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem asChild>
                                         <Link href={`/admin/dashboard/loads/${load.id}/edit`}>Editar Carga</Link>
                                     </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
                                     <DropdownMenuItem className="text-destructive">Remover</DropdownMenuItem>
                                 </DropdownMenuContent>
                                 </DropdownMenu>
