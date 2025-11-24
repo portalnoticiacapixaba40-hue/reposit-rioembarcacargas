@@ -10,52 +10,6 @@ import Image from 'next/image';
 
 export default function Home() {
 
-  const shipperBenefits = [
-    {
-      title: 'PUBLICAÇÃO SIMPLIFICADA',
-      description: 'Interface direta que permite cadastrar cargas em poucos passos, reduzindo o ciclo operacional e eliminando gargalos na contratação de transporte.',
-    },
-    {
-      title: 'MATCHING INTELIGENTE',
-      description: 'A plataforma conecta automaticamente a carga ao transportador ideal, gerando maior assertividade logística.',
-    },
-    {
-      title: 'VISIBILIDADE OPERACIONAL',
-      description: 'Acompanhamento em tempo real do status da carga, fortalecendo controle, previsibilidade e tomada de decisão.',
-    },
-     {
-      title: 'REDUÇÃO DE CUSTOS',
-      description: 'Com mais transportadores disponíveis, o embarcador tem melhor negociação e otimiza fretes.',
-    },
-    {
-      title: 'COMPLIANCE E SEGURANÇA',
-      description: 'Cadastro validado dos profissionais e veículos, garantindo contratação com menor risco jurídico e operacional.',
-    },
-  ];
-
-  const driverBenefits = [
-    {
-      title: 'MAIS ACESSO A CARGAS',
-      description: 'Aumento direto no fluxo de oportunidades de frete, reduzindo tempo ocioso e ampliando o giro operacional.',
-    },
-    {
-      title: 'CONTRATAÇÃO TRANSPARENTE',
-      description: 'Informações claras sobre rotas, valores e prazos, fortalecendo previsibilidade de receita.',
-    },
-    {
-      title: 'GESTÃO UNIFICADA',
-      description: 'Todos os fretes, histórico e documentação organizados em um único ambiente.',
-    },
-     {
-      title: 'FIDELIDADE EMBARCA+',
-      description: 'A cada duas cargas concluídas, o transportador ganha um banho gratuito em postos parceiros distribuídos pelo Brasil, incentivando recorrência e elevando a experiência do usuário.',
-    },
-    {
-      title: 'MAIOR SEGURANÇA COMERCIAL',
-      description: 'Embarcadores verificados reduzem riscos de calotes, divergências operacionais e cargas problemáticas.',
-    },
-  ];
-  
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <header className="flex h-16 items-center justify-between bg-primary px-4 shadow-md">
@@ -112,21 +66,15 @@ export default function Home() {
         <section id="shipper-benefits" className="w-full py-12 md:py-20 lg:py-24 bg-card/30">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl pt-12">PARA O EMBARCADOR</h2>
-              <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
-                Empresas que precisam transportar cargas encontram a solução ideal para otimizar a logística e reduzir custos.
-              </p>
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl pt-12">Benefícios para o Embarcador</h2>
             </div>
-            <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-              {shipperBenefits.map((benefit, index) => (
-                <div key={index} className="flex flex-col items-start text-left gap-3 p-6 rounded-lg bg-background/50">
-                  <div className="bg-primary/10 p-3 rounded-full mb-2">
-                    <CheckCircle className="h-6 w-6 text-primary" />
-                  </div>
-                  <h3 className="text-lg font-bold">{benefit.title}</h3>
-                  <p className="text-sm text-muted-foreground">{benefit.description}</p>
-                </div>
-              ))}
+            <div className="mx-auto max-w-4xl space-y-6 text-muted-foreground text-left md:text-lg">
+                <p>
+                    A plataforma oferece uma experiência operacional otimizada, garantindo rapidez e assertividade na contratação. A carga é divulgada de imediato, ampliando o alcance e acelerando o despacho. O ambiente inclui rastreabilidade via internet de frota, assegurando visibilidade total do trajeto e comunicação direta com a central. O processo é reforçado por cobertura securitária e por um fluxo totalmente transparente. Além disso, o embarcador conta com o programa FretCash, que apoia despesas básicas do motorista, fortalecendo a continuidade da viagem e reduzindo riscos.
+                </p>
+                <p>
+                    A plataforma também está desenvolvendo um sistema de pagamentos totalmente intermediado, no qual o embarcador repassa o valor total da carga para a plataforma. O motorista recebe apenas o adiantamento de custos e, após a entrega, recebe o pagamento integral. Caso a carga não seja concluída, o valor retorna ao embarcador. Um ambiente seguro, auditável e projetado para reduzir fraudes e incertezas.
+                </p>
             </div>
           </div>
         </section>
@@ -134,21 +82,12 @@ export default function Home() {
          <section id="driver-benefits" className="w-full py-12 md:py-20 lg:py-24 bg-background">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">PARA O TRANSPORTADOR / MOTORISTA</h2>
-              <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
-                Mais fretes, menos burocracia e mais segurança para você que está na estrada.
-              </p>
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Benefícios para o Transportador</h2>
             </div>
-            <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-              {driverBenefits.map((benefit, index) => (
-                <div key={index} className="flex flex-col items-start text-left gap-3 p-6 rounded-lg bg-card/50 border">
-                   <div className="bg-primary/10 p-3 rounded-full mb-2">
-                    <Truck className="h-6 w-6 text-primary" />
-                  </div>
-                  <h3 className="text-lg font-bold">{benefit.title}</h3>
-                  <p className="text-sm text-muted-foreground">{benefit.description}</p>
-                </div>
-              ))}
+             <div className="mx-auto max-w-4xl space-y-6 text-muted-foreground text-left md:text-lg">
+                <p>
+                    O transportador acessa todas as cargas de forma igualitária, sem algoritmos que priorizem quem paga mais. As oportunidades são exibidas integralmente, permitindo escolhas estratégicas. O profissional conta ainda com conexão de internet integrada, mantendo contato com a plataforma em qualquer ponto da rota. O FretCash fornece apoio de custos imediato, garantindo alimentação, banho e pequenas despesas. Um ecossistema simples, transparente e competitivo de forma justa.
+                </p>
             </div>
           </div>
         </section>
