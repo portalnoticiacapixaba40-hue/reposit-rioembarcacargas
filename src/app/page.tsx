@@ -86,10 +86,9 @@ export default function Home() {
             </nav>
           </SheetContent>
         </Sheet>
-        <div className="flex-1 flex justify-center">
+        <div className="flex-1 flex justify-end">
              <Logo />
         </div>
-        <div className="w-10"></div>
       </header>
 
       <main className="flex-1">
