@@ -45,9 +45,9 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="w-full bg-background py-2 px-4">
-        <p className="text-center text-xs text-foreground">Porque dele, e por ele, e para ele são todas as coisas.</p>
-        <p className="text-right text-xs text-foreground">Romanos 11:36</p>
+      <div className="w-full bg-background py-2 px-4 text-foreground">
+        <p className="text-center text-xs">Porque dele, e por ele, e para ele são todas as coisas.</p>
+        <p className="text-right text-xs">Romanos 11:36</p>
       </div>
 
       <section className="w-full py-8">
@@ -57,7 +57,7 @@ export default function Home() {
                 alt="Banner promocional da Embarca Cargas"
                 fill
                 priority
-                className="object-cover"
+                className="object-contain"
             />
         </div>
       </section>
