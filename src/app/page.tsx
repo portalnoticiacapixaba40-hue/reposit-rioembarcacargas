@@ -47,7 +47,7 @@ export default function Home() {
 
       
 
-      <section className="w-full py-8">
+      <section className="w-full">
         <div className="relative w-full">
             <Image
                 src="https://i.ibb.co/kVXCcqnT/IMG-20251124-WA0082.jpg"
