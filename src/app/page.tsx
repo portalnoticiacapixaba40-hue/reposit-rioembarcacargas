@@ -40,7 +40,7 @@ export default function Home() {
             </nav>
           </SheetContent>
         </Sheet>
-         <div className="flex-grow flex justify-end">
+         <div className="flex-grow flex justify-end items-center">
             <Logo />
         </div>
       </header>
@@ -48,13 +48,14 @@ export default function Home() {
       
 
       <section className="w-full">
-        <div className="relative w-full h-[40vh] md:h-[50vh]">
+        <div className="relative w-full h-auto">
             <Image
                 src="https://i.ibb.co/kVXCcqnT/IMG-20251124-WA0082.jpg"
                 alt="Banner promocional da Embarca Cargas"
-                fill
+                width={1080}
+                height={1080}
                 priority
-                className="object-cover object-center"
+                className="object-cover object-top w-full h-auto"
             />
         </div>
       </section>
