@@ -35,7 +35,7 @@ const navItems = [
   { href: '/admin/dashboard/loads', icon: Package, label: 'Cargas' },
   { href: '/admin/dashboard/transactions', icon: DollarSign, label: 'Transações' },
   { href: '/admin/dashboard/fretecash', icon: Coins, label: 'Fretecash' },
-  { href: '/admin/dashboard/settings', icon: Settings, label: 'Configurações' },
+  { href: '/admin/dashboard/financial', icon: Settings, label: 'Financeiro' },
 ];
 
 export default function AdminLayout({
