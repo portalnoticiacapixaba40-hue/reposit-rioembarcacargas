@@ -2,16 +2,26 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc, Timestamp } from 'firebase/firestore';
+import { useDoc, useFirestore, useMemoFirebase, useCollection } from '@/firebase';
+import { doc, Timestamp, collection, query, orderBy } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowLeft, Truck, User, MapPin, AlertTriangle, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useEffect, useState } from 'react';
+import type { LoadUpdate } from '@/components/LoadCard';
 
 const INACTIVITY_THRESHOLD_MINUTES = 10;
+
+const formatDate = (timestamp: any, format: 'full' | 'short' = 'short') => {
+    if (!timestamp) return '...';
+    const date = timestamp instanceof Timestamp ? timestamp.toDate() : new Date(timestamp);
+    if (format === 'full') {
+         return date.toLocaleString('pt-BR', { dateStyle: 'long', timeStyle: 'short' });
+    }
+    return date.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+};
 
 // This is a placeholder for a real map component.
 // In a real application, you would integrate Google Maps, Leaflet, etc.
@@ -52,6 +62,23 @@ const MapPlaceholder = ({ lat, lon }: { lat?: number; lon?: number }) => {
   );
 };
 
+const TimelineItem = ({ update, isLast }: { update: LoadUpdate, isLast: boolean }) => (
+  <div className="flex gap-4">
+    <div className="flex flex-col items-center">
+      <div className={`rounded-full h-4 w-4 flex items-center justify-center ${isLast ? 'bg-primary' : 'bg-muted'}`}>
+         {isLast && <div className="h-2 w-2 rounded-full bg-primary-foreground"></div>}
+      </div>
+      <div className={`w-px flex-grow ${isLast ? 'bg-transparent' : 'bg-border'}`}></div>
+    </div>
+    <div className={`pb-8 ${isLast ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>
+      <p className="font-bold">{update.location}</p>
+      <p className="text-sm">{update.situation}</p>
+      <p className="text-xs mt-1">{formatDate(update.timestamp, 'full')}h</p>
+    </div>
+  </div>
+);
+
+
 export default function AdminLoadTrackPage() {
   const params = useParams();
   const router = useRouter();
@@ -73,6 +100,14 @@ export default function AdminLoadTrackPage() {
   }, [firestore, load?.driverId]);
 
   const { data: driver } = useDoc(driverDocRef);
+
+  const updatesQuery = useMemoFirebase(() => {
+    if (!firestore || !id) return null;
+    return query(collection(firestore, `loads/${id}/updates`), orderBy('timestamp', 'desc'));
+  }, [firestore, id]);
+
+  const { data: updates, isLoading: areUpdatesLoading } = useCollection(updatesQuery);
+
 
   useEffect(() => {
     if (load?.latestUpdate?.timestamp) {
@@ -99,16 +134,17 @@ export default function AdminLoadTrackPage() {
   }, [load?.latestUpdate?.timestamp]);
 
 
-  const isLoading = isLoadLoading;
+  const isLoading = isLoadLoading || areUpdatesLoading;
 
   if (isLoading) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-9 w-24" />
         <Skeleton className="h-96 w-full" />
-        <div className="grid gap-4 md:grid-cols-2">
-            <Skeleton className="h-32 w-full" />
-            <Skeleton className="h-32 w-full" />
+        <div className="grid gap-4 md:grid-cols-3">
+            <Skeleton className="h-48 w-full" />
+            <Skeleton className="h-48 w-full" />
+            <Skeleton className="h-48 w-full" />
         </div>
       </div>
     );
@@ -154,7 +190,7 @@ export default function AdminLoadTrackPage() {
             </Alert>
         )}
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-xl"><Truck />Detalhes da Carga</CardTitle>
@@ -175,8 +211,28 @@ export default function AdminLoadTrackPage() {
                     <p><strong>Situação:</strong> {load.latestUpdate?.situation || 'N/A'}</p>
                 </CardContent>
             </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="text-xl">Linha do Tempo</CardTitle>
+                    <CardDescription>Histórico de atualizações</CardDescription>
+                </CardHeader>
+                 <CardContent>
+                    {updates && updates.length > 0 ? (
+                        <div className="relative">
+                            {updates.map((update, index) => (
+                                <TimelineItem key={update.id} update={update} isLast={index === 0} />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="text-center text-muted-foreground py-8">
+                            <p>Nenhuma atualização foi enviada ainda.</p>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
         </div>
       </div>
     </>
   );
 }
+
