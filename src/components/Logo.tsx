@@ -10,7 +10,7 @@ type LogoProps = {
 };
 
 export default function Logo({ className }: LogoProps) {
-  const customLogoUrl = 'https://i.ibb.co/nGvKXsH/Embarca-Cargas-20251123-215405-0000.png';
+  const customLogoUrl = 'https://i.ibb.co/TMs3Vndk/Embarca-Cargas-20251124-201156-0000.png';
 
   return (
     <Link href="/" className={cn("flex items-center", className)} prefetch={false}>
