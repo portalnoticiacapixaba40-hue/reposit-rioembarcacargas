@@ -86,8 +86,8 @@ export default function Home() {
             </nav>
           </SheetContent>
         </Sheet>
-         <div className="text-center">
-            <p className="text-[10px] sm:text-xs text-black font-medium">Porque dele, e por ele, e para ele são todas as coisas. Romanos 11:36</p>
+         <div className="text-right">
+            <p className="text-[10px] sm:text-xs text-black font-medium">Porque dele, e por ele, e para ele<br/>são todas as coisas.<br/>Romanos 11:36</p>
         </div>
       </header>
 
@@ -95,7 +95,7 @@ export default function Home() {
         <section className="w-full h-[50vh] md:h-[60vh] lg:h-[70vh] relative">
             <div className="absolute inset-0">
                 <Image
-                    src="https://i.ibb.co/whFBbkGj/um-motorista-feliz-esta-dando-sinal-de-positivo-para-o-envio-no-prazo-enquanto-esta-parado-na-frente.webp"
+                    src="https://i.ibb.co/whFBbkG/um-motorista-feliz-esta-dando-sinal-de-positivo-para-o-envio-no-prazo-enquanto-esta-parado-na-frente.webp"
                     alt="Motorista de caminhão feliz em frente ao seu veículo"
                     fill
                     className="object-cover"
