@@ -51,11 +51,11 @@ export default function Home() {
       <section className="w-full">
         <div className="relative w-full h-[30vh] sm:h-[40vh] md:h-[50vh]">
             <Image
-                src="https://i.ibb.co/kVXCcqnT/IMG-20251124-WA0082.jpg"
+                src="https://i.ibb.co/kVXCcqn/IMG-20251124-WA0082.jpg"
                 alt="Banner promocional da Embarca Cargas"
                 fill
                 priority
-                className="object-cover object-bottom"
+                className="object-cover object-center"
             />
         </div>
       </section>
