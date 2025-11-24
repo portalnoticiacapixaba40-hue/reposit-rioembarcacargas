@@ -45,6 +45,18 @@ export default function Home() {
         </div>
       </header>
 
+      <section className="w-full">
+        <div className="relative w-full aspect-[2/1] sm:aspect-[3/1] lg:aspect-[4/1]">
+            <Image
+                src="https://i.ibb.co/kVXCcqn/IMG-20251124-WA0082.jpg"
+                alt="Banner promocional da Embarca Cargas"
+                fill
+                priority
+                className="object-cover"
+            />
+        </div>
+      </section>
+
       <main className="flex-1">
         
         <section id="actions-and-benefits" className="w-full py-12 md:py-16 lg:py-20 bg-card/30">
