@@ -12,40 +12,45 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
-      <header className="flex h-16 items-center justify-between bg-primary px-4 shadow-md">
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground">
-              <Menu className="h-8 w-8 text-black" />
-              <span className="sr-only">Abrir menu</span>
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="bg-background/90 p-6">
-            <SheetHeader>
-                <SheetTitle className="sr-only">Menu de Navegação</SheetTitle>
-            </SheetHeader>
-            <nav className="flex flex-col gap-4 text-lg font-medium mt-8">
-              <Link href="/login" className="py-2 text-foreground hover:text-primary">
-                Entrar
-              </Link>
-              <Link href="/register" className="py-2 text-foreground hover:text-primary">
-                Cadastrar
-              </Link>
-              <Link href="/privacy" className="py-2 text-foreground hover:text-primary">
-                Política de Privacidade
-              </Link>
-              <Link href="/terms" className="py-2 text-foreground hover:text-primary">
-                Termos de Uso
-              </Link>
-            </nav>
-          </SheetContent>
-        </Sheet>
-         <div className="flex-grow flex justify-end items-center">
+      <header className="grid grid-cols-3 h-16 items-center bg-primary px-4 shadow-md">
+        <div className="flex justify-start">
+            <Sheet>
+            <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground">
+                <Menu className="h-8 w-8 text-black" />
+                <span className="sr-only">Abrir menu</span>
+                </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="bg-background/90 p-6">
+                <SheetHeader>
+                    <SheetTitle className="sr-only">Menu de Navegação</SheetTitle>
+                </SheetHeader>
+                <nav className="flex flex-col gap-4 text-lg font-medium mt-8">
+                <Link href="/login" className="py-2 text-foreground hover:text-primary">
+                    Entrar
+                </Link>
+                <Link href="/register" className="py-2 text-foreground hover:text-primary">
+                    Cadastrar
+                </Link>
+                <Link href="/privacy" className="py-2 text-foreground hover:text-primary">
+                    Política de Privacidade
+                </Link>
+                <Link href="/terms" className="py-2 text-foreground hover:text-primary">
+                    Termos de Uso
+                </Link>
+                </nav>
+            </SheetContent>
+            </Sheet>
+        </div>
+
+        <div className="flex justify-center">
             <Logo />
         </div>
-      </header>
 
-      
+        <div className="flex justify-end">
+          {/* Espaço reservado para manter o alinhamento */}
+        </div>
+      </header>
 
       <section className="w-full">
         <div className="relative w-full h-auto">
