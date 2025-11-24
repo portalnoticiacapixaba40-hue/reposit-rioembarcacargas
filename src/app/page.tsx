@@ -45,10 +45,7 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="w-full bg-background py-2 px-4 text-foreground">
-        <p className="text-center text-xs">Porque dele, e por ele, e para ele são todas as coisas.</p>
-        <p className="text-right text-xs">Romanos 11:36</p>
-      </div>
+      
 
       <section className="w-full py-8">
         <div className="relative w-full">
@@ -76,6 +73,10 @@ export default function Home() {
                 <Button size="lg" asChild variant="outline" className="border-primary text-primary hover:bg-primary/10">
                   <Link href="/register">Cadastrar</Link>
                 </Button>
+              </div>
+              <div className="w-full bg-transparent py-2 px-4 text-foreground mt-8">
+                <p className="text-center text-xs">Porque dele, e por ele, e para ele são todas as coisas.</p>
+                <p className="text-right text-xs">Romanos 11:36</p>
               </div>
             </div>
           </div>
