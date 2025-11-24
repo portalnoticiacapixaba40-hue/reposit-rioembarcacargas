@@ -14,12 +14,12 @@ export default function Logo({ className }: LogoProps) {
 
   return (
     <Link href="/" className={cn("flex items-center", className)} prefetch={false}>
-       <div className="relative h-10 w-48">
+       <div className="relative h-10 w-64">
             <Image
                 src={customLogoUrl}
                 alt="Embarca Cargas Logo"
                 fill
-                sizes="(max-width: 768px) 100vw, 192px"
+                sizes="(max-width: 768px) 100vw, 256px"
                 className="object-contain"
                 priority
             />
