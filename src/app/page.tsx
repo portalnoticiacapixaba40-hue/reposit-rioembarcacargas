@@ -50,7 +50,7 @@ export default function Home() {
         <p className="text-right text-xs text-foreground">Romanos 11:36</p>
       </div>
 
-      <section className="w-full">
+      <section className="w-full py-8">
         <div className="relative w-full aspect-[2/1] sm:aspect-[3/1] lg:aspect-[4/1]">
             <Image
                 src="https://i.ibb.co/kVXCcqnT/IMG-20251124-WA0082.jpg"
