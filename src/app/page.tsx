@@ -92,17 +92,6 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        <section className="w-full h-[50vh] md:h-[60vh] lg:h-[70vh] relative">
-            <div className="absolute inset-0">
-                <Image
-                    src="https://i.ibb.co/whFBbkG/um-motorista-feliz-esta-dando-sinal-de-positivo-para-o-envio-no-prazo-enquanto-esta-parado-na-frente.webp"
-                    alt="Motorista de caminhão feliz em frente ao seu veículo"
-                    fill
-                    className="object-cover"
-                    priority
-                />
-            </div>
-        </section>
         
         <section id="actions-and-benefits" className="w-full py-12 md:py-16 lg:py-20 bg-card/30">
           <div className="container px-4 md:px-6">
