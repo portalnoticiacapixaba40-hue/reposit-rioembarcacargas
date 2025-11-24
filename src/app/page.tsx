@@ -40,7 +40,7 @@ export default function Home() {
             </nav>
           </SheetContent>
         </Sheet>
-         <div className="flex-grow flex justify-center">
+         <div className="flex-grow flex justify-end">
             <Logo />
         </div>
       </header>
