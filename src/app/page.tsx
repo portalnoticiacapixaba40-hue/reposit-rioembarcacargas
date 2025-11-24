@@ -55,7 +55,7 @@ export default function Home() {
                 alt="Banner promocional da Embarca Cargas"
                 fill
                 priority
-                className="object-cover object-center"
+                className="object-cover object-bottom"
             />
         </div>
       </section>
