@@ -18,8 +18,8 @@ export default function Logo({ className }: LogoProps) {
             <Image
                 src={customLogoUrl}
                 alt="Embarca Cargas Logo"
-                width={160}
-                height={40}
+                width={140}
+                height={35}
                 className="object-contain"
                 priority
             />
