@@ -47,15 +47,28 @@ export function UpdateStatusModal({ isOpen, onClose, onSubmit, load }: UpdateSta
   });
   
   const handleFormSubmit = (data: UpdateStatusFormValues) => {
-    // Here you would get the real lat/lon from the device
-    const mockData = {
-      ...data,
-      latitude: -20.2848, // Mock Latitude for Serra, ES
-      longitude: -40.3089, // Mock Longitude for Serra, ES
-    };
-    onSubmit(mockData);
-    form.reset(); // Reset form after submission
-  }
+    // Attempt to get real location, fall back to mock data
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        onSubmit({ ...data, latitude, longitude });
+        form.reset();
+      },
+      (error) => {
+        console.warn("Could not get geolocation, using mock data.", error);
+        const mockData = {
+          ...data,
+          latitude: -20.2848, // Mock Latitude for Serra, ES
+          longitude: -40.3089, // Mock Longitude for Serra, ES
+        };
+        onSubmit(mockData);
+        form.reset();
+      },
+      {
+        enableHighAccuracy: true,
+      }
+    );
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>

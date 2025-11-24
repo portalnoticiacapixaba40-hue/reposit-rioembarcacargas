@@ -5,7 +5,7 @@ import { useState } from 'react';
 import LoadCard from "@/components/LoadCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCollection, useFirestore, useUser, useDoc, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
-import { collection, query, where, doc } from "firebase/firestore";
+import { collection, query, where, doc, serverTimestamp } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Truck } from "lucide-react";
 import type { LoadData } from "@/components/LoadCard";
@@ -46,7 +46,7 @@ export default function MyLoadsPage() {
     setSelectedLoad(null);
   };
 
-  const handleModalSubmit = (updateData: { location: string, situation: string }) => {
+  const handleModalSubmit = (updateData: { location: string, situation: string, latitude?: number, longitude?: number }) => {
     if (!firestore || !user || !selectedLoad) return;
     
     // 1. Create the new update document in the subcollection
@@ -55,13 +55,13 @@ export default function MyLoadsPage() {
       ...updateData,
       driverId: user.uid,
       loadId: selectedLoad.id,
-      timestamp: new Date(),
+      timestamp: serverTimestamp(), // Use server timestamp for consistency
     };
     addDocumentNonBlocking(updateCollectionRef, newUpdate);
 
     // 2. Denormalize and update the `latestUpdate` field on the parent load document
     const loadDocRef = doc(firestore, 'loads', selectedLoad.id);
-    updateDocumentNonBlocking(loadDocRef, { latestUpdate: newUpdate });
+    updateDocumentNonBlocking(loadDocRef, { latestUpdate: newUpdate, status: 'em_transito' });
 
     handleModalClose();
   };

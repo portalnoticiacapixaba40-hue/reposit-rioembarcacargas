@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { Timestamp } from 'firebase/firestore';
 
 export interface LoadUpdate {
+  id?: string;
   latitude?: number;
   longitude?: number;
   location: string;
