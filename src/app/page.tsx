@@ -43,7 +43,7 @@ export default function Home() {
             </Sheet>
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex justify-end items-center">
             <Logo />
         </div>
       </header>
