@@ -6,7 +6,7 @@ import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc, Timestamp } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ArrowLeft, Truck, User, MapPin, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Truck, User, MapPin, AlertTriangle, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useEffect, useState } from 'react';
@@ -16,8 +16,9 @@ const INACTIVITY_THRESHOLD_MINUTES = 10;
 // This is a placeholder for a real map component.
 // In a real application, you would integrate Google Maps, Leaflet, etc.
 const MapPlaceholder = ({ lat, lon }: { lat?: number; lon?: number }) => {
-  return (
-    <div className="w-full h-96 bg-muted rounded-lg flex items-center justify-center">
+  const googleMapsUrl = lat && lon ? `https://www.google.com/maps/search/?api=1&query=${lat},${lon}` : null;
+  
+  const content = (
       <div className="text-center text-muted-foreground">
         <MapPin className="mx-auto h-12 w-12" />
         {lat && lon ? (
@@ -26,11 +27,27 @@ const MapPlaceholder = ({ lat, lon }: { lat?: number; lon?: number }) => {
             <p className="text-sm font-mono">
               Lat: {lat.toFixed(4)}, Lon: {lon.toFixed(4)}
             </p>
+            <div className="flex items-center justify-center gap-2 mt-2 text-sm text-primary hover:underline">
+                Ver no Google Maps <ExternalLink className="h-4 w-4"/>
+            </div>
           </>
         ) : (
-          <p className="mt-4">Mapa seria exibido aqui</p>
+          <p className="mt-4">Nenhuma coordenada recebida</p>
         )}
       </div>
+  );
+
+  if (googleMapsUrl) {
+    return (
+        <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="block w-full h-96 bg-muted rounded-lg flex items-center justify-center hover:bg-muted/80 transition-colors">
+            {content}
+        </a>
+    )
+  }
+
+  return (
+    <div className="w-full h-96 bg-muted rounded-lg flex items-center justify-center">
+      {content}
     </div>
   );
 };

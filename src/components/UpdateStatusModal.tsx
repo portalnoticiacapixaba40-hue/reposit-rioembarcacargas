@@ -47,7 +47,7 @@ export function UpdateStatusModal({ isOpen, onClose, onSubmit, load }: UpdateSta
   });
   
   const handleFormSubmit = (data: UpdateStatusFormValues) => {
-    // Attempt to get real location, fall back to mock data
+    // Attempt to get real location, fall back to mock data if denied
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
@@ -55,17 +55,15 @@ export function UpdateStatusModal({ isOpen, onClose, onSubmit, load }: UpdateSta
         form.reset();
       },
       (error) => {
-        console.warn("Could not get geolocation, using mock data.", error);
-        const mockData = {
-          ...data,
-          latitude: -20.2848, // Mock Latitude for Serra, ES
-          longitude: -40.3089, // Mock Longitude for Serra, ES
-        };
-        onSubmit(mockData);
+        console.warn("Não foi possível obter a geolocalização. O envio continuará sem as coordenadas.", error);
+        // Submit without coordinates if permission is denied or fails
+        onSubmit(data);
         form.reset();
       },
       {
         enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
       }
     );
   };
