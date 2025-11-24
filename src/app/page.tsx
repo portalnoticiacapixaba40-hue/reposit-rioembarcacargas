@@ -58,11 +58,11 @@ export default function Home() {
   
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
-      <header className="fixed top-0 left-0 right-0 z-50 flex h-16 items-center justify-between bg-primary-foreground/5 backdrop-blur-sm px-4 shadow-md">
+      <header className="flex h-16 items-center justify-between bg-primary px-4 shadow-md">
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-foreground hover:bg-white/10 hover:text-foreground">
-              <Menu className="h-6 w-6" />
+            <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground">
+              <Menu className="h-8 w-8" />
               <span className="sr-only">Abrir menu</span>
             </Button>
           </SheetTrigger>
@@ -89,7 +89,7 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        <section className="w-full pt-16 h-[50vh] md:h-[60vh] lg:h-[70vh] relative">
+        <section className="w-full h-[50vh] md:h-[60vh] lg:h-[70vh] relative">
             <div className="absolute inset-0">
                 <Image
                     src="https://i.ibb.co/whFBbkGj/um-motorista-feliz-esta-dando-sinal-de-positivo-para-o-envio-no-prazo-enquanto-esta-parado-na-frente.webp"
