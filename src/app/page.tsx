@@ -93,26 +93,22 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        <section className="w-full pt-16 md:pt-24 lg:pt-32 pb-12 md:pb-20 relative">
+        <section className="w-full pt-16 h-[50vh] md:h-[60vh] lg:h-[70vh] relative">
             <div className="absolute inset-0">
                 <Image
                     src="https://i.ibb.co/whFBbkGj/um-motorista-feliz-esta-dando-sinal-de-positivo-para-o-envio-no-prazo-enquanto-esta-parado-na-frente.webp"
                     alt="Motorista de caminhão feliz em frente ao seu veículo"
                     fill
-                    className="object-cover opacity-20"
+                    className="object-cover"
                     priority
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent"></div>
             </div>
-          <div className="container px-4 md:px-6 relative">
-            <div className="flex flex-col items-center gap-4 text-center">
-               <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground">
-                A conexão que seu negócio precisa.
-              </h1>
-              <p className="max-w-[700px] text-muted-foreground md:text-xl">
-                Otimize sua logística, encontre as melhores cargas e transportadores em um só lugar. Rápido, seguro e eficiente.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md mt-6">
+        </section>
+
+        <section id="shipper-benefits" className="w-full py-12 md:py-20 lg:py-24 bg-card/30">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
+               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md">
                 <Button size="lg" asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
                   <Link href="/login">Entrar</Link>
                 </Button>
@@ -120,14 +116,7 @@ export default function Home() {
                   <Link href="/register">Cadastrar</Link>
                 </Button>
               </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="shipper-benefits" className="w-full py-12 md:py-20 lg:py-24 bg-card/30">
-          <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">PARA O EMBARCADOR</h2>
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl pt-12">PARA O EMBARCADOR</h2>
               <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
                 Empresas que precisam transportar cargas encontram a solução ideal para otimizar a logística e reduzir custos.
               </p>
