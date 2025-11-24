@@ -86,9 +86,6 @@ export default function Home() {
             </nav>
           </SheetContent>
         </Sheet>
-        <div className="flex-1 flex justify-end">
-             <Logo />
-        </div>
       </header>
 
       <main className="flex-1">
@@ -104,9 +101,10 @@ export default function Home() {
             </div>
         </section>
 
-        <section id="shipper-benefits" className="w-full py-12 md:py-20 lg:py-24 bg-card/30">
+        <section id="actions-and-benefits" className="w-full py-12 md:py-16 lg:py-20 bg-card/30">
           <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
+            <div className="flex flex-col items-center justify-center space-y-8 text-center">
+               <Logo />
                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md">
                 <Button size="lg" asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
                   <Link href="/login">Entrar</Link>
@@ -115,6 +113,13 @@ export default function Home() {
                   <Link href="/register">Cadastrar</Link>
                 </Button>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="shipper-benefits" className="w-full py-12 md:py-20 lg:py-24 bg-card/30">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
               <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl pt-12">PARA O EMBARCADOR</h2>
               <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
                 Empresas que precisam transportar cargas encontram a solução ideal para otimizar a logística e reduzir custos.
