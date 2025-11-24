@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -39,10 +40,15 @@ export default function Home() {
             </nav>
           </SheetContent>
         </Sheet>
-         <div className="text-right">
-            <p className="text-[10px] sm:text-xs text-black font-medium">Porque dele, e por ele, e para ele<br/>são todas as coisas.<br/>Romanos 11:36</p>
+         <div className="flex-grow flex justify-center">
+            <Logo />
         </div>
       </header>
+
+      <div className="w-full bg-primary py-2 px-4">
+        <p className="text-center text-[10px] sm:text-xs text-black font-medium">Porque dele, e por ele, e para ele são todas as coisas.</p>
+        <p className="text-right text-[10px] sm:text-xs text-black font-medium">Romanos 11:36</p>
+      </div>
 
       <section className="w-full">
         <div className="relative w-full aspect-[2/1] sm:aspect-[3/1] lg:aspect-[4/1]">
@@ -61,7 +67,6 @@ export default function Home() {
         <section id="actions-and-benefits" className="w-full py-12 md:py-16 lg:py-20 bg-card/30">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-8 text-center">
-               <Logo />
                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md">
                 <Button size="lg" asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
                   <Link href="/login">Entrar</Link>
