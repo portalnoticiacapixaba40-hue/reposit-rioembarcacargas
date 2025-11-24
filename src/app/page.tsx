@@ -86,23 +86,32 @@ export default function Home() {
             </nav>
           </SheetContent>
         </Sheet>
-        <div className="flex-1 flex justify-end">
+        <div className="flex-1 flex justify-center">
              <Logo />
         </div>
         <div className="w-10"></div>
       </header>
 
       <main className="flex-1">
-        <section className="w-full pt-16 md:pt-24 pb-16 md:pb-24 bg-background">
-          <div className="container px-4 md:px-6">
+        <section className="w-full pt-16 md:pt-24 lg:pt-32 pb-12 md:pb-20 relative">
+            <div className="absolute inset-0">
+                <Image
+                    src="https://i.ibb.co/whFBbkGj/um-motorista-feliz-esta-dando-sinal-de-positivo-para-o-envio-no-prazo-enquanto-esta-parado-na-frente.webp"
+                    alt="Motorista de caminhão feliz em frente ao seu veículo"
+                    fill
+                    className="object-cover opacity-20"
+                    priority
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent"></div>
+            </div>
+          <div className="container px-4 md:px-6 relative">
             <div className="flex flex-col items-center gap-4 text-center">
-              <Image
-                src="https://i.ibb.co/S7G5y1bn/n-a-1.png"
-                alt="Nós somos a conexão que o seu negócio precisa."
-                width={600}
-                height={102}
-                priority
-              />
+               <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground">
+                A conexão que seu negócio precisa.
+              </h1>
+              <p className="max-w-[700px] text-muted-foreground md:text-xl">
+                Otimize sua logística, encontre as melhores cargas e transportadores em um só lugar. Rápido, seguro e eficiente.
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md mt-6">
                 <Button size="lg" asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
                   <Link href="/login">Entrar</Link>
