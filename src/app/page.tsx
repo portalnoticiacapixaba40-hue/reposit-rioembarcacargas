@@ -45,9 +45,9 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="w-full bg-primary py-2 px-4">
-        <p className="text-center text-[10px] sm:text-xs text-black font-medium">Porque dele, e por ele, e para ele são todas as coisas.</p>
-        <p className="text-right text-[10px] sm:text-xs text-black font-medium">Romanos 11:36</p>
+      <div className="w-full bg-background py-2 px-4">
+        <p className="text-center text-xs text-foreground">Porque dele, e por ele, e para ele são todas as coisas.</p>
+        <p className="text-right text-xs text-foreground">Romanos 11:36</p>
       </div>
 
       <section className="w-full">
@@ -82,7 +82,7 @@ export default function Home() {
         <section id="shipper-benefits" className="w-full py-12 md:py-20 lg:py-24 bg-card/30">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl pt-12">Benefícios para o Embarcador</h2>
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Benefícios para o Embarcador</h2>
             </div>
             <div className="mx-auto max-w-4xl space-y-6 text-muted-foreground text-left md:text-lg">
                 <p>
