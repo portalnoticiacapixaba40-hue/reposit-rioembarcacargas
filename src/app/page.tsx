@@ -51,11 +51,13 @@ export default function Home() {
       </div>
 
       <section className="w-full py-8">
-        <div className="relative w-full aspect-[2/1] sm:aspect-[3/1] lg:aspect-[4/1]">
+        <div className="relative w-full">
             <Image
                 src="https://i.ibb.co/kVXCcqnT/IMG-20251124-WA0082.jpg"
                 alt="Banner promocional da Embarca Cargas"
-                fill
+                width={1280}
+                height={720}
+                layout="responsive"
                 priority
                 className="object-contain"
             />
