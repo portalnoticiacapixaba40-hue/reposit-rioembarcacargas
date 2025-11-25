@@ -43,9 +43,9 @@ export default function Home() {
             </Sheet>
             <Logo />
             <div className="w-36 text-black text-[10px] leading-tight font-sans">
-              <p>Porque dele, e por ele,</p>
-              <p>e para ele são todas</p>
-              <p>as coisas.</p>
+              <p>Que toda honra e</p>
+              <p>toda glória seja</p>
+              <p>dada a Deus.</p>
             </div>
         </div>
 
