@@ -48,9 +48,6 @@ export default function Home() {
               <p>dada a Deus.</p>
             </div>
         </div>
-
-        <div className="flex justify-end items-center">
-        </div>
       </header>
 
       <section className="w-full">
