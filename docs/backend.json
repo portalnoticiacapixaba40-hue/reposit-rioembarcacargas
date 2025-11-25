@@ -199,7 +199,7 @@
         },
         "fee": {
           "type": "number",
-          "description": "The fee applied to the transaction (1.8%)."
+          "description": "The fee applied to the transaction (2.3%)."
         },
         "finalValue": {
           "type": "number",

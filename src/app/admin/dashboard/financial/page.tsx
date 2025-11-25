@@ -38,10 +38,10 @@ export default function AdminFinancialPage() {
                 <div className="grid w-full max-w-sm items-center gap-2">
                     <Label htmlFor="fee">Taxa de Serviço (%)</Label>
                     <div className="flex items-center gap-2">
-                        <Input id="fee" type="number" defaultValue="1.8" step="0.1" className="bg-background/30" />
+                        <Input id="fee" type="number" defaultValue="2.3" step="0.1" className="bg-background/30" />
                         <Button onClick={handleFeeUpdate}><Save className="mr-2"/> Salvar</Button>
                     </div>
-                    <p className="text-xs text-muted-foreground">O valor atual é 1.8%. Use ponto para decimais.</p>
+                    <p className="text-xs text-muted-foreground">O valor atual é 2.3%. Use ponto para decimais.</p>
                 </div>
             </CardContent>
           </Card>

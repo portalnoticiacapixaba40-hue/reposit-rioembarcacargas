@@ -56,7 +56,7 @@ export default function PaymentPage() {
   const handleAcceptLoad = async () => {
     if (!load || !id || !user || !firestore) return;
     
-    const fee = load.value * 0.018;
+    const fee = load.value * 0.023;
     const fretecashEarned = Math.floor(load.value / 1000) * 1250;
 
     const interestMessage = `
@@ -69,7 +69,7 @@ Olá! Tenho interesse na carga.
 *Destino:* ${load.destination}
 
 *Valor do Frete:* ${formatCurrency(load.value)}
-*Taxa da Plataforma (1.8%):* -${formatCurrency(fee)}
+*Taxa da Plataforma (2.3%):* -${formatCurrency(fee)}
 *Potencial de Fretecash:* ${fretecashEarned.toLocaleString('pt-BR')} FC
 
 Estou ciente das condições e aguardo os próximos passos.
@@ -104,7 +104,7 @@ Estou ciente das condições e aguardo os próximos passos.
       )
   }
 
-  const fee = load.value * 0.018;
+  const fee = load.value * 0.023;
   const finalValue = load.value - fee;
   const fretecashEarned = Math.floor(load.value / 1000) * 1250;
   
@@ -179,7 +179,7 @@ Estou ciente das condições e aguardo os próximos passos.
                     <span>{formatCurrency(load.value)}</span>
                 </div>
                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Taxa EMBARCA CARGAS (1.8%)</span>
+                    <span className="text-muted-foreground">Taxa EMBARCA CARGAS (2.3%)</span>
                     <span className="text-destructive">-{formatCurrency(fee)}</span>
                 </div>
                  <div className="flex justify-between">

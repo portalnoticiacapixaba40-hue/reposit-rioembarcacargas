@@ -45,7 +45,7 @@ export default function TermsOfUsePage() {
             <section className="space-y-2">
               <h2 className="text-xl font-semibold text-foreground">4. Pagamentos e Taxas</h2>
               <p>
-                A EMBARCA CARGAS cobra uma taxa de serviço de 1.8% sobre o valor de cada frete intermediado, que será deduzida no momento do pagamento ao transportador. Os pagamentos são processados através de parceiros, como o Mercado Livre. Todas as taxas serão claramente informadas antes da confirmação de uma transação.
+                A EMBARCA CARGAS cobra uma taxa de serviço de 2.3% sobre o valor de cada frete intermediado, que será deduzida no momento do pagamento ao transportador. Os pagamentos são processados através de parceiros, como o Mercado Livre. Todas as taxas serão claramente informadas antes da confirmação de uma transação.
               </p>
             </section>
 
