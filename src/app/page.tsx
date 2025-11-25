@@ -12,8 +12,8 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
-      <header className="grid grid-cols-2 h-16 items-center bg-primary px-4 shadow-md">
-        <div className="flex justify-start">
+      <header className="flex h-16 items-center justify-between bg-primary px-4 shadow-md">
+        <div className="flex items-center gap-4">
             <Sheet>
             <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground">
@@ -41,10 +41,10 @@ export default function Home() {
                 </nav>
             </SheetContent>
             </Sheet>
+            <Logo />
         </div>
 
         <div className="flex justify-end items-center">
-            <Logo />
         </div>
       </header>
 
