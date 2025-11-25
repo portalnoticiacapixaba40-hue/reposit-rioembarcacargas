@@ -42,9 +42,10 @@ export default function Home() {
             </SheetContent>
             </Sheet>
             <Logo />
-            <div className="w-40 text-black text-[10px] leading-tight font-sans">
-              <p>Porque dele, e por ele, e para ele</p>
-              <p>são todas as coisas.</p>
+            <div className="w-36 text-black text-[10px] leading-tight font-sans">
+              <p>Porque dele, e por ele,</p>
+              <p>e para ele são todas</p>
+              <p>as coisas.</p>
             </div>
         </div>
 
