@@ -81,35 +81,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-
-        <section id="shipper-benefits" className="w-full py-12 md:py-20 lg:py-24 bg-card/30">
-          <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Benefícios para o Embarcador</h2>
-            </div>
-            <div className="mx-auto max-w-4xl space-y-6 text-muted-foreground text-left md:text-lg">
-                <p>
-                    A plataforma oferece uma experiência operacional otimizada, garantindo rapidez e assertividade na contratação. A carga é divulgada de imediato, ampliando o alcance e acelerando o despacho. O ambiente inclui rastreabilidade via internet de frota, assegurando visibilidade total do trajeto e comunicação direta com a central. O processo é reforçado por cobertura securitária e por um fluxo totalmente transparente. Além disso, o embarcador conta com o programa FretCash, que apoia despesas básicas do motorista, fortalecendo a continuidade da viagem e reduzindo riscos.
-                </p>
-                <p>
-                    A plataforma também está desenvolvendo um sistema de pagamentos totalmente intermediado, no qual o embarcador repassa o valor total da carga para a plataforma. O motorista recebe apenas o adiantamento de custos e, após a entrega, recebe o pagamento integral. Caso a carga não seja concluída, o valor retorna ao embarcador. Um ambiente seguro, auditável e projetado para reduzir fraudes e incertezas.
-                </p>
-            </div>
-          </div>
-        </section>
-
-         <section id="driver-benefits" className="w-full py-12 md:py-20 lg:py-24 bg-background">
-          <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Benefícios para o Transportador</h2>
-            </div>
-             <div className="mx-auto max-w-4xl space-y-6 text-muted-foreground text-left md:text-lg">
-                <p>
-                    O transportador acessa todas as cargas de forma igualitária, sem algoritmos que priorizem quem paga mais. As oportunidades são exibidas integralmente, permitindo escolhas estratégicas. O profissional conta ainda com conexão de internet integrada, mantendo contato com a plataforma em qualquer ponto da rota. O FretCash fornece apoio de custos imediato, garantindo alimentação, banho e pequenas despesas. Um ecossistema simples, transparente e competitivo de forma justa.
-                </p>
-            </div>
-          </div>
-        </section>
       </main>
 
       <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t bg-background">
