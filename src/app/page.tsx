@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, Truck, CheckCircle } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import Logo from '@/components/Logo';
 import Image from 'next/image';
 
@@ -12,8 +12,8 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
-      <header className="flex h-16 items-center justify-between bg-primary px-4 shadow-md">
-        <div className="flex items-center gap-4">
+      <header className="flex h-16 items-center bg-primary shadow-md">
+        <div className="container mx-auto flex items-center gap-4">
             <Sheet>
             <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground">
@@ -50,20 +50,19 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="w-full">
-        <div className="relative w-full overflow-hidden">
-            <Image
-                src="https://i.ibb.co/DmXbQ2F/IMG-20251124-WA0082.jpg"
-                alt="Banner promocional da Embarca Cargas"
-                width={1080}
-                height={560}
-                layout="responsive"
-                priority
-            />
-        </div>
-      </section>
-
       <main className="flex-1">
+        <section className="w-full">
+            <div className="relative w-full overflow-hidden">
+                <Image
+                    src="https://i.ibb.co/DmXbQ2F/IMG-20251124-WA0082.jpg"
+                    alt="Banner promocional da Embarca Cargas"
+                    width={1080}
+                    height={560}
+                    className="w-full h-auto"
+                    priority
+                />
+            </div>
+        </section>
         
         <section id="actions-and-benefits" className="w-full py-12 md:py-16 lg:py-20 bg-card/30">
           <div className="container px-4 md:px-6">
@@ -81,19 +80,21 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t bg-background">
-        <p className="text-xs text-muted-foreground">&copy; 2024 EMBARCA CARGAS. Todos os direitos reservados.</p>
-        <nav className="sm:ml-auto flex gap-4 sm:gap-6">
-          <Link href="/admin/login" className="text-xs hover:underline underline-offset-4 text-muted-foreground">
-            Painel do Administrador
-          </Link>
-          <Link href="/terms" className="text-xs hover:underline underline-offset-4 text-muted-foreground">
-            Termos de Serviço
-          </Link>
-          <Link href="/privacy" className="text-xs hover:underline underline-offset-4 text-muted-foreground">
-            Política de Privacidade
-          </Link>
-        </nav>
+      <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center border-t bg-background">
+        <div className="container mx-auto flex flex-col sm:flex-row items-center gap-2">
+            <p className="text-xs text-muted-foreground">&copy; 2024 EMBARCA CARGAS. Todos os direitos reservados.</p>
+            <nav className="sm:ml-auto flex gap-4 sm:gap-6">
+            <Link href="/admin/login" className="text-xs hover:underline underline-offset-4 text-muted-foreground">
+                Painel do Administrador
+            </Link>
+            <Link href="/terms" className="text-xs hover:underline underline-offset-4 text-muted-foreground">
+                Termos de Serviço
+            </Link>
+            <Link href="/privacy" className="text-xs hover:underline underline-offset-4 text-muted-foreground">
+                Política de Privacidade
+            </Link>
+            </nav>
+        </div>
       </footer>
     </div>
   );
