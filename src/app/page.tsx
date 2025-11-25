@@ -42,6 +42,10 @@ export default function Home() {
             </SheetContent>
             </Sheet>
             <Logo />
+            <div className="w-40 text-black text-[10px] leading-tight font-sans">
+              <p>Porque dele, e por ele, e para ele</p>
+              <p>são todas as coisas.</p>
+            </div>
         </div>
 
         <div className="flex justify-end items-center">
@@ -73,10 +77,6 @@ export default function Home() {
                 <Button size="lg" asChild variant="outline" className="border-primary text-primary hover:bg-primary/10">
                   <Link href="/register">Cadastrar</Link>
                 </Button>
-              </div>
-              <div className="w-full bg-transparent py-2 px-4 text-foreground mt-8">
-                <p className="text-center text-xs">Porque dele, e por ele, e para ele são todas as coisas.</p>
-                <p className="text-right text-xs">Romanos 11:36</p>
               </div>
             </div>
           </div>
