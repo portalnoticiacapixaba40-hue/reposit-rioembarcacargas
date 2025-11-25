@@ -13,7 +13,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <header className="flex h-16 items-center bg-primary shadow-md">
-        <div className="container mx-auto flex items-center gap-4">
+        <div className="container mx-auto flex items-center gap-2">
             <Sheet>
             <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground">
