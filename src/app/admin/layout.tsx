@@ -11,6 +11,7 @@ import {
   Settings,
   DollarSign,
   Coins,
+  Wrench,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { Button } from '@/components/ui/button';
@@ -36,6 +37,7 @@ const navItems = [
   { href: '/admin/dashboard/transactions', icon: DollarSign, label: 'Transações' },
   { href: '/admin/dashboard/fretecash', icon: Coins, label: 'Fretecash' },
   { href: '/admin/dashboard/financial', icon: Settings, label: 'Financeiro' },
+  { href: '/admin/dashboard/settings', icon: Wrench, label: 'Configurações' },
 ];
 
 export default function AdminLayout({
