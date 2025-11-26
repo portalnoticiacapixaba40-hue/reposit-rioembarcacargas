@@ -66,11 +66,16 @@ export default function RegisterPage() {
 
       if (user) {
         const userDocRef = doc(firestore, 'users', user.uid);
+        
+        // Remove non-digit characters and prefix with +55 if needed
+        const sanitizedPhone = data.phone.replace(/\D/g, '');
+        const finalPhone = sanitizedPhone.startsWith('55') ? `+${sanitizedPhone}` : `+55${sanitizedPhone}`;
+
         const userData = {
           id: user.uid,
           name: data.name,
           email: data.email,
-          phone: data.phone,
+          phone: finalPhone,
           role: data.role,
           createdAt: serverTimestamp(),
           freteCashBalance: 0,
