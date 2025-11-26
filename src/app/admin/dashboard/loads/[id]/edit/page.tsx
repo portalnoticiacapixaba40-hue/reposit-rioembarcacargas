@@ -61,7 +61,7 @@ export default function EditLoadPage() {
         }
     }, [load, form]);
 
-    const onSubmit = async (data: EditLoadFormValues) => {
+    const onSubmit = (data: EditLoadFormValues) => {
         if (!firestore || !loadDocRef || !load) return;
 
         const transactionLogic = async (transaction: any) => {
@@ -256,3 +256,5 @@ function EditLoadSkeleton() {
         </>
     )
 }
+
+    

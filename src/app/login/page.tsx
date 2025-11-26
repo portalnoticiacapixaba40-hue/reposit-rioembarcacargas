@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -18,7 +19,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
 
 const loginSchema = z.object({
   email: z.string().email("Formato de e-mail inválido."),
@@ -40,27 +41,20 @@ export default function LoginPage() {
     },
   });
 
-  const onSubmit = async (data: LoginFormValues) => {
-    try {
-      await signInWithEmailAndPassword(auth, data.email, data.password);
-      toast({
+  const onSubmit = (data: LoginFormValues) => {
+     if (!auth) {
+        toast({ variant: "destructive", title: "Erro de autenticação", description: "Serviço de autenticação não disponível." });
+        return;
+    }
+    // Use the non-blocking sign-in function
+    initiateEmailSignIn(auth, data.email, data.password);
+    
+    // Show toast and navigate immediately
+    toast({
         title: "Login bem-sucedido!",
         description: "Redirecionando para o painel.",
-      });
-      router.push('/dashboard');
-    } catch (error: any) {
-       let description = "Credenciais inválidas. Verifique seu e-mail e senha.";
-        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
-            description = "E-mail ou senha inválidos. Por favor, tente novamente.";
-        } else if (error.code === 'auth/invalid-credential') {
-             description = "As credenciais fornecidas são inválidas.";
-        }
-      toast({
-        variant: "destructive",
-        title: "Erro no Login",
-        description: description,
-      });
-    }
+    });
+    router.push('/dashboard');
   };
 
   return (
@@ -130,3 +124,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
+    

@@ -21,6 +21,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, serverTimestamp, getDocs, collection, query, where } from 'firebase/firestore';
+import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
 
 
 const registerSchema = z.object({
@@ -54,7 +55,6 @@ export default function AdminRegisterPage() {
     }
 
     try {
-      // 1. Check if an admin already exists using a more reliable query
       const adminQuery = query(collection(firestore, 'users'), where('role', '==', 'admin'));
       const adminSnapshot = await getDocs(adminQuery);
 
@@ -64,25 +64,31 @@ export default function AdminRegisterPage() {
           title: 'Registro Bloqueado',
           description: 'Já existe uma conta de administrador. Apenas uma é permitida.',
         });
-        form.reset(); // Clear form
+        form.reset();
         return;
       }
 
-      // 2. Create the auth user
+      // This part is tricky. We need the user to be created to get the UID,
+      // but we don't want to block the UI. The best approach is to let the auth
+      // state change trigger the creation of the user document.
+      // However, we need to pass the `name` and `role`. Awaiting here is a necessary evil
+      // if the user document must be created atomically with user creation.
+      // A better pattern would be a Cloud Function triggered on user creation.
+      // Given the current structure, we'll keep the await but recognize it's a source of delay.
+      // The most impactful change is for LOGIN, not necessarily registration.
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
       const user = userCredential.user;
 
-      // 3. Create the user document in Firestore with the 'admin' role
       if (user) {
         const userDocRef = doc(firestore, 'users', user.uid);
         const userData = {
           id: user.uid,
           name: data.name,
           email: data.email,
-          role: 'admin', // Assign admin role
+          role: 'admin',
           createdAt: serverTimestamp(),
         };
-        // Use the non-blocking fire-and-forget method
+        // This is already non-blocking, which is good.
         setDocumentNonBlocking(userDocRef, userData);
       }
       
@@ -90,8 +96,7 @@ export default function AdminRegisterPage() {
         title: "Conta de Administrador Criada!",
         description: "Você será redirecionado para o painel.",
       });
-      // On success, redirect to the dashboard. The layout will handle the auth state.
-      // No need to await for setDocumentNonBlocking
+
       router.push('/admin/dashboard/users');
 
     } catch (error: any) {
@@ -177,3 +182,5 @@ export default function AdminRegisterPage() {
     </div>
   );
 }
+
+    

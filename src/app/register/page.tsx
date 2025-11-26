@@ -28,6 +28,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, serverTimestamp } from 'firebase/firestore';
+import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
 
 const registerSchema = z.object({
   name: z.string().min(1, "O nome é obrigatório."),
@@ -60,6 +61,9 @@ export default function RegisterPage() {
         toast({ variant: "destructive", title: "Erro de autenticação", description: "Serviço de autenticação não disponível." });
         return;
     }
+    
+    // We must await user creation to get the UID for the firestore document.
+    // This is a necessary blocking step in this architecture.
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
       const user = userCredential.user;
@@ -67,7 +71,6 @@ export default function RegisterPage() {
       if (user) {
         const userDocRef = doc(firestore, 'users', user.uid);
         
-        // Remove non-digit characters and prefix with +55 if needed
         const sanitizedPhone = data.phone.replace(/\D/g, '');
         const finalPhone = sanitizedPhone.startsWith('55') ? `+${sanitizedPhone}` : `+55${sanitizedPhone}`;
 
@@ -80,7 +83,7 @@ export default function RegisterPage() {
           createdAt: serverTimestamp(),
           freteCashBalance: 0,
         };
-        // Use the non-blocking fire-and-forget method
+        // Use the non-blocking fire-and-forget method for the document write.
         setDocumentNonBlocking(userDocRef, userData);
       }
       
@@ -88,7 +91,8 @@ export default function RegisterPage() {
         title: "Conta criada com sucesso!",
         description: "Você será redirecionado para o painel.",
       });
-      // Do not await the non-blocking call. Redirect immediately.
+
+      // Redirect immediately after initiating the Firestore write.
       router.push('/dashboard');
 
     } catch (error: any) {
@@ -206,3 +210,5 @@ export default function RegisterPage() {
     </div>
   );
 }
+
+    

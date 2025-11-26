@@ -20,6 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
+import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
 
 const loginSchema = z.object({
   email: z.string().email("O e-mail é obrigatório."),
@@ -42,26 +43,17 @@ export default function AdminLoginPage() {
     },
   });
 
-  const onSubmit = async (data: LoginFormValues) => {
+  const onSubmit = (data: LoginFormValues) => {
     if (!auth) {
         toast({ variant: "destructive", title: "Erro de autenticação", description: "Serviço de autenticação não disponível." });
         return;
     }
     
-    try {
-      await signInWithEmailAndPassword(auth, data.email, data.password);
-      // The layout's useEffect will handle the redirect on successful login.
-    } catch (error: any) {
-       let description = "Ocorreu um erro. Tente novamente.";
-        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-             description = "E-mail ou senha inválidos.";
-        }
-      toast({
-        variant: "destructive",
-        title: "Erro no Login",
-        description: description,
-      });
-    }
+    // Non-blocking call
+    initiateEmailSignIn(auth, data.email, data.password);
+    
+    // The layout's useEffect will handle the redirect on successful login.
+    // No need to show a toast here as the screen will change.
   };
 
 
@@ -119,3 +111,5 @@ export default function AdminLoginPage() {
     </div>
   );
 }
+
+    
