@@ -12,12 +12,12 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
-      <header className="flex h-16 items-center bg-primary shadow-md">
+      <header className="flex h-16 items-center bg-background shadow-md">
         <div className="container mx-auto flex items-center gap-2">
             <Sheet>
             <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground">
-                <Menu className="h-8 w-8 text-black" />
+                <Button variant="ghost" size="icon" className="hover:bg-accent hover:text-accent-foreground">
+                <Menu className="h-8 w-8" />
                 <span className="sr-only">Abrir menu</span>
                 </Button>
             </SheetTrigger>
@@ -42,7 +42,7 @@ export default function Home() {
             </SheetContent>
             </Sheet>
             <Logo />
-            <div className="w-36 text-black text-[10px] leading-tight font-sans">
+            <div className="w-36 text-foreground text-[10px] leading-tight font-bold font-sans">
               <p>Que toda honra e</p>
               <p>toda glória seja</p>
               <p>dada a Deus.</p>
@@ -51,8 +51,8 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        <section className="w-full">
-            <div className="relative w-full overflow-hidden">
+        <section className="w-full overflow-hidden">
+            <div className="relative w-full">
                 <Image
                     src="https://i.ibb.co/DmXbQ2F/IMG-20251124-WA0082.jpg"
                     alt="Banner promocional da Embarca Cargas"
