@@ -16,7 +16,7 @@ export default function Home() {
         <div className="container mx-auto flex items-center gap-2">
             <Sheet>
             <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="hover:bg-accent hover:text-accent-foreground">
+                <Button variant="ghost" size="icon">
                 <Menu className="h-8 w-8" />
                 <span className="sr-only">Abrir menu</span>
                 </Button>
@@ -75,6 +75,9 @@ export default function Home() {
                   <Link href="/register">Cadastrar</Link>
                 </Button>
               </div>
+              <p className="font-bold text-foreground max-w-md">
+                Simplificando a logística de quem envia e acelerando o trabalho de quem transporta.
+              </p>
             </div>
           </div>
         </section>
