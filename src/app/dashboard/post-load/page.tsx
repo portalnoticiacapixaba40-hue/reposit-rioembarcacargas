@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,17 @@ import { useFirestore, useUser } from "@/firebase";
 import { collection, serverTimestamp } from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { NumericInput } from "@/components/ui/numeric-input";
+import { moderateLoadDescription } from "@/ai/flows/moderate-load-flow";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
 
 const materials = [
     { id: 'corda', label: 'Corda' },
@@ -41,6 +53,8 @@ export default function PostLoadPage() {
   const router = useRouter();
   const firestore = useFirestore();
   const { user } = useUser();
+  const [isModerationAlertOpen, setIsModerationAlertOpen] = useState(false);
+  const [moderationReason, setModerationReason] = useState("");
 
   const form = useForm<PostLoadFormValues>({
     resolver: zodResolver(postLoadSchema),
@@ -55,7 +69,7 @@ export default function PostLoadPage() {
     }
   });
 
-  const onSubmit = (data: PostLoadFormValues) => {
+  const onSubmit = async (data: PostLoadFormValues) => {
     if (!user || !firestore) {
       toast({
         variant: "destructive",
@@ -65,17 +79,25 @@ export default function PostLoadPage() {
       return;
     }
 
+    if (data.description) {
+        const moderationResult = await moderateLoadDescription({ description: data.description });
+        if (!moderationResult.isAllowed) {
+            setModerationReason(moderationResult.reason || "A descrição viola nossa política de compartilhamento de informações de contato.");
+            setIsModerationAlertOpen(true);
+            return;
+        }
+    }
+
+
     const loadsCollection = collection(firestore, 'loads');
     const newLoad = {
       ...data,
-      // The value from NumericInput for currency is already in cents. No need to multiply.
-      value: data.value / 100, // Just ensure it's divided by 100 to get the correct monetary value.
+      value: data.value / 100, 
       companyId: user.uid,
       status: 'disponível',
       createdAt: serverTimestamp(),
     };
     
-    // Non-blocking write operation
     addDocumentNonBlocking(loadsCollection, newLoad);
     
     toast({
@@ -83,7 +105,6 @@ export default function PostLoadPage() {
         description: "Sua carga já está visível para milhares de motoristas."
     });
 
-    // Immediately navigate away, don't wait for the DB write to complete.
     router.push('/dashboard/my-loads');
   }
 
@@ -259,6 +280,21 @@ export default function PostLoadPage() {
           </Form>
         </CardContent>
       </Card>
+      <AlertDialog open={isModerationAlertOpen} onOpenChange={setIsModerationAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Violação da Política de Contato</AlertDialogTitle>
+            <AlertDialogDescription>
+              {moderationReason}
+              <br/><br/>
+              Por favor, remova as informações de contato da descrição para poder publicar a carga.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setIsModerationAlertOpen(false)}>Entendi</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
