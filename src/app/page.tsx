@@ -55,7 +55,7 @@ export default function Home() {
           <section className="w-full overflow-hidden">
               <div className="relative w-full">
                   <Image
-                      src="https://i.ibb.co/DmXbQ2F/IMG-20251124-WA0082.jpg"
+                      src="https://i.ibb.co/zW5tWcg6/20251201-115919-1.jpg"
                       alt="Banner promocional da Embarca Cargas"
                       width={1080}
                       height={560}
